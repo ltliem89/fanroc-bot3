@@ -1,0 +1,6 @@
+{
+  "name": "ThingBot CAD 3D — Mẫu C: Hút gầm + Tay thò thụt",
+  "description": "Xưởng thiết kế 3D CAD tương tác cho robot FANROC Mẫu C (hút gầm + băng ngang + tay thò thụt 3 đoạn), phân rã/kết hợp từng chi tiết, thông số chế tạo thực tế theo milimet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
