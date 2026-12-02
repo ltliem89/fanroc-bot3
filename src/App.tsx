@@ -12,6 +12,7 @@ import { CadViewport, SimulationStatus } from "./components/CadViewport";
 import { SpecsAndCalibrationDrawer } from "./components/SpecsAndCalibrationDrawer";
 import {
   CameraPresetId,
+  clampSafeArmLength,
   computeLiveR01,
   KinematicsState,
   MODEL_C_MODULES,
@@ -42,7 +43,7 @@ export default function App() {
   );
   const [activeDrawer, setActiveDrawer] = useState<ActiveDrawer>("none");
 
-  const [flagHoleDistanceMm, setFlagHoleDistanceMm] = useState(200);
+  const [flagHoleDistanceMm, setFlagHoleDistanceMm] = useState(204.5); // Danh nghĩa CAD TiFa (CHỜ ĐO V-29)
 
   const [kinematics, setKinematics] = useState<KinematicsState>({
     armLengthMm: 185,
@@ -250,7 +251,7 @@ export default function App() {
         </nav>
       </header>
 
-      {/* Compact Top-Left Simulation Phase Strip (only visible while running 24s cycle) */}
+      {/* Compact Top-Left Simulation Phase Strip (only visible while running 24s demo cycle) */}
       {simPlaying && simStatus && (
         <div className="fixed top-[72px] left-5 z-20 max-w-md bg-white/95 border border-slate-300 rounded-xl px-3.5 py-2.5 shadow-sm text-xs space-y-1.5">
           <div className="flex items-center justify-between gap-3">
@@ -262,6 +263,16 @@ export default function App() {
           <p className="text-[11px] text-slate-600 leading-snug">
             {simStatus.phaseDetail}
           </p>
+          <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200 text-[11px]">
+            <span className="text-slate-500">
+              Đồng hồ trận (§C.5):{" "}
+              <span className="font-mono-tabular font-semibold text-slate-900">
+                {String(Math.floor(simStatus.matchClockS / 60)).padStart(2, "0")}:
+                {String(simStatus.matchClockS % 60).padStart(2, "0")} / 03:00
+              </span>
+            </span>
+            <span className="text-slate-400">vòng demo 24 s (lặp)</span>
+          </div>
           <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200 text-[11px]">
             <span className="text-slate-500">Hàng đợi FIFO (TCS3200):</span>
             <div className="flex items-center gap-1">
@@ -327,7 +338,10 @@ export default function App() {
         kinematics={kinematics}
         onChangeKinematics={(next) => {
           setSimPlaying(false);
-          setKinematics(next);
+          // Liên động cứng L-theo-góc (§4.2, P0-09): thanh trượt tay không được ra lệnh
+          // L vượt bảng L_max theo góc (ví dụ L≤440 khi S2≥+11°, L≤366 khi S2≤-35°).
+          const clamped = clampSafeArmLength(next.armLengthMm, next.armTiltDeg);
+          setKinematics({ ...next, armLengthMm: clamped.clampedL });
         }}
         onSelectPose={handleSelectPose}
         flagHoleDistanceMm={flagHoleDistanceMm}

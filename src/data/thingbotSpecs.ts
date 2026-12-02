@@ -439,7 +439,7 @@ export const POSE_PRESETS: PosePreset[] = [
     gateOpen: 0,
     hasFlagInGripper: true,
     hasBallInGripper: "none",
-    tipTargetMm: { y: -204.5, z: 287 },
+    tipTargetMm: { y: -189.1, z: 287 }, // Đầu tay (gốc kẹp) ở L=431, +10,3°: Y=235-431·cos10,3°=-189,1; Z=210+431·sin10,3°=287,1. Tâm cờ (-205,3 / 264,6) là điểm suy ra, không phải tipTarget.
     briefComparison: "Hiệu chỉnh §4.6 CAD: L_gốc=431 (+12 tâm cờ=443), S2=+10,3° (chờ V-29)",
     description:
       "Mặt trước xe căn vuông góc chân núi (gap=0). Gốc kẹp L=431 mm + 12 mm tâm rãnh V đưa ĐẾ CỜ Ø30 đúng tâm lỗ (Y=−205,3 vs −204,5, Z_đế=180 thả rơi vào lỗ Z=160). Mũi ngón 28 mm cho tổng dài 481,1 mm (worst 484,1 ≤ 500 mm)!",
@@ -1155,7 +1155,7 @@ export const BOM_ITEMS: BomItem[] = [
 ];
 
 export const SCORING_TABLE = [
-  { task: "Cắm cờ đỉnh núi (làm đầu tiên)", method: "L_gốc=433 (+14 tâm cờ=447), +10,3° → S3 mở rơi vào lỗ Ø45", points: "20đ → 40đ" },
+  { task: "Cắm cờ đỉnh núi (làm đầu tiên)", method: "L_gốc=431 (+12 tâm cờ=443), +10,3° → S3 mở rơi vào lỗ Ø45", points: "20đ → 40đ" },
   { task: "5 bóng cam → Khu Chữa Cháy", method: "Tay thụt ngắn 185–250, thả Z thấp", points: "25đ (5×5đ)" },
   { task: "1 bóng xanh → Rãnh R1 (CAD Z=5)", method: "L=295,1, S2=−32,8° (thả ≤13,8 mm)", points: "5đ" },
   { task: "1 bóng xanh → Rãnh R2 (CAD Z=80)", method: "L=326,3, S2=−15,1° (thả ≤20,8 mm)", points: "10đ" },
@@ -1489,3 +1489,46 @@ export const TOTAL_ROBOT_MASS_G = MODEL_C_MODULES.reduce(
   (sum, m) => sum + m.massG,
   0
 );
+
+/**
+ * BẢNG KIỂM R01 Ở 3 TƯ THẾ (SpecsAndCalibrationDrawer tab "R01 & Tay" dùng trực tiếp).
+ * Nguồn số: buildAllPosesR01Table() → computeLiveR01() — đo từ ĐIỂM TRƯỚC NHẤT THẬT
+ * (gốc kẹp + ngón kẹp Lf=28 mm, con lăn Ø44 tới Y=-7, bánh xe rộng 292 mm), worst-case ±3 mm.
+ * 3 tư thế đúng tiêu đề bảng: (1) Cất R01, (2) Cắm cờ, (3) Khóa góc dương L=440 @ +11°
+ * (tư thế khóa chứng minh liên động L-theo-góc: không khóa, L=460 @ +11° cho dài worst 507 mm > 500 mm).
+ * Số đã kiểm chứng lại bằng tính tay độc lập 02/12/2026:
+ * - Cất: danh nghĩa 292×267×284, worst 295×270×287, biên 5 / 30,0 / 563 mm — ĐẠT.
+ * - Cắm cờ (L=431, +10,3°): danh nghĩa 292×476,6×361, worst 295×479,6×364, biên 5 / 20,4 / 486 mm — ĐẠT.
+ * - Khóa góc dương (L=440, +11°): danh nghĩa 292×484,4×368, worst 295×487,4×371, biên 5 / 12,6 / 479 mm — ĐẠT.
+ * Mọi kích thước cắm cờ đều CÓ ĐIỀU KIỆN theo V-29 (lỗ CAD danh nghĩa 204,5 mm, CHỜ ĐO thật).
+ */
+export interface R01PoseAuditRow {
+  pose: string;
+  result: string;
+  nominal: string;
+  worstCase: string;
+  margin: string;
+  note: string;
+}
+
+export const R01_POSE_AUDIT: R01PoseAuditRow[] = (() => {
+  const table = buildAllPosesR01Table();
+  const pick = (poseId: string) => {
+    const row = table.find((r) => r.poseId === poseId);
+    if (!row) throw new Error(`R01_POSE_AUDIT: thiếu tư thế ${poseId} trong buildAllPosesR01Table()`);
+    return row;
+  };
+  const toRow = (row: MeasuredPoseR01): R01PoseAuditRow => ({
+    pose: row.label,
+    result: row.pass ? "ĐẠT" : "CHƯA ĐẠT",
+    nominal: `${row.widthNominalMm}×${row.lengthNominalMm}×${row.heightNominalMm} mm`,
+    worstCase: `${row.widthWorstMm}×${row.lengthWorstMm}×${row.heightWorstMm} mm`,
+    margin: row.marginWorstMm, // đã có dạng "rộng / dài / cao mm" từ buildAllPosesR01Table()
+    note: `${row.limitText}. ${row.note}`,
+  });
+  return [
+    toRow(pick("stowed")),
+    toRow(pick("flag")),
+    toRow(pick("positive_lock_test")),
+  ];
+})();

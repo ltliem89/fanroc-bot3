@@ -25,6 +25,8 @@ export interface SimBallVisual {
   id: number;
   mesh: THREE.Mesh;
   color: "orange" | "green";
+  /** Vị trí trên tuyến băng tải, phân số 0..1 của RACETRACK_TOTAL_BELT_MM (s = progress × 308,54 mm). -1 = chưa lên băng (đang nằm trên sàn trước khe hút). */
+  progress: number;
 }
 
 export interface AnimatedParts {
@@ -46,6 +48,12 @@ export interface AnimatedParts {
   s2PinionMesh: THREE.Mesh;
   s2DrivenGearMesh: THREE.Mesh;
   simBalls: SimBallVisual[];
+  /** 4 bóng đang chạy trên tuyến băng tải (simBalls[0..3]) — CadViewport dùng để chạy FIFO + đèn TCS3200. */
+  queueBalls: SimBallVisual[];
+  /** Cờ đã cắm đứng trong lỗ Ø45 trên đỉnh núi (bản sao fallingFlagGroup, đặt sẵn đúng tâm lỗ CAD). */
+  plantedFlag: THREE.Group;
+  /** Bóng đã đặt xong để minh họa điểm: 1 xanh mỗi rãnh R1/R2/R3 + 3 cam trong Khu Chữa Cháy (ban đầu ẩn). */
+  scoredBalls: { r1: THREE.Mesh; r2: THREE.Mesh; r3: THREE.Mesh; fire: THREE.Mesh[] };
 }
 
 export interface BuiltModelC {
@@ -432,6 +440,25 @@ export function sampleBallTrackWorld(sMm: number, out: THREE.Vector3): THREE.Vec
   return out.set(toWorldX(p.x), toWorldY(p.z), toWorldZ(p.y));
 }
 
+/**
+ * Lấy vị trí bóng trên tuyến băng tải theo TIẾN ĐỘ PHÂN SỐ 0..1 (CadViewport dùng cho hàng đợi FIFO).
+ * Quy đổi: sMm = progress01 × RACETRACK_TOTAL_BELT_MM (308,54 mm) rồi gọi sampleBallTrackWorld.
+ * s = 0 là đầu làn 1 (Y=130), s = 80 là đầu cua U, s = 308,54 là trạm chờ (Y=60).
+ * KIỂM CHỨNG CỬA SỔ CẢM BIẾN (02/12/2026, đo từ code as-built, không bịa):
+ * - progress 0,21 → s=64,8 → Y=194,8; progress 0,227 → s=70,0 → Y=200,0; progress 0,29 → s=89,5 (đã qua khỏi làn 1, vào cua U).
+ * - NHƯNG cụm TCS3200 as-built KHÔNG ở Y≈200: SPEC_C.sensorY=146, sensorGroup đặt tại Y=142,
+ *   cửa sổ vách làn 1 Y 128–156 → bóng đi qua mắt cảm biến khi s ∈ [-2..26], tức progress ∈ [0..0,084],
+ *   tâm s=12 → progress ≈ 0,039. Đây mới là vị trí đọc đúng brief §C.2(d) "TCS3200 tại cửa hút"
+ *   (đọc ngay khi bóng vào băng, không phải cuối làn 1). Cửa sổ đèn LED trong CadViewport đã sửa
+ *   theo số as-built này (0,00–0,085); nếu đội ý tưởng muốn dời cảm biến về Y≈200 thì phải dời cả
+ *   cụm cảm biến + cửa sổ vách + SPEC_C.sensorY, không chỉ đổi hằng số đèn LED.
+ * - Chữ ký sampleBallTrackWorld(sMm, out) giữ nguyên, không đổi.
+ */
+export function sampleBallPathWorld(progress01: number, out: THREE.Vector3): THREE.Vector3 {
+  const p = Math.min(1, Math.max(0, progress01));
+  return sampleBallTrackWorld(p * RACETRACK_TOTAL_BELT_MM, out);
+}
+
 function makeSpriteLabel(text: string, color: string = "#0f172a"): THREE.Sprite {
   if (typeof document === "undefined") {
     return new THREE.Sprite(new THREE.SpriteMaterial());
@@ -518,7 +545,7 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
   // C01-4: Hai má hông trước + vách hông (X 0..10 và X 230..240), KHOÉT LỖ Ổ TRỤC Ø6.4 THẬT tại (Y=15, Z=46)
   for (const xLeft of [0, 230]) {
     const cheekGeo = createVerticalYZPlateWithHoles(xLeft, 10, 0, 40, 24, 82, [
-      { type: "circle", y: 15, z: 46, r: 3.3 }, // Lỗ thật Ø6.6 cho trục thép Ø6!
+      { type: "circle", y: 15, z: 46, r: 3.2 }, // Lỗ thật Ø6,4 cho trục thép Ø6 — khớp DXF sheet_c01_4!
       { type: "circle", y: 20, z: 77, r: 1.6 }, // Lỗ M3 bắt dầm trước
     ]);
     const cheek = new THREE.Mesh(cheekGeo, mats.formexWhite);
@@ -674,7 +701,7 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
   intakeRollerMesh.add(coreMesh);
 
   // C03-2: Lớp bọc cao su dày 5 mm/bên (Ø34 -> Ø44, bán kính 22 mm, đỉnh Z=68 < dầm Z=72!)
-  const rubberTubeGeo = new THREE.CylinderGeometry(21.6, 21.6, 194, 32);
+  const rubberTubeGeo = new THREE.CylinderGeometry(22, 22, 196, 32);
   const rubberMesh = new THREE.Mesh(rubberTubeGeo, mats.intakeRoller);
   rubberMesh.rotation.z = Math.PI / 2;
   tagMeshMaterialMeta(rubberMesh, 1.15, 0.45);
@@ -690,7 +717,7 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
     intakeRollerMesh.add(rib);
   }
 
-  // C03-4: Trục thép Ø6 × 224 (X 8..232, xuyên qua lỗ Ø6.6 thật của má C01-4!)
+  // C03-4: Trục thép Ø6 × 224 (X 8..232, xuyên qua lỗ Ø6,4 thật của má C01-4!)
   const rollerShaft = new THREE.Mesh(
     new THREE.CylinderGeometry(3, 3, 224, 16),
     mats.metalSteel
@@ -1466,7 +1493,15 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
   moduleGroups.set("c13_flag_assembly", flagGroup);
 
   // Bản sao cờ dùng riêng cho chuyển động RƠI TRỌNG LỰC VÀO LỖ NÚI (khi S3 mở nhả cờ!)
+  // Đặt sẵn đúng tâm lỗ CAD (X=170, Y=-204,5 — CHỜ ĐO V-29): gốc fg = điểm kẹp, cách đáy đế 85 mm;
+  // đế Ø30 ngồi trong lỗ Ø45 sâu 30 mm (miệng Z=160, đáy lỗ Z=130) -> gốc fg ở Z = 130 + 85 = 215.
+  // CadViewport chỉ bật/tắt visible (plantedFlag); chuyển động rơi 30 mm (P2-11) làm ở vòng mô phỏng tương tác sau.
   const fallingFlagGroup = buildFlagVisual();
+  fallingFlagGroup.position.set(
+    toWorldX(SPEC_C.armPivotX),
+    toWorldY(215),
+    toWorldZ(SPEC_C.flagHoleCadNominalY)
+  );
   fallingFlagGroup.visible = false;
   root.add(fallingFlagGroup);
 
@@ -1578,9 +1613,11 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     // Khởi tạo hàng đợi chừa ≥ 1 khoảng trống ở cua U (P2-04!):
-    // Đặt 3 quả đầu trên Làn 2 (s=175, 220, 265) và 1 quả tại Làn 1 (s=30), cua U (s=80..158.5) TRỐNG!
+    // Đặt 3 quả đầu trên Làn 2 (s=190, 240, 290) và 1 quả tại Làn 1 (s=35), cua U (s=80..158.5) TRỐNG!
+    let initProgress = -1; // -1 = chưa lên băng (đang nằm trên sàn trước khe hút)
     if (i < 4) {
       const initS = [290, 240, 190, 35][i];
+      initProgress = initS / RACETRACK_TOTAL_BELT_MM;
       sampleBallTrackWorld(initS, mesh.position);
     } else {
       // Các quả còn lại nằm trên sàn trước khe hút (đống bóng trên sân)
@@ -1591,7 +1628,7 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
       );
     }
     root.add(mesh);
-    simBalls.push({ id: i, mesh, color: col });
+    simBalls.push({ id: i, mesh, color: col, progress: initProgress });
   }
 
   // =========================================================================
@@ -1683,6 +1720,31 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
 
   root.add(arenaGroup);
 
+  // Bóng đã đặt xong để minh họa điểm (CadViewport bật/tắt visible theo pha mô phỏng; ban đầu ẩn).
+  // Tâm bóng = đáy rãnh CAD + bán kính 20 mm: R1 (170, -27,5, Z=25), R2 (170, -79, Z=100), R3 (170, -125,5, Z=130);
+  // 3 bóng cam trong Khu Chữa Cháy (ô 180×140 tâm X=-30, Y=-70).
+  const makeScoredBall = (color: "orange" | "green", x: number, y: number, z: number) => {
+    const m = new THREE.Mesh(
+      new THREE.SphereGeometry(20, 22, 18),
+      color === "orange" ? mats.ballOrange : mats.ballGreen
+    );
+    m.position.set(toWorldX(x), toWorldY(z), toWorldZ(y));
+    m.visible = false;
+    m.castShadow = true;
+    root.add(m);
+    return m;
+  };
+  const scoredBalls = {
+    r1: makeScoredBall("green", 170, -27.5, 25),
+    r2: makeScoredBall("green", 170, -79, 100),
+    r3: makeScoredBall("green", 170, -125.5, 130),
+    fire: [
+      makeScoredBall("orange", -90, -70, 20),
+      makeScoredBall("orange", -30, -70, 20),
+      makeScoredBall("orange", 30, -70, 20),
+    ],
+  };
+
   // =========================================================================
   // HỘP GIỚI HẠN R01 ĐÚNG CHUẨN 300 × 300 × 850 MM + MẶT PHẲNG MỞ RỘNG 500 MM (P2-06, §4.3)
   // =========================================================================
@@ -1766,6 +1828,9 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
       s2PinionMesh,
       s2DrivenGearMesh,
       simBalls,
+      queueBalls: simBalls.slice(0, 4),
+      plantedFlag: fallingFlagGroup,
+      scoredBalls,
     },
     arenaGroup,
     r01BoxGroup,

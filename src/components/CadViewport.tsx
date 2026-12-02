@@ -5,6 +5,8 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import {
   ASSEMBLY_STAGES,
   CameraPresetId,
+  checkFlagReleaseInterlock,
+  clampSafeArmLength,
   KinematicsState,
   MODEL_C_MODULES,
   SPEC_C,
@@ -21,6 +23,8 @@ export interface SimulationStatus {
   phaseLabel: string;
   phaseDetail: string;
   progressPct: number;
+  /** Đồng hồ trận 180 s (§C.5, P1-10): đếm thời gian mô phỏng đang chạy, vòng lặp 0..180 s. */
+  matchClockS: number;
   fifoQueue: Array<"orange" | "green">;
   liveL: number;
   liveTilt: number;
@@ -350,6 +354,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
     let curGripperOpen = 0;
     let curGateOpen = 0;
     let simTime = 0;
+    let matchClockS = 0; // Đồng hồ trận 180 s (§C.5) — đếm riêng với vòng demo cơ cấu 24 s
     let lastSimReportTime = 0;
     let wasSimPlaying = false;
 
@@ -511,7 +516,8 @@ export const CadViewport: React.FC<CadViewportProps> = ({
 
       if (st.simPlaying) {
         wasSimPlaying = true;
-        simTime = (simTime + dt) % 24.0; // 24-second complete Mẫu C demonstration loop
+        simTime = (simTime + dt) % 24.0; // Vòng demo cơ cấu 24 s (lặp) — KHÔNG phải timeline trận 180 s (§C.5); đồng hồ trận đếm riêng ở matchClockS
+        matchClockS = (matchClockS + dt) % 180; // Đồng hồ trận 180 s (§C.5, P1-10)
 
         let phaseLabel = "";
         let phaseDetail = "";
@@ -521,13 +527,15 @@ export const CadViewport: React.FC<CadViewportProps> = ({
         let showFireCount = 0;
 
         if (simTime < 4.5) {
-          // PHASE 1: Cắm cờ đỉnh núi (S2 +11° trước -> S1 duỗi L=442 -> S3 mở thả rơi 45 mm)
-          phaseLabel = "Pha 1/5 · Cắm cờ đỉnh núi (L=442, +11°)";
+          // PHASE 1: Cắm cờ đỉnh núi — tư thế CAD hiệu chỉnh §4.6 (L_gốc=431, S2=+10,3°, lỗ CAD -204,5 CHỜ V-29)
+          phaseLabel = "Pha 1/5 · Cắm cờ đỉnh núi (L=431, +10,3°)";
           phaseDetail =
-            "Liên động: S2 nâng +11° trước khi S1 duỗi 3 đoạn (chồng lấn ≥40 mm/khớp), S3 mở trực tiếp thả cờ vào lỗ Ø45.";
-          targetTilt = 11;
-          targetL = simTime < 1.2 ? 185 : 442;
-          targetGrip = simTime > 3.2 ? 0.9 : 0.0;
+            "Liên động: S2 nâng +10,3° trước khi S1 duỗi 3 đoạn (chồng lấn ≥40 mm/khớp); S3 CHỈ mở khi L≥430 và S2 ∈ +11°±3° (liên động nhả cờ R-C6), thả cờ vào lỗ Ø45.";
+          targetTilt = 10.3;
+          targetL = simTime < 1.2 ? 185 : 431;
+          // Liên động nhả cờ thực thi trong code (P0-15): kẹp KHÔNG mở khi chưa đủ L/góc
+          targetGrip =
+            simTime > 3.2 && checkFlagReleaseInterlock(curArmL, curArmTilt).allowed ? 0.9 : 0.0;
           flagInGripper = simTime <= 3.3;
           flagPlanted = simTime > 3.3;
           ballInGripper = "none";
@@ -535,7 +543,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
           // PHASE 2: Hút gầm + Dốc 30° + Đọc màu TCS3200 FIFO + Băng Racetrack M4
           phaseLabel = "Pha 2/5 · Hút gầm M3 → Đọc màu FIFO → Racetrack M4";
           phaseDetail =
-            "Con lăn Ø44 cuốn bóng qua khe gầm 46 mm → dốc 30° → TCS3200 đọc 2 lần/bóng → Làn 1 → cua U (R40) → Làn 2 → Trạm chờ.";
+            "Con lăn Ø44 cuốn bóng qua khe gầm 46 mm → dốc 30° → TCS3200 đọc ngang 15±2 mm 2 lần/bóng → Làn 1 → cua U (R=25 đề xuất — CHỜ DUYỆT) → Làn 2 → Trạm chờ.";
           targetTilt = 0;
           targetL = 185;
           targetGrip = 0.5;
@@ -546,42 +554,42 @@ export const CadViewport: React.FC<CadViewportProps> = ({
           rollerSpinSpeed = 9.5;
           beltSpeed = 0.22;
         } else if (simTime < 13.5) {
-          // PHASE 3: Gắp bóng xanh Trạm chờ (204, -31°) -> Đặt R1 (290, -31°)
+          // PHASE 3: Gắp bóng xanh Trạm chờ (204, -31°) -> Đặt R1 CAD (295,1, -32,8°)
           phaseLabel = "Pha 3/5 · Gắp bóng Trạm chờ → Đặt Rãnh R1 (+5đ)";
           phaseDetail =
-            "S4 nhả 1 bóng vào (170, 60, 80); tay gắp tại L=204, −31° rồi duỗi ra R1 (L=290, −31°, tâm bóng Z=35).";
+            "S4 ĐÓNG suốt lúc tay ở trong trạm (P1-09 — không bao giờ mở khi tay đang gắp); tay gắp tại L=204, −31° rồi duỗi ra R1 (L=295,1, −32,8°, tâm bóng Z=25 theo đáy rãnh CAD).";
           flagInGripper = false;
           flagPlanted = true;
           if (simTime < 11.2) {
             targetTilt = -31;
             targetL = 204;
             targetGrip = simTime < 10.4 ? 0.85 : 0.05;
-            targetGate = 1;
+            targetGate = 0; // S4 KHÔNG bao giờ mở khi tay đang ở trong trạm (§C.2(e), P1-09)
             ballInGripper = simTime >= 10.4 ? "green" : "none";
           } else {
-            targetTilt = -31;
-            targetL = 290;
+            targetTilt = -32.8;
+            targetL = 295.1;
             targetGrip = simTime > 12.7 ? 0.85 : 0.05;
             ballInGripper = simTime <= 12.7 ? "green" : "none";
             showR1 = simTime > 12.7;
           }
         } else if (simTime < 17.2) {
-          // PHASE 4: Đặt bóng xanh R2 (323, -13°) -> R3 (347, -6°) mở khóa cờ 40đ!
+          // PHASE 4: Đặt bóng xanh R2 CAD (326,3, -15,1°) -> R3 CAD (349,4, -9,1°) mở khóa cờ 40đ!
           phaseLabel = "Pha 4/5 · Đặt Rãnh R2 (+10đ) & Rãnh R3 (+15đ → Cờ 40đ)";
           phaseDetail =
-            "Tay vươn L=323 (−13°) đặt R2 và L=347 (−6°) đặt R3 (độ võng ≤5 mm), mở khóa nhân đôi điểm cờ 20đ → 40đ.";
+            "Tay vươn L=326,3 (−15,1°) đặt R2 và L=349,4 (−9,1°) đặt R3 (đáy rãnh CAD Z=80/110, độ võng ≤5 mm), mở khóa nhân đôi điểm cờ 20đ → 40đ.";
           flagInGripper = false;
           flagPlanted = true;
           showR1 = true;
           if (simTime < 15.3) {
-            targetTilt = -13;
-            targetL = 323;
+            targetTilt = -15.1;
+            targetL = 326.3;
             targetGrip = simTime > 14.7 ? 0.85 : 0.05;
             ballInGripper = simTime <= 14.7 ? "green" : "none";
             showR2 = simTime > 14.7;
           } else {
-            targetTilt = -6;
-            targetL = 347;
+            targetTilt = -9.1;
+            targetL = 349.4;
             targetGrip = simTime > 16.5 ? 0.85 : 0.05;
             ballInGripper = simTime <= 16.5 ? "green" : "none";
             showR2 = true;
@@ -626,6 +634,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
             phaseLabel,
             phaseDetail,
             progressPct: Math.round((simTime / 24.0) * 100),
+            matchClockS: Math.floor(matchClockS),
             fifoQueue: built.animated.queueBalls.slice(0, 6).map((b) => b.color),
             liveL: Math.round(curArmL),
             liveTilt: Math.round(curArmTilt),
@@ -644,6 +653,13 @@ export const CadViewport: React.FC<CadViewportProps> = ({
           fb.visible = st.kinematics.activePose === "fire_zone";
         });
         flagPlanted = false;
+      }
+
+      // Liên động cứng L-theo-góc (§4.2, P0-09): KHÔNG pha mô phỏng nào (kể cả tay chỉnh tay)
+      // được ra lệnh L vượt bảng L_max theo góc — kẹp cứng tại đây trước khi đưa vào damping.
+      {
+        const clamped = clampSafeArmLength(targetL, targetTilt);
+        targetL = clamped.clampedL;
       }
 
       // 4. Smooth exponential damping for explode & kinematics
@@ -744,8 +760,11 @@ export const CadViewport: React.FC<CadViewportProps> = ({
           sampleBallPathWorld(qb.progress, _vec3);
           qb.mesh.position.copy(_vec3);
           qb.mesh.visible = curExplode < 0.2;
-          // Flash TCS3200 LED when ball passes sensor region (progress ~0.22..0.28)
-          if (qb.progress > 0.21 && qb.progress < 0.29) {
+          // Flash TCS3200 LED when ball passes the as-built sensor window on lane 1.
+          // Cảm biến as-built ở Y=142 (cửa sổ vách Y 128–156 → s ∈ [-2..26] → progress ∈ [0..0,084],
+          // tâm s=12 → progress ≈ 0,039) — xem ghi chú kiểm chứng ở sampleBallPathWorld.
+          // KHÔNG dùng cửa sổ cũ 0,21–0,29 (đó là Y≈200, cuối làn 1 — không phải vị trí cảm biến).
+          if (qb.progress >= 0.0 && qb.progress < 0.085) {
             mats.sensorLed.emissive.setHex(qb.color === "orange" ? 0xf97316 : 0x10b981);
           }
         }

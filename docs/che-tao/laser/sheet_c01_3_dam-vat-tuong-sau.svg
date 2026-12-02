@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="473" viewBox="0 0 220 137">
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#111} .t{font-size:7px;font-weight:bold}.s{font-size:4.5px}.n{font-size:4px;fill:#444} .hl{font-size:3.6px;fill:#b00}.dim{font-size:4px;fill:#005}</style>
+<text x="2" y="9" class="t">sheet_c01_3 — C01-3 (+ C01-2) — Dầm vát trước (đặt Z=72–82) &amp; Cánh tường sau C01-2</text>
+<text x="2" y="16" class="s">Vật liệu: Formex 10 mm — dày 10 mm — Số lượng: 1 tấm — Dung sai cắt: ±0,5 mm</text>
+<text x="2" y="23" class="s">Kerf: CHƯA ĐO trên máy thật</text>
+<text x="2" y="30" class="s">Ghi chú lắp: Dầm đặt Z=72–82 hở 4 mm trên đỉnh con lăn Ø44.</text>
+<text x="2" y="37" class="warn" fill="#b00">CẢNH BÁO: Tấm gộp dầm (220×22) + 2 cánh tường sau — đường cắt riêng từng chi tiết chưa có trong</text>
+<text x="2" y="44" class="warn" fill="#b00">LASER_SHEETS, phải đối chiếu DXF từ mô hình 3D trước khi cắt. Tường sau ghép mộng, không xuyên</text>
+<text x="2" y="51" class="warn" fill="#b00">trụ C07.</text>
+<text x="2" y="58" class="n">Hệ tọa độ: gốc dưới-trái của tấm, X sang phải, Y lên trên — 1 đơn vị = 1 mm. Lỗ tròn: tâm (x,</text>
+<text x="2" y="65" class="n">y) + Ø. Ô khoét chữ nhật: tâm (x, y) + rộng × cao.</text>
+<g transform="translate(0,71)">
+<rect x="0" y="0" width="220" height="66" fill="#fff" stroke="#111" stroke-width="0.8"/>
+<g stroke="#111" stroke-width="0.4">
+<line x1="4" y1="62" x2="4" y2="57"/>
+<line x1="14" y1="62" x2="14" y2="57"/>
+<line x1="24" y1="62" x2="24" y2="57"/>
+<line x1="34" y1="62" x2="34" y2="57"/>
+<line x1="44" y1="62" x2="44" y2="57"/>
+<line x1="54" y1="62" x2="54" y2="57"/>
+<line x1="4" y1="62" x2="54" y2="62"/></g>
+<text x="56" y="63" class="dim">thước 0–50 mm</text>
+<circle cx="12" cy="55" r="1.6" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="8.4" y1="55" x2="15.6" y2="55" stroke="#c00" stroke-width="0.3"/>
+<line x1="12" y1="51.4" x2="12" y2="58.6" stroke="#c00" stroke-width="0.3"/>
+<text x="15.6" y="54" class="hl">M3-L1 Ø3.2</text>
+<text x="15.6" y="58.4" class="hl">(12, 11)</text>
+<circle cx="208" cy="55" r="1.6" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="204.4" y1="55" x2="211.6" y2="55" stroke="#c00" stroke-width="0.3"/>
+<line x1="208" y1="51.4" x2="208" y2="58.6" stroke="#c00" stroke-width="0.3"/>
+<text x="211.6" y="54" class="hl">M3-R1 Ø3.2</text>
+<text x="211.6" y="58.4" class="hl">(208, 11)</text>
+<circle cx="25" cy="14" r="1.6" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="21.4" y1="14" x2="28.6" y2="14" stroke="#c00" stroke-width="0.3"/>
+<line x1="25" y1="10.4" x2="25" y2="17.6" stroke="#c00" stroke-width="0.3"/>
+<text x="28.6" y="13" class="hl">M3-L2 Ø3.2</text>
+<text x="28.6" y="17.4" class="hl">(25, 52)</text>
+<circle cx="195" cy="14" r="1.6" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="191.4" y1="14" x2="198.6" y2="14" stroke="#c00" stroke-width="0.3"/>
+<line x1="195" y1="10.4" x2="195" y2="17.6" stroke="#c00" stroke-width="0.3"/>
+<text x="198.6" y="13" class="hl">M3-R2 Ø3.2</text>
+<text x="198.6" y="17.4" class="hl">(195, 52)</text>
+<text x="110.0" y="66" class="dim" text-anchor="middle"></text>
+<text x="2" y="54" class="dim">Rộng 220 mm</text>
+<text x="218" y="12" class="dim" text-anchor="end">Cao 66 mm</text>
+</g></svg>

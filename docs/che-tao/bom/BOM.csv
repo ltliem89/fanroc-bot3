@@ -1,0 +1,13 @@
+ma,ma_manh,ten,loai,vat_lieu,kich_thuoc,so_luong,don_vi,don_gia_vnd,thanh_tien_vnd,ghi_chu
+b01,C01/C04/C07,"Tấm Formex 10 mm khổ 600×800 mm (cắt laser khung, dốc, tháp)",Khung cắt laser,Formex 10 mm,600×800×10 mm,1,tấm,115000,115000,Giá vật tư tham khảo VN 2026
+b02,C05/C14,"Tấm Mica trong 5 mm khổ 400×600 mm (vách, nắp soi màu, khay trượt)",Khung cắt laser,Mica 5 mm,400×600×5 mm,1,tấm,145000,145000,Giá vật tư tham khảo VN 2026
+b03,LASER,Công cắt laser CNC tấm Formex 10 mm + Mica 5 mm,Khung cắt laser,Dịch vụ CNC,7 tấm DXF,1,gói,,,Báo giá theo xưởng địa phương
+b04,PETG,"Nhựa in 3D PETG (cuộn 1 kg — in 3 ống tay, Z48/Z12, kẹp, puli, lõi)",In 3D PETG,"PETG 1,75 mm",~480 g dùng thực,1,cuộn 1 kg,260000,260000,Giá thị trường VN 2026
+b05,M1..M4,"Động cơ giảm tốc TT 1:48 (trục D đôi) + 2 bánh Ø65×26",Động cơ & Servo,Thing Edges / TT,4 động cơ + 2 bánh,4,cái,32000,128000,Đủ ngân sách 4/4 TT
+b06,S1/S2,Servo MG996R 180° bánh răng kim loại (duỗi S1 & nghiêng S2),Động cơ & Servo,MG996R,"40,5×20×40,7 mm",2,cái,85000,170000,Bắt buộc kiểm stall & 180° tại V-9
+b07,S3/S4/S5,"Servo SG90 180° (kẹp S3, chặn S4, S5 dự phòng)",Động cơ & Servo,SG90,"22,5×12,2×22,8 mm",3,cái,28000,84000,S5 để trống dự phòng theo §C.4
+b08,C14-TB,Mạch điều khiển ThingBot (Core ESP32-C3 + Shield + tay PS2),Điện tử & Pin,Thing Edges,Đo thật tại V-1,1,bộ,,,Mua bắt buộc từ Thing Edges
+b09,C04-TCS,Cảm biến màu TCS3200 (module GY-31),Điện tử & Pin,GY-31,31×31 mm,1,cái,65000,65000,Đọc ngang 15±2 mm
+b10,C14-BAT,"Pin Li-ion 18650 (2 cell 2S 7,4V/8,4V) + hộp pin + công tắc + còi",Điện tử & Pin,18650 + phụ kiện,2 cell + đế 2S,1,bộ,155000,155000,Đúng luật 2 cell 18650
+b11,C03-RUB,Ống/tấm cao su bọc con lăn dày 5 mm + dây đai PVC băng tải + dây đai M3,Vật tư cơ khí & Ốc M3,Cao su + PVC + PTFE,"Bọc Ø34→Ø44 + đai 450 mm",1,bộ,95000,95000,Gồm băng trượt PTFE 0,3 mm cho tay
+b12,HW-M3,"Trục thép Ø6 (2 đoạn), trục Ø4 (4 đoạn), bạc đạn 606ZZ ×4, bộ ốc vít M3×10/12/16/20/30 + ecu cài (60 bộ) + bi đỡ sau ×2",Vật tư cơ khí & Ốc M3,Inox 304 / Thép,Đủ 56 mảnh,1,bộ,120000,120000,Bổ sung đủ ốc M3 theo tọa độ DXF

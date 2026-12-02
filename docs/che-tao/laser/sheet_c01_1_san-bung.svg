@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="950" viewBox="0 0 240 300">
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#111} .t{font-size:7px;font-weight:bold}.s{font-size:4.5px}.n{font-size:4px;fill:#444} .hl{font-size:3.6px;fill:#b00}.dim{font-size:4px;fill:#005}</style>
+<text x="2" y="9" class="t">sheet_c01_1 — C01-1 — Sàn bụng chính (có 4 ô khoét puli &amp; rãnh dốc)</text>
+<text x="2" y="16" class="s">Vật liệu: Formex 10 mm — dày 10 mm — Số lượng: 1 tấm — Dung sai cắt: ±0,5 mm</text>
+<text x="2" y="23" class="s">Kerf: CHƯA ĐO trên máy thật (cắt mẫu thử 20×20 mm trước)</text>
+<text x="2" y="30" class="s">Ghi chú lắp: Mặt dưới sàn đặt Z=46 mm; cạnh trước vát 30° nối C01-5.</text>
+<text x="2" y="37" class="warn" fill="#b00">CẢNH BÁO: Chiều dài sàn: LASER_SHEETS + SUB_PARTS ghi 222 mm, bảng §3 Lệnh 02 ghi 240×260 —</text>
+<text x="2" y="44" class="warn" fill="#b00">chưa thống nhất, xác nhận với Studio trước khi cắt (222 có thể = Y 38–260 sau vùng con lăn). Số</text>
+<text x="2" y="51" class="warn" fill="#b00">lỗ M3 trên tấm này (6) ít hơn số ốc M3×16 ghi ở bước lắp 1 (20) — các lỗ còn lại nằm trên</text>
+<text x="2" y="58" class="warn" fill="#b00">tường/dầm/má ghép cùng, phải đối chiếu lỗ 2 mặt trước khi cắt (P0-11).</text>
+<text x="2" y="65" class="n">Hệ tọa độ: gốc dưới-trái của tấm, X sang phải, Y lên trên — 1 đơn vị = 1 mm. Lỗ tròn: tâm (x,</text>
+<text x="2" y="72" class="n">y) + Ø. Ô khoét chữ nhật: tâm (x, y) + rộng × cao.</text>
+<g transform="translate(0,78)">
+<rect x="0" y="0" width="240" height="222" fill="#fff" stroke="#111" stroke-width="0.8"/>
+<g stroke="#111" stroke-width="0.4">
+<line x1="4" y1="218" x2="4" y2="213"/>
+<line x1="14" y1="218" x2="14" y2="213"/>
+<line x1="24" y1="218" x2="24" y2="213"/>
+<line x1="34" y1="218" x2="34" y2="213"/>
+<line x1="44" y1="218" x2="44" y2="213"/>
+<line x1="54" y1="218" x2="54" y2="213"/>
+<line x1="4" y1="218" x2="54" y2="218"/></g>
+<text x="56" y="219" class="dim">thước 0–50 mm</text>
+<circle cx="15" cy="207" r="1.6" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="11.4" y1="207" x2="18.6" y2="207" stroke="#c00" stroke-width="0.3"/>
+<line x1="15" y1="203.4" x2="15" y2="210.6" stroke="#c00" stroke-width="0.3"/>
+<text x="18.6" y="206" class="hl">M3-FL Ø3.2</text>
+<text x="18.6" y="210.4" class="hl">(15, 15)</text>
+<circle cx="225" cy="207" r="1.6" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="221.4" y1="207" x2="228.6" y2="207" stroke="#c00" stroke-width="0.3"/>
+<line x1="225" y1="203.4" x2="225" y2="210.6" stroke="#c00" stroke-width="0.3"/>
+<text x="228.6" y="206" class="hl">M3-FR Ø3.2</text>
+<text x="228.6" y="210.4" class="hl">(225, 15)</text>
+<circle cx="15" cy="112" r="1.6" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="11.4" y1="112" x2="18.6" y2="112" stroke="#c00" stroke-width="0.3"/>
+<line x1="15" y1="108.4" x2="15" y2="115.6" stroke="#c00" stroke-width="0.3"/>
+<text x="18.6" y="111" class="hl">M3-ML Ø3.2</text>
+<text x="18.6" y="115.4" class="hl">(15, 110)</text>
+<circle cx="225" cy="112" r="1.6" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="221.4" y1="112" x2="228.6" y2="112" stroke="#c00" stroke-width="0.3"/>
+<line x1="225" y1="108.4" x2="225" y2="115.6" stroke="#c00" stroke-width="0.3"/>
+<text x="228.6" y="111" class="hl">M3-MR Ø3.2</text>
+<text x="228.6" y="115.4" class="hl">(225, 110)</text>
+<circle cx="15" cy="17" r="1.6" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="11.4" y1="17" x2="18.6" y2="17" stroke="#c00" stroke-width="0.3"/>
+<line x1="15" y1="13.4" x2="15" y2="20.6" stroke="#c00" stroke-width="0.3"/>
+<text x="18.6" y="16" class="hl">M3-RL Ø3.2</text>
+<text x="18.6" y="20.4" class="hl">(15, 205)</text>
+<circle cx="225" cy="17" r="1.6" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="221.4" y1="17" x2="228.6" y2="17" stroke="#c00" stroke-width="0.3"/>
+<line x1="225" y1="13.4" x2="225" y2="20.6" stroke="#c00" stroke-width="0.3"/>
+<text x="228.6" y="16" class="hl">M3-RR Ø3.2</text>
+<text x="228.6" y="20.4" class="hl">(225, 205)</text>
+<rect x="98.0" y="106.0" width="44" height="24" fill="none" stroke="#00c" stroke-width="0.6"/>
+<text x="144.0" y="117" class="hl">Puli-L1F 44×24</text>
+<text x="144.0" y="121.4" class="hl">tâm (120, 104)</text>
+<rect x="98.0" y="30.0" width="44" height="24" fill="none" stroke="#00c" stroke-width="0.6"/>
+<text x="144.0" y="41" class="hl">Puli-L1R 44×24</text>
+<text x="144.0" y="45.4" class="hl">tâm (120, 180)</text>
+<rect x="148.0" y="30.0" width="44" height="24" fill="none" stroke="#00c" stroke-width="0.6"/>
+<text x="194.0" y="41" class="hl">Puli-L2R 44×24</text>
+<text x="194.0" y="45.4" class="hl">tâm (170, 180)</text>
+<rect x="148.0" y="172.0" width="44" height="24" fill="none" stroke="#00c" stroke-width="0.6"/>
+<text x="194.0" y="183" class="hl">Puli-L2F 44×24</text>
+<text x="194.0" y="187.4" class="hl">tâm (170, 38)</text>
+<text x="120.0" y="222" class="dim" text-anchor="middle"></text>
+<text x="2" y="210" class="dim">Rộng 240 mm</text>
+<text x="238" y="12" class="dim" text-anchor="end">Cao 222 mm</text>
+</g></svg>
