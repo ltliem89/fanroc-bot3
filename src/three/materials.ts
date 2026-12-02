@@ -40,7 +40,7 @@ export function createRobotMaterials(
     color: 0xf4f7fb,
     map: textures.formexAlbedo,
     bumpMap: textures.formexBump,
-    bumpScale: 0.004,
+    bumpScale: 0.4,
     roughness: 0.78,
     metalness: 0.02,
   });
@@ -57,7 +57,7 @@ export function createRobotMaterials(
     metalness: 0.05,
     transmission: isSoftwareGl ? 0 : 0.72,
     ior: 1.49,
-    thickness: 0.06,
+    thickness: 5.0,
     transparent: true,
     opacity: isSoftwareGl ? 0.36 : 0.42,
     depthWrite: false,
@@ -78,7 +78,7 @@ export function createRobotMaterials(
   const petgNavy = new THREE.MeshStandardMaterial({
     color: 0x1e3a5f,
     bumpMap: textures.petgBump,
-    bumpScale: 0.003,
+    bumpScale: 0.3,
     roughness: 0.44,
     metalness: 0.12,
   });
@@ -86,7 +86,7 @@ export function createRobotMaterials(
   const petgCobalt = new THREE.MeshStandardMaterial({
     color: 0x2563eb,
     bumpMap: textures.petgBump,
-    bumpScale: 0.003,
+    bumpScale: 0.3,
     roughness: 0.38,
     metalness: 0.14,
   });
@@ -94,7 +94,7 @@ export function createRobotMaterials(
   const petgSlate = new THREE.MeshStandardMaterial({
     color: 0x475569,
     bumpMap: textures.petgBump,
-    bumpScale: 0.003,
+    bumpScale: 0.3,
     roughness: 0.48,
     metalness: 0.16,
   });
@@ -102,7 +102,7 @@ export function createRobotMaterials(
   const petgOrange = new THREE.MeshStandardMaterial({
     color: 0xea580c,
     bumpMap: textures.petgBump,
-    bumpScale: 0.003,
+    bumpScale: 0.3,
     roughness: 0.36,
     metalness: 0.1,
   });
@@ -110,7 +110,7 @@ export function createRobotMaterials(
   const petgTeal = new THREE.MeshStandardMaterial({
     color: 0x0d9488,
     bumpMap: textures.petgBump,
-    bumpScale: 0.003,
+    bumpScale: 0.3,
     roughness: 0.42,
     metalness: 0.1,
   });
