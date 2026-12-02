@@ -34,13 +34,15 @@ export interface AnimatedParts {
   wheels: THREE.Group[];
   drivePulleys: THREE.Mesh[];
   gatePivot: THREE.Group;
+  /** Tấm trượt cổng S4 (LỆNH 06) — trượt đứng theo world Y (= spec Z): đóng y=80, mở y=125. */
+  gatePanel: THREE.Group;
   armPivotGroup: THREE.Group;
   armStage1Group: THREE.Group;
   armStage2Group: THREE.Group;
   armStage3Group: THREE.Group;
   gripperGroup: THREE.Group;
-  jawLeft: THREE.Group;
-  jawRight: THREE.Group;
+  jawFixed: THREE.Group;
+  jawMoving: THREE.Group;
   flagGroup: THREE.Group;
   fallingFlagGroup: THREE.Group;
   gripperBallMesh: THREE.Mesh;
@@ -580,10 +582,26 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
   }
 
   // C01-3: Dầm vát trước — ĐÃ NÂNG LÊN Z 72..82 (hở 4 mm trên đỉnh con lăn Ø44 tại Z=68!)
-  const frontBeam = new THREE.Mesh(new THREE.BoxGeometry(219, 10, 20), mats.formexWhite);
-  frontBeam.position.set(toWorldX(120), toWorldY(77), toWorldZ(14));
-  tagMeshMaterialMeta(frontBeam, 0.55);
-  c01.add(frontBeam);
+  // LỆNH 05 (R1-a, Phiếu 2 §2.2–§2.3): RÃNH DẦM NÔNG 5 mm ĐÃ CẮT THẬT VÀO MESH (3 hộp):
+  // rãnh X 150..190 (40 mm — LỆNH 06 N-P1-26: ống Đoạn 3 đo mesh rộng 32 mm, X 154..186,
+  // hở 4,00 mm/bên; ống Đoạn 2 rộng 38 mm, X 151..189, đi qua rãnh lúc transit hở 1,00 mm/bên.
+  // Số cũ "Đoạn 3 rộng 38 mm, X 151..189" trong comment này là SAI — 38 mm là Đoạn 2.
+  // Rãnh 36 mm cũ để lại 2 mép ống Đoạn 2 cưỡi lên dầm đặc, chỉ hở 0,19 mm — đo độc lập /tmp/bot3-l05),
+  // sâu Z 77..82 (xuyên dầm còn ~2,3 mm ở lùi d=60 theo mô hình vát phẳng — đo mesh lại sau
+  // khi dựng, mô hình lệch ~1,7 mm so với đo mesh; nếu đo mesh cho xuyên ≤0 thì rãnh 3 mm là đủ).
+  // KHÔNG cắt rãnh stFront (lùi xe 55–60 mm đã hết xuyên stFront, hở +3,6 mm).
+  const frontBeamL = new THREE.Mesh(new THREE.BoxGeometry(139.5, 10, 20), mats.formexWhite);
+  frontBeamL.position.set(toWorldX(80.25), toWorldY(77), toWorldZ(14));
+  tagMeshMaterialMeta(frontBeamL, 0.55);
+  c01.add(frontBeamL);
+  const frontBeamMid = new THREE.Mesh(new THREE.BoxGeometry(40, 5, 20), mats.formexWhite);
+  frontBeamMid.position.set(toWorldX(170), toWorldY(74.5), toWorldZ(14));
+  tagMeshMaterialMeta(frontBeamMid, 0.55);
+  c01.add(frontBeamMid);
+  const frontBeamR = new THREE.Mesh(new THREE.BoxGeometry(39.5, 10, 20), mats.formexWhite);
+  frontBeamR.position.set(toWorldX(209.75), toWorldY(77), toWorldZ(14));
+  tagMeshMaterialMeta(frontBeamR, 0.55);
+  c01.add(frontBeamR);
 
   // C01-2: Tường sau tách 2 cánh trái/phải quanh cua U (Y 250.5..260, Z 46..112), KHÔNG xuyên trụ C07!
   for (const [xStart, xEnd] of [
@@ -1038,34 +1056,38 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
   moduleGroups.set("c05_racetrack_belt", c05);
 
   // =========================================================================
-  // C06 — TRẠM CHỜ BÓNG (170, 60, Z=80) & NGÓN CHẶN S4 (C06-1..4)
+  // C06 — TRẠM CHỜ BÓNG (170, 60, Z=80) & CỔNG TRƯỢT S4 + CAM (C06-1..4) — LỆNH 06
   // =========================================================================
   const c06 = new THREE.Group();
 
-  // C06-1: Đế trạm chờ chữ U mở quanh băng tải L2 & puli L2F (X 146..196, Y 38..84, Z 56.5..60 -> 0 chạm băng/puli!)
-  const stBaseFront = new THREE.Mesh(new THREE.BoxGeometry(50, 3.5, 14), mats.formexWhite);
+  // C06-1: Đế trạm chờ chữ U mở quanh băng tải L2 & puli L2F (X 143..200,5, Y 38..84, Z 56.5..60 -> 0 chạm băng/puli!)
+  // LỆNH 05: đế nới theo khe trạm 50 mm (cũ X 146..196). LỆNH 06 audit vòng 3: tường phải
+  // + đế phải dời +1,5 mm (X 196,5..199,75 / 196,5..200,5) để chừa chỗ cho trụ ray phải
+  // cổng trượt (boss kẹp ở pickup vươn tới X=193,5, trụ phải phải ở X≥194).
+  const stBaseFront = new THREE.Mesh(new THREE.BoxGeometry(56, 3.5, 14), mats.formexWhite);
   stBaseFront.position.set(toWorldX(171), toWorldY(58.25), toWorldZ(45));
   tagMeshMaterialMeta(stBaseFront, 0.55);
   c06.add(stBaseFront);
 
   const stBaseLeft = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.5, 32), mats.formexWhite);
-  stBaseLeft.position.set(toWorldX(147.6), toWorldY(58.25), toWorldZ(68));
+  stBaseLeft.position.set(toWorldX(143.6), toWorldY(58.25), toWorldZ(68));
   tagMeshMaterialMeta(stBaseLeft, 0.55);
   c06.add(stBaseLeft);
 
   const stBaseRight = new THREE.Mesh(new THREE.BoxGeometry(4.0, 3.5, 32), mats.formexWhite);
-  stBaseRight.position.set(toWorldX(194), toWorldY(58.25), toWorldZ(68));
+  stBaseRight.position.set(toWorldX(198.5), toWorldY(58.25), toWorldZ(68));
   tagMeshMaterialMeta(stBaseRight, 0.55);
   c06.add(stBaseRight);
 
-  // C06-2: Hai vách trạm chờ (rãnh đúng 44 mm: X 148.5..192.5) + tấm chặn mũi Y=37..40 (Z 60..92)
+  // C06-2: Hai vách trạm chờ (LỆNH 05: rãnh NỚI 44→50 mm: X 145..195 — ngón cong 3 mm
+  // ngoài ±24,5 + gờ ±24,1 cần khe ≥49 mm; bóng Ø40 vẫn giữ được trong khe 50 mm, xem §12) + tấm chặn mũi Y=37..40 (Z 60..92)
   const stLeft = new THREE.Mesh(new THREE.BoxGeometry(2.5, 32, 46), mats.micaTintBlue);
-  stLeft.position.set(toWorldX(147.25), toWorldY(76), toWorldZ(61));
+  stLeft.position.set(toWorldX(143.75), toWorldY(76), toWorldZ(61));
   tagMeshMaterialMeta(stLeft, 1.19);
   c06.add(stLeft);
 
   const stRight = new THREE.Mesh(new THREE.BoxGeometry(3.5, 32, 46), mats.micaTintBlue);
-  stRight.position.set(toWorldX(194.25), toWorldY(76), toWorldZ(61));
+  stRight.position.set(toWorldX(198.25), toWorldY(76), toWorldZ(61));
   tagMeshMaterialMeta(stRight, 1.19);
   c06.add(stRight);
 
@@ -1074,23 +1096,126 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
   tagMeshMaterialMeta(stFront, 1.27, 0.4);
   c06.add(stFront);
 
-  // C06-4: Servo S4 (SG90) & gá đặt bên phải trạm (X 200..222, Y 78..106, Z 62..88)
-  const s4Mount = new THREE.Mesh(new THREE.BoxGeometry(22, 6, 26), mats.petgSlate);
-  s4Mount.position.set(toWorldX(210), toWorldY(60), toWorldZ(92));
+  // C06-4: Servo S4 (SG90) & gá ĐẶT BÊN TRÁI trạm — LỆNH 06 (N-P0-09), ĐÃ DỜI SANG
+  // TRÁI SAU AUDIT LỆNH 06 (xem BUILD_NOTES §13): vị trí phải cũ (trục cam 196, 85, 121)
+  // bị puli đồng bộ 2:1 Đoạn 1 quét xuyên tới 19,5 mm ở R1 (tâm puli cách trục cam chỉ
+  // 7,9 mm ở R1, 19,5<22,5+5) + trục S4 xuyên 0,8 mm ở pickup; cam Ø45 KHÔNG đặt được
+  // ở phía phải ở bất kỳ độ cao nào (vành khuyên cấm R 140,5..195,5 quanh trục tay).
+  // Vị trí mới (audit vòng 3): trục cam spec (140, 66, 121) — dời Y 85→66 để né nắp
+  // Mica Làn 1 (X 94..147, Y 90..210, Z 108,5..113,5): đĩa cam hở nắp 1,5 mm theo Y
+  // (đĩa Y≤88,5), tấm đỡ hở nắp 6 mm (Y≤84); servo tâm (127, 71, 121), rotation.z=−π/2
+  // (bánh răng local (0,13,−5) → +13X/−5Y → rơi đúng (140, 66, 121), đồng trục với cam
+  // nên KHÔNG cần trục nối riêng). Vỏ servo: X 116..138, Y 60..82, Z 115..127 (hộp
+  // xấp xỉ 22 mm — xem BUILD_NOTES §13); tai bắt vít dọc X 131..133, Z 106..136.
+  // Gá mới: trụ đứng Box(3,55,24) tâm (91,5, 71, 83,5) — đứng trên sàn C01 (Z=56),
+  // hở C04 5 mm (X≥98); tấm đỡ Box(38,5,4,24) tâm (110,75, 72, 113) — DỪNG ở X=130
+  // (hở tai servo 1 mm; thân servo ngồi trên tấm X 116..130, thò 8 mm). Tai bắt vít
+  // dọc KHÔNG bắt được vào tấm ngang — gá thực tế kẹp thân servo, quyết ở bench T2.
+  const s4Post = new THREE.Mesh(new THREE.BoxGeometry(3, 55, 24), mats.petgSlate);
+  s4Post.position.set(toWorldX(91.5), toWorldY(83.5), toWorldZ(71));
+  tagMeshMaterialMeta(s4Post, 1.27, 0.4);
+  c06.add(s4Post);
+
+  const s4Mount = new THREE.Mesh(new THREE.BoxGeometry(38.5, 4, 24), mats.petgSlate);
+  s4Mount.position.set(toWorldX(110.75), toWorldY(113), toWorldZ(72));
   tagMeshMaterialMeta(s4Mount, 1.27, 0.4);
   c06.add(s4Mount);
 
   const s4Servo = createSG90Mesh(mats);
-  s4Servo.position.set(toWorldX(210), toWorldY(75), toWorldZ(92));
+  // Xoay rotation.z=−π/2 để trục bánh răng dọc X, bánh răng rơi đúng (140, 66, 121)
+  // khi tâm servo ở (127, 71, 121) — phía TRÁI cam (trục cam X=140, servo X 116..138).
+  s4Servo.rotation.z = -Math.PI / 2;
+  s4Servo.position.set(toWorldX(127), toWorldY(121), toWorldZ(71));
   c06.add(s4Servo);
 
-  // C06-3: Ngón chặn S4 xoay quanh trục tại (X=204, Y=85, Z=88) gạt ngang chặn bóng trước trạm chờ
+  // C06-3: CỔNG TRƯỢT ĐỨNG S4 + CAM LỆCH TÂM — LỆNH 06 (N-P0-09), THAY tay xoay 44×6×4 cũ
+  // (tay cũ hở 0,3 mm, bóng cạ khi trượt qua — N-P0-09).
+  // TẤM TRƯỢT (đã dời sau audit Lệnh 06, xem BUILD_NOTES §13): PETG 3 mm, Y 81..84 —
+  // dời về TRƯỚC vách làn (vách Làn 1/2 bắt đầu Y=85) để không cắt vách ngăn X 146..148,5
+  // và vách phải Làn 2 X 192,5..196; hở bóng trạm 1 mm (Y≤80), hở bóng chờ 2 mm (Y≥86).
+  // Tấm KHÔNG còn 44 mm nguyên khối: khoét góc trên-phải X 186..192 × Z 81..100 (notch)
+  // cho pin/boss + gá dưới của pin kẹp đi qua ở pickup (pin X 188..192, boss
+  // X 186,5..193,5, gá dưới pin X 187..192, Z 83,1..89,2 — E1 cũ xuyên ~0,6 mm).
+  // Tấm gồm 2 hộp: chính Box(37,28,3) X 149..186, Z 60..88 + dải dưới-phải Box(6,21,3)
+  // X 186..192, Z 60..81. Đỉnh tấm hạ 100→88 sau audit vòng 2 (Đoạn 3 chạm đáy tấm ở
+  // Z=90,3 tại pickup — tấm cũ Z 60..100 xuyên 9,7 mm); tấm 28 mm vẫn chặn bóng Ø40
+  // (đỉnh 88 cao hơn tâm bóng 80 là 8 mm; bóng lăn trên băng Z=60 không thể đội qua).
+  // Đóng Z 60..88, mở Z 105..133 (nâng 45 mm, đáy mở hở đỉnh bóng +5,0 mm); mép trái
+  // hở vách ngăn 0,5 mm (X≥149), mép phải X=192 hở vách phải 0,5 mm, hở trụ ray 2 mm.
+  // KHUNG RAY (đã dời sau audit vòng 3): 2 trụ đứng Box(2,62,3) X=145,5..147,5 /
+  // 194..196, Y 81..84, Z 56..118 — đặt NGOÀI ống Đoạn 1 (X 148..192, rộng 44 mm),
+  // DƯỚI puli đồng bộ (đáy puli Z≥118,5 ở θ=−31°) và NGOÀI boss kẹp (X≤193,5 ở pickup):
+  // trụ trái hở ống 0,5 mm, hở tường trạm trái 0,5 mm; trụ phải hở boss 0,5 mm, hở ống
+  // 2 mm, hở puli 0,5 mm theo Z, hở tường trạm phải (đã dời +1,5 mm) 0,5 mm; đỉnh trụ
+  // Z=118 vẫn giữ tấm mở (đáy 105) 13 mm. Tấm có độ rơ ngang 1,5 mm trái + 2 mm
+  // phải (trụ không ôm sát mép tấm do ống/puli/boss chiếm chỗ) — vẫn chặn bóng Ø40
+  // (khe lớn nhất 6,5 mm). Hai trụ đứng trên sàn qua 2 CHÂN BẮT Box(4,5,3,8) Z 56..59
+  // (trái X 145,5..150, phải X 192..196,5; chân né băng dưới C05 ở X 150..190, Z 57..60
+  // — thanh ngang dưới cũ X 146..194 đã BỎ vì cắt băng dưới 3 mm; thanh ngang trên
+  // Z 142..147 đã BỎ vì bị ống tay quét xuyên tới ~5 mm ở pickup/R1/FIRE). Hai trụ
+  // là công-xôn 62 mm chỉ giằng ở chân — kiểm độ cứng ở bench T2 (cân nhắc trụ dày 4 mm).
+  // Cam lệch tâm Ø45 (r=22,5, dày 3), trục S4 dọc X tại spec (140, 66, 121) — BÊN TRÁI
+  // tấm (hở mép trái tấm 7,5 mm theo X; đĩa cam Y 43,5..88,5 hở nắp Mica Làn 1 1,5 mm);
+  // tấm (hở mép trái tấm 7,5 mm); đĩa cam đặt lệch tâm +22,5 mm theo local Y trong
+  // group cam để quay 180° tạo hành trình 45 mm.
+  // CẢNH BÁO (xem BUILD_NOTES §13): cam ở TRÁI tấm nên KHÔNG tì trực tiếp lên mép tấm
+  // được (cần tay đòn follower ngang từ cam qua tấm); đáy cam quét Z 76..121, không tì
+  // trực tiếp được lên mép tấm (Z=100 khi đóng → 145 khi mở) — tiếp xúc trực tiếp chỉ
+  // khớp nếu trục ở Z≈145. Chi tiết truyền động cam→tấm CHƯA CHỐT, phải quyết ở bench
+  // T2 (tay đòn follower hoặc dời trục). Dự phòng thanh răng–pinion (module 1,0, 30 răng,
+  // S4 quay 172°) CHỈ khi cam không qua bench — không làm song song; lưu ý pinion tại
+  // trục cũ (196, 85, 121) cũng va puli nên nếu dùng dự phòng thì đặt ở trục trái mới.
+  // N-P2-13 là BÁO GIẢ: tham số toWorld dưới đây theo (worldX, worldY, worldZ) =
+  // spec (X, Z, Y) — toWorldY nhận spec Z, toWorldZ nhận spec Y (xem đầu file) — KHÔNG hoán vị.
+  const gatePanel = new THREE.Group();
+  gatePanel.position.set(toWorldX(169.5), toWorldY(80), toWorldZ(82.5));
+  // Hộp chính X 149..186, Z 60..88 (local x −2, y −6).
+  const gateSlab = new THREE.Mesh(new THREE.BoxGeometry(37, 28, 3), mats.petgOrange);
+  gateSlab.position.set(-2, -6, 0);
+  tagMeshMaterialMeta(gateSlab, 1.27, 0.45);
+  gatePanel.add(gateSlab);
+  // Dải dưới-phải X 186..192, Z 60..81 (local x +19,5, y −9,5) — notch trên-phải
+  // X 186..192 × Z 81..100 để trống cho pin/boss + gá dưới pin ở pickup.
+  const gateSlabR = new THREE.Mesh(new THREE.BoxGeometry(6, 21, 3), mats.petgOrange);
+  gateSlabR.position.set(19.5, -9.5, 0);
+  tagMeshMaterialMeta(gateSlabR, 1.27, 0.45);
+  gatePanel.add(gateSlabR);
+  c06.add(gatePanel);
+
+  // Trụ ray trái X 145,5..147,5, Z 56..118 (ngoài ống Đoạn 1, hở ống 0,5 mm).
+  const gateRailL = new THREE.Mesh(new THREE.BoxGeometry(2, 62, 3), mats.petgSlate);
+  gateRailL.position.set(toWorldX(146.5), toWorldY(87), toWorldZ(82.5));
+  tagMeshMaterialMeta(gateRailL, 1.27, 0.4);
+  c06.add(gateRailL);
+
+  // Trụ ray phải X 194..196, Z 56..118 (ngoài boss kẹp 0,5 mm, dưới puli 0,5 mm).
+  const gateRailR = new THREE.Mesh(new THREE.BoxGeometry(2, 62, 3), mats.petgSlate);
+  gateRailR.position.set(toWorldX(195), toWorldY(87), toWorldZ(82.5));
+  tagMeshMaterialMeta(gateRailR, 1.27, 0.4);
+  c06.add(gateRailR);
+
+  // Chân bắt sàn trái X 145,5..150, Y 78..86, Z 56..59 (né băng dưới C05 X≥150).
+  const gateFootL = new THREE.Mesh(new THREE.BoxGeometry(4.5, 3, 8), mats.petgSlate);
+  gateFootL.position.set(toWorldX(147.75), toWorldY(57.5), toWorldZ(82));
+  tagMeshMaterialMeta(gateFootL, 1.27, 0.4);
+  c06.add(gateFootL);
+
+  // Chân bắt sàn phải X 192..196,5, Y 78..86, Z 56..59 (né băng dưới C05 X≤190).
+  const gateFootR = new THREE.Mesh(new THREE.BoxGeometry(4.5, 3, 8), mats.petgSlate);
+  gateFootR.position.set(toWorldX(194.25), toWorldY(57.5), toWorldZ(82));
+  tagMeshMaterialMeta(gateFootR, 1.27, 0.4);
+  c06.add(gateFootR);
+
   const gatePivot = new THREE.Group();
-  gatePivot.position.set(toWorldX(204), toWorldY(88), toWorldZ(85));
-  const gateArm = new THREE.Mesh(new THREE.BoxGeometry(44, 6, 4), mats.petgOrange);
-  gateArm.position.set(-22, 0, 0);
-  tagMeshMaterialMeta(gateArm, 1.27, 0.45);
-  gatePivot.add(gateArm);
+  gatePivot.position.set(toWorldX(140), toWorldY(121), toWorldZ(66));
+  const gateCam = new THREE.Mesh(
+    new THREE.CylinderGeometry(22.5, 22.5, 3, 32),
+    mats.petgOrange
+  );
+  gateCam.rotation.z = Math.PI / 2; // đĩa cam nằm trong mặt Y–Z, trục dọc X
+  gateCam.position.set(0, 22.5, 0); // lệch tâm +22,5 mm theo local Y — quay 180° = hành trình 45 mm
+  tagMeshMaterialMeta(gateCam, 1.27, 0.45);
+  gatePivot.add(gateCam);
   c06.add(gatePivot);
 
   tagModule(c06, "c06_waiting_station");
@@ -1415,14 +1540,15 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
   s3InnerHole.closePath();
   s3OuterShape.holes.push(s3InnerHole);
 
-  // LỆNH 04 (N-P0-05a): VÁT LÕM mặt dưới ống Đoạn 3 tại vùng giao con lăn — ống chia 2 đoạn:
+  // LỆNH 04 (N-P0-05a) + LỆNH 05 (R1-a, N-P1-18): VÁT LÕM mặt dưới ống Đoạn 3 — ống chia 2 đoạn:
   // - Đoạn gần (tube-local z 0..−105): profile đủ 32×26 (y −13..13), lỗ trong y ±10,8.
   // - Đoạn xa (tube-local z −105..−180, 75 mm — bao trọn 3 điểm giao ở R1: con lăn Y=15,
-  //   dầm trước Y 4..24, stFront Y 36,8..40,3): đáy nâng 6 mm (y −7..13, lỗ trong y −4,8..10,8,
-  //   giữ thành đáy 2,2 mm). Đáy ống tại giao con lăn: Z=64,3 → 69,5 mm, hở đỉnh con lăn
-  //   (Z=68) 1,5 mm — hết chạm con lăn 3,7 mm. Vát lõm KHÔNG sửa được stFront/dầm
-  //   (ống vẫn xuyên: đáy vát 84,7 < đỉnh stFront 92; dầm Z 72..82 nằm trong thân ống) —
-  //   hai chỗ đó chờ rãnh gate V-C1/V-C4 (SPEC_C.r1ClearanceSlot).
+  //   dầm trước Y 4..24, stFront Y 36,8..40,3): đáy nâng 7 mm (y −6..13, lỗ trong y −3,8..10,8,
+  //   giữ thành đáy 2,2 mm). LỆNH 05 sâu vát 6→7 mm: con lăn còn sượt 0,35 mm ở Y≈3,7
+  //   (đo mesh Lệnh 04 — số "đáy Z=69,5 / hở 1,5 mm" của Lệnh 04 SAI phương pháp: đáy thật
+  //   tại Y=15 là Z=71,2, điểm sượt thật ở Y≈3,7; xem kiểm chứng Lệnh 04 §4.3). Vát 7 mm
+  //   cho thêm 1 mm hở con lăn; stFront/dầm nay xử lý bằng R1-a (lùi xe + rãnh dầm nông 5 mm),
+  //   KHÔNG cắt rãnh stFront — xem SPEC_C.r1ClearanceSlot.
   // LƯU Ý chế tạo: đoạn vát không còn tựa đáy vào thành trong Đoạn 2 (hở 6,5 mm) —
   // cần thêm miếng đệm/dẫn hướng trong hồ sơ (đội ý tưởng), xem BUILD_NOTES §11.
   const s3TubeGeoA = new THREE.ExtrudeGeometry(s3OuterShape, {
@@ -1435,16 +1561,16 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
   armStage3Group.add(s3TubeA);
 
   const s3NotchOuterShape = new THREE.Shape();
-  s3NotchOuterShape.moveTo(-16, -7);
-  s3NotchOuterShape.lineTo(16, -7);
+  s3NotchOuterShape.moveTo(-16, -6);
+  s3NotchOuterShape.lineTo(16, -6);
   s3NotchOuterShape.lineTo(16, 13);
   s3NotchOuterShape.lineTo(-16, 13);
   s3NotchOuterShape.closePath();
   const s3NotchInnerHole = new THREE.Path();
-  s3NotchInnerHole.moveTo(-13.8, -4.8);
+  s3NotchInnerHole.moveTo(-13.8, -3.8);
   s3NotchInnerHole.lineTo(-13.8, 10.8);
   s3NotchInnerHole.lineTo(13.8, 10.8);
-  s3NotchInnerHole.lineTo(13.8, -4.8);
+  s3NotchInnerHole.lineTo(13.8, -3.8);
   s3NotchInnerHole.closePath();
   s3NotchOuterShape.holes.push(s3NotchInnerHole);
 
@@ -1464,85 +1590,254 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
   tagMeshMaterialMeta(dropNeck, 1.27, 0.5);
   armStage3Group.add(dropNeck);
 
+  // C11-3: Tấm đệm cổ ống 15 mm — LỆNH 06 (N-P0-07): dời kẹp +15 mm khỏi cổ hạ C11-2
+  // (bóng hở cổ hạ +7,0 mm theo hình học code; nghiên cứu §5 ghi +2,0 mm do ánh xạ cổ
+  // khác — xem BUILD_NOTES §13). Tấm 32×26×15, lỗ rỗng giữa 20×14 cho cáp: 4 hộp khung
+  // ở tube-local z −185..−200 (tâm z=−192,5): thanh trên/dưới 32×6×15 tại y=±10,
+  // thanh bên 6×14×15 tại x=±13, y=0.
+  const spacerTop = new THREE.Mesh(new THREE.BoxGeometry(32, 6, 15), mats.petgCobalt);
+  spacerTop.position.set(0, 10, -192.5);
+  tagMeshMaterialMeta(spacerTop, 1.27, 0.5);
+  armStage3Group.add(spacerTop);
+  const spacerBottom = new THREE.Mesh(new THREE.BoxGeometry(32, 6, 15), mats.petgCobalt);
+  spacerBottom.position.set(0, -10, -192.5);
+  tagMeshMaterialMeta(spacerBottom, 1.27, 0.5);
+  armStage3Group.add(spacerBottom);
+  const spacerSideL = new THREE.Mesh(new THREE.BoxGeometry(6, 14, 15), mats.petgCobalt);
+  spacerSideL.position.set(-13, 0, -192.5);
+  tagMeshMaterialMeta(spacerSideL, 1.27, 0.5);
+  armStage3Group.add(spacerSideL);
+  const spacerSideR = new THREE.Mesh(new THREE.BoxGeometry(6, 14, 15), mats.petgCobalt);
+  spacerSideR.position.set(13, 0, -192.5);
+  tagMeshMaterialMeta(spacerSideR, 1.27, 0.5);
+  armStage3Group.add(spacerSideR);
+
   tagModule(armStage3Group, "c11_arm_stage3");
   armPivotGroup.add(armStage3Group);
   moduleGroups.set("c11_arm_stage3", armStage3Group);
 
-  // --- C12: KẸP 2 NGÓN RÃNH V KÉP S3 (NGÓN NGẮN 28 MM ≤30 MM, RỘNG 40 MM <44 MM) ---
+  // --- C12: KẸP PHƯƠNG ÁN D — LỆNH 05 (N-P0-06 tàn dư; nghiên cứu Lệnh 05 Phiếu 1 §1.3/§1.6) ---
+  // 1 hàm động cong (dog-leg) + 1 hàm cố định V-block. BỎ HẲN bánh răng đồng bộ + yoke cũ.
+  // Tọa độ gripper-local, tâm bóng B=(0,0,-12), R=20; biên an toàn yêu cầu ≥1,5 mm (bề mặt ≥21,5).
+  // LỰA CHỌN THANH 3 mm (tâm x=±23,0): thanh 5,2 mm (tâm 24,1, ngoài ±26,7) VA VÁCH TRẠM
+  // ở tư thế gắp (vách phải X 192,5..196, Z 60..92 — thanh 5,2 lấn 4,2 mm; thanh 3 mm ngoài
+  // ±24,5 vẫn lấn 2 mm nên KÈM nới khe trạm 44→50 mm, xem C06). Thanh 3 mm cho cùng biên
+  // bóng +1,50 (mặt trong x=±21,5) như thanh 5,2. Hàm cố định giữ 3 mm đối xứng.
+  // Má kẹp (miệng rãnh V) tại x=±19,85 (LỆNH 06 N-P1-23: +1,5 mm từ ±18,35), gờ ngang dưới xích đạo z=-20..-23; kẹp đóng 41,7 mm
+  // (miệng má) vừa khe trạm 50 mm mới. Rãnh V 90° KHÔI PHỤC theo brief §C.3 (thay má phẳng):
+  // 2 má cao su nghiêng ±45°/hàm, mặt trong cách tâm bóng 19,5 mm = CHỒNG LẤN ĐÀN HỒI 0,5 mm
+  // (CHƯA ĐO — đo thật trên mẫu in thử, gate V-C4; chi tiết CỨNG phải ≥20,0, xem verify-l05).
+  // Má cờ Ø10 DỜI LÊN y=+20..+25 (TRÊN đỉnh bóng y=+20): má cờ cũ (y ±8) nằm TRONG khối
+  // bóng (xuyên 14,8 mm) — không thể gắp bóng khi má cờ còn ở đó. Cột cờ kẹp bằng rãnh V
+  // riêng trên tay cờ (y +20..+25), mặt trong cách trục cờ 4,5 mm (chồng lấn 0,5 mm, CHƯA ĐO).
   const gripperGroup = new THREE.Group();
-  gripperGroup.position.set(0, -SPEC_C.gripperBallDropZ, -SPEC_C.armStowedLength);
+  // LỆNH 06: gốc kẹp ở −(L+15) — dời +15 mm theo đệm C11-3 (gripperSpacerMm).
+  gripperGroup.position.set(0, -SPEC_C.gripperBallDropZ, -(SPEC_C.armStowedLength + SPEC_C.gripperSpacerMm));
 
-  // Yoke khung kẹp rộng 38 mm, dày 6 mm (z = -0.5..-6.5 -> chừa khoang trống z = -7..-17 cho cột cờ Ø10!)
-  const yoke = new THREE.Mesh(new THREE.BoxGeometry(38, 12, 6), mats.petgSlate);
-  yoke.position.set(0, 0, -3.5);
-  tagMeshMaterialMeta(yoke, 1.27, 0.5);
-  gripperGroup.add(yoke);
+  // Má cao su rãnh V bóng: hộp 2 mm (dày) × h × 14 mm, mặt trong cách tâm bóng 19,5 mm
+  // (tâm hộp trên mặt trung gian 20,5 mm). Má cờ: hộp 2 × 5 × 14 mm, mặt trong cách trục 4,5 mm.
+  // LỆNH 05 sửa: má dài theo local-z 4,5/4,0 mm cũ KHÔNG tới được điểm tiếp xúc (bóng: local-z
+  // +8,68; cờ: local-z +5,25) nên chỉ chạm bóng/cột ở mép (đo độc lập /tmp/bot3-l05: bóng
+  // 20,53 mm, hở 0,53 mm); má 14 mm mới chạm đúng mặt (bóng 19,5 mm, cờ 4,5 mm).
+  const makeVPlate = (x: number, y: number, z: number, rotY: number, h: number): THREE.Mesh => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(2, h, 14), mats.rubberBlack);
+    p.position.set(x, y, z);
+    p.rotation.y = rotY;
+    tagMeshMaterialMeta(p, 1.15);
+    return p;
+  };
+  const makeFlagVPlate = (x: number, y: number, z: number, rotY: number): THREE.Mesh => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(2, 5, 14), mats.rubberBlack);
+    p.position.set(x, y, z);
+    p.rotation.y = rotY;
+    tagMeshMaterialMeta(p, 1.15);
+    return p;
+  };
 
-  // C12-4: Servo SG90 S3 đặt gọn trên yoke ở z = -12..-24 (không thò ra sau chạm cổ hạ C11-2 tại z=0!)
+  // --- Hàm CỐ ĐỊNH (-X): V-block tĩnh (bu-lông vào cổ hạ C11-2 — chi tiết xưởng) ---
+  const jawFixed = new THREE.Group();
+  // Thân khối: x -24,5..-21,5 (3 mm), y -7..+7, z -24..+4 — mặt trong x=-21,5 cách tâm bóng 21,5 (+1,50).
+  const fBody = new THREE.Mesh(new THREE.BoxGeometry(3, 14, 28), mats.petgSlate);
+  fBody.position.set(-23, 0, -10);
+  tagMeshMaterialMeta(fBody, 1.27, 0.5);
+  jawFixed.add(fBody);
+  // Má đứng (cheek) lên giá S3: x -24,5..-21,5, y -7..+26, z -17..-7.
+  const fCheek = new THREE.Mesh(new THREE.BoxGeometry(3, 33, 10), mats.petgSlate);
+  fCheek.position.set(-23, 9.5, -12);
+  tagMeshMaterialMeta(fCheek, 1.27, 0.5);
+  jawFixed.add(fCheek);
+  // Gờ ngang dưới xích đạo: x -24,1..-19,85, y -7..+7, z -23..-20 (mặt trên z=-20 tiếp tuyến bóng 20,02).
+  // LỆNH 06 (N-P1-23): mặt trong dời +1,5 mm theo X (18,35→19,85), gờ rộng còn 4,25 mm, biên +1,40 mm.
+  const fLedge = new THREE.Mesh(new THREE.BoxGeometry(4.25, 14, 3), mats.petgSlate);
+  fLedge.position.set(-21.975, 0, -21.5);
+  tagMeshMaterialMeta(fLedge, 1.27, 0.5);
+  jawFixed.add(fLedge);
+
+  // Rãnh V bóng 90° (cao su): mặt trong 19,5 mm (chồng lấn đàn hồi 0,5 mm, CHƯA ĐO — V-C4).
+  jawFixed.add(makeVPlate(-18.51, 0, -1.52, Math.PI / 4, 14));
+  jawFixed.add(makeVPlate(-18.51, 0, -22.48, (3 * Math.PI) / 4, 14));
+  // Tay cờ trên đỉnh bóng: x -26,7..-5,2, y +20..+25, z -21,09..-11,09 (đáy y=+20 vừa chạm đỉnh bóng).
+  // LỆNH 06 (N-P0-08): máng đỡ má V cờ dời −4,09 mm theo z (tâm z=−16,09) theo má V cờ,
+  // để má cao su 14 mm không thò 6 mm khỏi máng.
+  const fFlagArm = new THREE.Mesh(new THREE.BoxGeometry(21.5, 5, 10), mats.petgSlate);
+  fFlagArm.position.set(-15.95, 22.5, -16.09);
+  tagMeshMaterialMeta(fFlagArm, 1.27, 0.5);
+  jawFixed.add(fFlagArm);
+  // Rãnh V cờ Ø10 (cao su): mặt trong cách trục cờ 4,5 mm (chồng lấn 0,5 mm, CHƯA ĐO — V-C4).
+  // LỆNH 06 (N-P0-08): 4 má V cờ dời −4,09 mm theo z (về tâm z=−16,09).
+  jawFixed.add(makeFlagVPlate(-7.6, 22.5, -15.91, Math.PI / 4));
+  jawFixed.add(makeFlagVPlate(-7.6, 22.5, -16.27, (3 * Math.PI) / 4));
+  gripperGroup.add(jawFixed);
+
+  // C12-4: Servo SG90 S3 DỜI +15 mm theo +X → (15, 40, -12) — LỆNH 06 (N-P0-08).
+  // Vị trí Lệnh 05 (0,40,-12) dời −7 mm theo z để hở cổ hạ C11-2 (thân servo y 29..51
+  // chồng cổ y −5..33 — xem đính chính N-P2-15 dưới). Giá S3: 2 tấm ngang y 26..29
+  // (hở 1 mm trên tay cờ y≤25) + dải sau; servo đặt trên giá.
+  // N-P2-15 ĐÍNH CHÍNH (LỆNH 06): va chạm S3 cũ KHÔNG phải "thân chồng 4×4,5×12 mm" —
+  // đó là xuyên KIỂU CẠNH–MẶT: bích + thân servo cắt qua mép cổ hạ, edgePenDepth
+  // 12,00/12,13 mm (đo audit Lệnh 05). Số "4×4,5×12" trong comment cũ là SAI — bỏ.
+  // CẢNH BÁO (LỆNH 06): sau dời +15X, tấm giá phải S3 (X 21..41,7) không còn chồng lên
+  // thành ống Đoạn 3 (X ±16) — kiểm lại mép vít ≥3 mm / cách bắt vít ở bench/CAD review.
   const s3Servo = createSG90Mesh(mats);
   s3Servo.rotation.x = Math.PI / 2;
-  s3Servo.position.set(0, 14, -14);
+  s3Servo.position.set(15, 40, -12);
   gripperGroup.add(s3Servo);
+  const s3PlateL = new THREE.Mesh(new THREE.BoxGeometry(20.7, 3, 22), mats.petgSlate);
+  s3PlateL.position.set(-1.35, 27.5, -12);
+  tagMeshMaterialMeta(s3PlateL, 1.27, 0.5);
+  gripperGroup.add(s3PlateL);
+  const s3PlateR = new THREE.Mesh(new THREE.BoxGeometry(20.7, 3, 22), mats.petgSlate);
+  s3PlateR.position.set(31.35, 27.5, -12);
+  tagMeshMaterialMeta(s3PlateR, 1.27, 0.5);
+  gripperGroup.add(s3PlateR);
+  const s3PlateBack = new THREE.Mesh(new THREE.BoxGeometry(12, 3, 7), mats.petgSlate);
+  s3PlateBack.position.set(15, 27.5, -19.5);
+  tagMeshMaterialMeta(s3PlateBack, 1.27, 0.5);
+  gripperGroup.add(s3PlateBack);
 
-  // 2 ngón kẹp ngắn Lf = 28 mm (vươn từ z=0 tới z=-28 mm; rộng kẹp khi đóng = 44 mm
-  // — thân ngón ±22 mm vừa khít rãnh trạm 44 mm, hở 0,5 mm/bên, xem ghi chú má bóng bên dưới.)
-  const buildShortFinger = (side: -1 | 1): THREE.Group => {
+  // --- Hàm ĐỘNG (+X): 1 ngón cong dog-leg duy nhất, trục pin Ø4 tại (20, 0, +10) ---
+  // Gốc nhóm ĐẶT TẠI TRỤC PIN — xoay hàm = rotation.y của nhóm (mở: -0,48 rad, xem CadViewport).
+  // Đo lại độc lập (Phiếu 1 §1.3, thanh 3 mm): pin Ø4 → bề mặt 27,73 (+7,73); chéo trục→thanh
+  // 23,48 (+3,48 — LỆNH 06 N-P1-24: số cũ "23,98 (+3,98)" là SAI); thanh dọc 21,50 (+1,50);
+  // gờ ngang tiếp tuyến 20,02; góc dưới gờ 21,39.
+  const buildMovingFinger = (): THREE.Group => {
     const fg = new THREE.Group();
-    fg.position.set(side * 12, 0, -6);
+    fg.position.set(20, 0, 10);
 
-    // Bánh răng đồng bộ
-    const jGearGeo = createSpurGearGeometry(12, 1.0, 5, 1.6);
-    jGearGeo.rotateX(Math.PI / 2);
-    const jGear = new THREE.Mesh(jGearGeo, mats.petgOrange);
-    tagMeshMaterialMeta(jGear, 1.27, 0.6);
-    fg.add(jGear);
+    // Ống lót trục (boss) r=3,5 quanh pin Ø4 (thép, đặt tĩnh ở gripperGroup — xem dưới).
+    // r=3,5 (thành 1,5 mm) + cao 20 (y −1..19): đủ hở 1,0 mm với tấm đứng giá pin luồn
+    // dưới đáy boss (z≤5,5) và hở ~0,9 mm với tay cổng S4 đóng ở tư thế gắp (đo M5 — boss
+    // r=4/h=27 cũ chạm tường làn 0,04 mm, chạm tay cổng 0,01 mm và xuyên tấm đứng 1,5 mm).
+    const bossGeo = new THREE.CylinderGeometry(3.5, 3.5, 20, 18);
+    const boss = new THREE.Mesh(bossGeo, mats.petgOrange);
+    boss.position.set(0, 9, 0);
+    tagMeshMaterialMeta(boss, 1.27, 0.6);
+    fg.add(boss);
 
-    // Thân ngón vươn dài tối đa tới z = -28 mm (từ gốc kẹp z=0 -> đúng Lf = 28 mm ≤ 30 mm!)
-    // LỆNH 04 (N-P0-06): GIỮ NGUYÊN 5,2 mm / tâm 4,5 (không mở rộng 8 mm như bản nháp đầu:
-    // thân ngón rộng làm góc trước ngón văng ra ngoài khe trạm 44 mm khi mở — va vách 3,56 mm
-    // ở pickup grip=0,3, trong khi bản 5,2 mm chỉ 0,69 mm). Má bóng dán vào thân ngón trên
-    // mặt tiếp xúc 14×8=112 mm² (chồng lấn sâu 1,15 mm theo x) — đủ cho đệm cao su.
-    const armPart = new THREE.Mesh(new THREE.BoxGeometry(5.2, 14, 22), mats.petgOrange);
-    armPart.position.set(side * 4.5, 0, -11);
-    tagMeshMaterialMeta(armPart, 1.27, 0.5);
-    fg.add(armPart);
+    // Chéo trục→thanh: từ pin (0,0,0) tới đỉnh thanh (3,0,-10), dày 3 mm.
+    // LỆCH −1 mm theo x so với đường pin→thanh: góc xoay −16,7° làm góc chéo vươn tới
+    // x=24,59 (khe trạm chỉ hở 0,41 mm < ngưỡng audit 0,45 mm); dời về x=0,5 → góc xa
+    // nhất 23,59, hở 1,41 mm — vẫn chồng lên boss (x −4..+4) và thanh dọc (1,5..4,5).
+    // LỆCH +0,9 mm theo y (lên trên): góc DƯỚI của chéo là điểm chạm tay cổng S4 đóng xa
+    // nhất ở tư thế gắp — dời xuống 0,6 mm làm tệ hơn (0,25→0,06 mm, đo M5 run11) nên
+    // dời lên 0,9 mm so với bản gốc (hở ~0,6 mm); biên với bóng còn >3 mm (đo M1).
+    const diag = new THREE.Mesh(new THREE.BoxGeometry(3, 14, 11.5), mats.petgOrange);
+    diag.position.set(0.5, 0.9, -5);
+    diag.rotation.y = Math.atan2(3, -10);
+    tagMeshMaterialMeta(diag, 1.27, 0.5);
+    fg.add(diag);
 
-    // Má rãnh V nhỏ Ø10 — khi đóng (rot=0), mặt trong chạm khít x = ±5.2 mm quanh cột cờ Ø10 (hở 0.2 mm tránh xuyên lưới!)
-    const vPadFlag = new THREE.Mesh(new THREE.BoxGeometry(6.0, 16, 9), mats.rubberBlack);
-    vPadFlag.position.set(side * -3.8, 0, -6); // x = side*(12 - 3.8) = side*8.2 -> inner face = 8.2 - 3.0 = 5.2 mm!
-    tagMeshMaterialMeta(vPadFlag, 1.15);
-    fg.add(vPadFlag);
+    // Thanh dọc 3 mm: tâm x=23,0 (rel 3,0), y -7..+24, z -20..0 — mặt trong 21,50 (+1,50).
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(3, 31, 20), mats.petgOrange);
+    bar.position.set(3, 8.5, -20);
+    tagMeshMaterialMeta(bar, 1.27, 0.5);
+    fg.add(bar);
 
-    // Mũi ngón ôm DƯỚI xích đạo bóng Ø40 (LỆNH 03, N-P1-04): tâm bóng đúng điểm kẹp gripper-local (0,0,-12),
-    // xích đạo tại z=-12; má này z=-24..-14 (toàn bộ DƯỚI xích đạo -> tự khóa hình học), vươn tới z=-24 < Lf=28.
-    // Độ sâu rãnh V thật còn CHỜ ĐO V-C4 — chưa chốt số đo rãnh, chỉ chốt vùng tiếp xúc phải nằm dưới xích đạo.
-    // LỆNH 04 (N-P0-06): má dời ra — local x = side*7,6, DÀY 2,5 mm (cũ 2,5 / dày 4,5) ->
-    // mặt trong world x=±18,35 mm, điểm gần nhất tới tâm bóng (18,35, 0, −20) = 20,02 mm
-    // (TIẾP TUYẾN, không xuyên bóng; cũ: mặt trong ±12,25, điểm gần nhất 14,63 mm → xuyên 5,37 mm).
-    // Má MỎNG 2,5 mm (không phải 4,5) để mép ngoài má chỉ tới ±20,85 mm — kẹp đóng rộng phủ bì
-    // 41,7 mm vừa khe trạm 44 mm (hở 0,65 mm bên trái / 1,65 mm bên phải — khe trạm lệch tâm
-    // +0,5 mm so với tay, xem BUILD_NOTES §11). Má dày 4,5 cho 45,7 mm > 44 mm, va vách trạm.
-    // RÀNG BUỘC VẬN HÀNH (LỆNH 04): kẹp PHẢI ĐÓNG (open=0) khi ở trong khe trạm — má tiếp tuyến
-    // bóng ở open=0 nên kẹp trượt qua bóng mà không cần mở; mở kẹp trong khe (open≥0,12) làm
-    // góc má/thân ngón văng ra ngoài 44 mm, va vách trạm (đo ở pickup grip=0,3: má va 2,7 mm).
-    // Sim đã sửa theo ràng buộc này (tiếp cận trạm ở open=0); audit §4 pickup kiểm ở grip=0.
-    // ⚠️ CÒN TỒN: servo S3, yoke, má cờ, thân ngón vẫn nằm trong khối bóng Ø40 (xem BUILD_NOTES §11) —
-    // N-P0-06 vẫn MỞ, cần thiết kế lại C12 (đội ý tưởng, gate V-C4); chỉ riêng má bóng đã hết xuyên.
-    const vPadBall = new THREE.Mesh(new THREE.BoxGeometry(2.5, 16, 10), mats.rubberBlack);
-    vPadBall.position.set(side * 7.6, 0, -19);
-    tagMeshMaterialMeta(vPadBall, 1.15);
-    fg.add(vPadBall);
+    // Gờ ngang dưới xích đạo: x 19,85..24,1, y -7..+7, z -23..-20 (rel x -0,15..4,1, z -33..-30).
+    // LỆNH 06 (N-P1-23): mặt trong dời +1,5 mm theo X (18,35→19,85), gờ rộng còn 4,25 mm.
+    const ledge = new THREE.Mesh(new THREE.BoxGeometry(4.25, 14, 3), mats.petgOrange);
+    ledge.position.set(1.975, 0, -31.5);
+    tagMeshMaterialMeta(ledge, 1.27, 0.5);
+    fg.add(ledge);
+    // Rãnh V bóng 90° (cao su): mặt trong 19,5 mm (chồng lấn đàn hồi 0,5 mm, CHƯA ĐO — V-C4).
+    // Tâm má dời +3 mm theo local-z (rel x 0,63→−1,49) như hàm cố định — điểm tiếp xúc
+    // local-z +8,68 nằm gọn trong mặt má dài 14 mm.
+    fg.add(makeVPlate(-1.49, 0, -11.52, -Math.PI / 4, 14));
+    fg.add(makeVPlate(-1.49, 0, -32.48, (-3 * Math.PI) / 4, 14));
+    // Tay cờ trên đỉnh bóng: x 5,2..26,7, y +20..+25, z -21,09..-11,09.
+    // LỆNH 06 (N-P0-08): máng đỡ má V cờ dời −4,09 mm theo z (tâm z=−26,09 fg-local = −16,09 gripper-local).
+    const flagArm = new THREE.Mesh(new THREE.BoxGeometry(21.5, 5, 10), mats.petgOrange);
+    flagArm.position.set(-4, 22.5, -26.09);
+    tagMeshMaterialMeta(flagArm, 1.27, 0.5);
+    fg.add(flagArm);
+    // Rãnh V cờ Ø10 (cao su): mặt trong cách trục cờ 4,5 mm (chồng lấn 0,5 mm, CHƯA ĐO — V-C4).
+    // LỆNH 06 (N-P0-08): 4 má V cờ dời −4,09 mm theo z (về tâm z=−26,09 fg-local).
+    fg.add(makeFlagVPlate(-12.4, 22.5, -25.91, -Math.PI / 4));
+    fg.add(makeFlagVPlate(-12.4, 22.5, -26.27, (-3 * Math.PI) / 4));
+    // Đuôi ngón (vây trên ống): x 17,5..20,5, y +14..+20, z 11..19 — tay đòn S3 móc vào đây.
+    // Đặt TRÊN ống Đoạn 3 (y≥14 > 13) để khi mở, đuôi quét ngoài ống, không xuyên thành ống.
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(3, 6, 8), mats.petgOrange);
+    tail.position.set(-1, 17, 5);
+    tagMeshMaterialMeta(tail, 1.27, 0.5);
+    fg.add(tail);
 
     return fg;
   };
 
-  const jawLeft = buildShortFinger(-1);
-  const jawRight = buildShortFinger(1);
-  gripperGroup.add(jawLeft, jawRight);
+  // Pin thép Ø4 (trục hàm động) — đặt TĨNH ở gripperGroup; boss ngón quay quanh pin.
+  // Cao 24 (y −3..21): rút ngắn 4 mm ở đầu dưới so với bản 28 — đầu dưới là điểm chạm
+  // tay cổng S4 đóng xa nhất ở tư thế gắp (đo M5: pin cũ chạm 0,06 mm; nay hở ~0,9 mm).
+  const jawPinGeo = new THREE.CylinderGeometry(2, 2, 24, 14);
+  const jawPin = new THREE.Mesh(jawPinGeo, mats.metalSteel);
+  jawPin.position.set(20, 9, 10);
+  tagMeshMaterialMeta(jawPin, 7.8);
+  gripperGroup.add(jawPin);
+
+  // Giá đỡ pin (cố định, đi ngoài hình cầu + ngoài thành ống khi mở):
+  // tấm đứng LUỒN DƯỚI boss (z 2..5,5 — đáy boss z=6,5, hở 1,0 mm) thay vì đứng cạnh boss
+  // như bản đầu (x 22,5..24, z 7..13 xuyên boss r=4 tới 1,5 mm và chạm tường làn 0,00 mm
+  // ở tư thế gắp — đo M5); tấm trên/dưới kéo dài xuống z=4 để nối với tấm đứng.
+  // Tấm đứng x 21,5..23, y -6..+21, z 2..5,5 + tấm trên/dưới ôm 2 đầu pin (y 21..26 / -6..-3).
+  // Tấm dưới hẹp x 17..22 (mép ngoài spec X=192, hở 0,5 mm với tường làn X≥192,5 — đo M5).
+  // Tấm đứng + tấm dưới dời lên 4 mm theo pin/boss rút ngắn (đầu dưới cũ y=−10/−7 chạm
+  // tay cổng S4 đóng 0,02–0,07 mm ở tư thế gắp).
+  const pinBracketV = new THREE.Mesh(new THREE.BoxGeometry(1.5, 27, 3.5), mats.petgSlate);
+  pinBracketV.position.set(22.25, 7.5, 3.75);
+  tagMeshMaterialMeta(pinBracketV, 1.27, 0.5);
+  gripperGroup.add(pinBracketV);
+  const pinBracketT = new THREE.Mesh(new THREE.BoxGeometry(7, 5, 9), mats.petgSlate);
+  pinBracketT.position.set(20.5, 23.5, 8.5);
+  tagMeshMaterialMeta(pinBracketT, 1.27, 0.5);
+  gripperGroup.add(pinBracketT);
+  const pinBracketB = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 7), mats.petgSlate);
+  pinBracketB.position.set(19.5, -5.5, 7.5);
+  tagMeshMaterialMeta(pinBracketB, 1.27, 0.5);
+  gripperGroup.add(pinBracketB);
+  // Thanh nối giá pin → giá S3: x 23..27, y 25..26, z -2..13 (trên tay cờ y≤25, hở 1 mm).
+  const pinTopBar = new THREE.Mesh(new THREE.BoxGeometry(4, 1, 15), mats.petgSlate);
+  pinTopBar.position.set(25, 25.5, 5.5);
+  tagMeshMaterialMeta(pinTopBar, 1.27, 0.5);
+  gripperGroup.add(pinTopBar);
+
+  // Tay đòn S3 → đuôi ngón (thanh nối ngắn, đi ngoài hình cầu; vị trí lúc ĐÓNG — khi mở
+  // đuôi xoay ~3,6 mm nên đầu tay đòn lệch tương ứng, xem ghi chú mô hình ở BUILD_NOTES §12).
+  // LỆNH 06 (N-P0-08): từ trục S3 (15,45,1) tới đầu đuôi (19,17,18): dài đúng 33,0 mm,
+  // khoảng cách nhỏ nhất tới tâm bóng ~32,9 mm.
+  const linkDir = new THREE.Vector3(4, -28, 17);
+  const linkLen = linkDir.length();
+  const linkGeo = new THREE.CylinderGeometry(1.5, 1.5, linkLen, 10);
+  const s3Link = new THREE.Mesh(linkGeo, mats.metalSteel);
+  s3Link.position.set(17, 31, 9.5);
+  s3Link.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), linkDir.normalize());
+  tagMeshMaterialMeta(s3Link, 7.8);
+  gripperGroup.add(s3Link);
+
+  const jawMoving = buildMovingFinger();
+  gripperGroup.add(jawMoving);
 
   // Quả bóng minh họa đang được kẹp (hiện khi gắp)
-  // LỆNH 03 (N-P1-03): đặt ĐÚNG điểm kẹp spec — gripper-local (0,0,-12) = arm-local (0,-25,-(L+12)).
-  // Giá trị cũ (0,-10,-22) lệch 10 mm sau + 10 mm sâu so với điểm kẹp.
+  // LỆNH 03 (N-P1-03): đặt ĐÚNG điểm kẹp spec — gripper-local (0,0,-12) = arm-local (0,-25,-(L+27)).
+  // LỆNH 06: d=12→27 theo đệm C11-3; vị trí gripper-local KHÔNG đổi (tự dịch theo gripper).
   const gripperBallMesh = new THREE.Mesh(
     new THREE.SphereGeometry(20, 24, 20),
     mats.ballGreen
@@ -1598,13 +1893,13 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
 
   // Bản sao cờ dùng riêng cho chuyển động RƠI TRỌNG LỰC VÀO LỖ NÚI (khi S3 mở nhả cờ!)
   // Đặt sẵn đúng tâm lỗ CAD (X=170, Y=-204,5 — CHỜ ĐO V-29): gốc fg = điểm kẹp, cách đáy đế 85 mm;
-  // đế Ø30 ngồi trong lỗ Ø45 sâu 30 mm (miệng Z=160, đáy lỗ Z=130) -> gốc fg ở Z = 130 + 85 = 215.
-  // CadViewport chạy chuyển động rơi cờ (LỆNH 03, P2-11): từ điểm kẹp (gốc Z=264,6) xuống vị trí planted
-  // (gốc Z=215) — tổng 49,6 mm (19,6 mm trên miệng lỗ Z=160 + 30 mm trong lỗ sâu 30 mm), có nội suy theo thời gian.
+  // đế Ø30 ngồi trong lỗ Ø45 sâu 45 mm THEO LUẬT (miệng Z=160, đáy lỗ Z=115) -> gốc fg ở Z = 115 + 85 = 200.
+  // CadViewport chạy chuyển động rơi cờ (LỆNH 03, P2-11; LỆNH 05: sâu lỗ 30→45 mm): từ điểm kẹp (gốc Z=264,6) xuống vị trí planted
+  // (gốc Z=200) — tổng 64,6 mm (19,6 mm trên miệng lỗ Z=160 + 45 mm trong lỗ sâu 45 mm), có nội suy theo thời gian.
   const fallingFlagGroup = buildFlagVisual();
   fallingFlagGroup.position.set(
     toWorldX(SPEC_C.armPivotX),
-    toWorldY(215),
+    toWorldY(200),
     toWorldZ(SPEC_C.flagHoleCadNominalY)
   );
   fallingFlagGroup.visible = false;
@@ -1787,7 +2082,7 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
   lipR3.position.set(toWorldX(170), toWorldY(117.5), toWorldZ(-102.5));
   arenaGroup.add(lipR3);
 
-  // Bệ đỉnh núi Z=160 mm CÓ LỖ CỜ Ø45 THẬT sâu 30 mm tại Y=-204.5 mm (CAD TiFa — CHỜ ĐO V-29!)
+  // Bệ đỉnh núi Z=160 mm CÓ LỖ CỜ Ø45 THẬT sâu 45 mm THEO LUẬT tại Y=-204.5 mm (CHỜ ĐO V-29!)
   const summitShape = new THREE.Shape();
   summitShape.moveTo(-130, -45);
   summitShape.lineTo(130, -45);
@@ -1799,17 +2094,18 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
   summitShape.holes.push(holePath);
 
   const summitUpperGeo = new THREE.ExtrudeGeometry(summitShape, {
-    depth: 30, // sâu 30 mm (CAD TiFa; chờ đo V-29 vs luật 45 mm)
+    depth: 45, // sâu 45 mm THEO LUẬT (LỆNH 05 — CAD cũ 30 mm sai luật; đáy lỗ Z=115)
     bevelEnabled: false,
     curveSegments: 28,
   });
   summitUpperGeo.rotateX(-Math.PI / 2);
-  summitUpperGeo.translate(toWorldX(170), toWorldY(130), toWorldZ(SPEC_C.flagHoleCadNominalY));
+  summitUpperGeo.translate(toWorldX(170), toWorldY(115), toWorldZ(SPEC_C.flagHoleCadNominalY));
   const summitUpper = new THREE.Mesh(summitUpperGeo, mountainMat);
   arenaGroup.add(summitUpper);
 
-  const summitLower = new THREE.Mesh(new THREE.BoxGeometry(260, 130, 101), mountainMat);
-  summitLower.position.set(toWorldX(170), toWorldY(65), toWorldZ(SPEC_C.flagHoleCadNominalY - 5.5));
+  // Khối dưới đỉnh: Z 0..115 (thấp hơn đáy lỗ Z=115 để lỗ Ø45 thông suốt 45 mm — LỆNH 05).
+  const summitLower = new THREE.Mesh(new THREE.BoxGeometry(260, 115, 101), mountainMat);
+  summitLower.position.set(toWorldX(170), toWorldY(57.5), toWorldZ(SPEC_C.flagHoleCadNominalY - 5.5));
   arenaGroup.add(summitLower);
 
   // Vòng đánh dấu miệng lỗ cờ Ø45
@@ -1933,13 +2229,14 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
       wheels,
       drivePulleys,
       gatePivot,
+      gatePanel,
       armPivotGroup,
       armStage1Group,
       armStage2Group,
       armStage3Group,
       gripperGroup,
-      jawLeft,
-      jawRight,
+      jawFixed,
+      jawMoving,
       flagGroup,
       fallingFlagGroup,
       gripperBallMesh,

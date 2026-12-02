@@ -10,4 +10,4 @@ b08,C14-TB,Mạch điều khiển ThingBot (Core ESP32-C3 + Shield + tay PS2),Đ
 b09,C04-TCS,Cảm biến màu TCS3200 (module GY-31),Điện tử & Pin,GY-31,31×31 mm,1,cái,65000,65000,Đọc ngang 15±2 mm
 b10,C14-BAT,"Pin Li-ion 18650 (2 cell 2S 7,4V/8,4V) + hộp pin + công tắc + còi",Điện tử & Pin,18650 + phụ kiện,2 cell + đế 2S,1,bộ,155000,155000,Đúng luật 2 cell 18650
 b11,C03-RUB,Ống/tấm cao su bọc con lăn dày 5 mm + dây đai PVC băng tải + dây đai M3,Vật tư cơ khí & Ốc M3,Cao su + PVC + PTFE,"Bọc Ø34→Ø44 + đai vòng kín ~946 mm (ước tính, chờ V-C3)",1,bộ,95000,95000,Gồm băng trượt PTFE 0,3 mm cho tay
-b12,HW-M3,"Trục thép Ø6 (2 đoạn), trục Ø4 (4 đoạn), bạc đạn 606ZZ ×4, bộ ốc vít M3×10/12/16/20/30 + ecu cài (60 bộ) + bi đỡ sau ×2",Vật tư cơ khí & Ốc M3,Inox 304 / Thép,Đủ 56 mảnh,1,bộ,120000,120000,Bổ sung đủ ốc M3 theo tọa độ DXF
+b12,HW-M3,"Trục thép Ø6 (2 đoạn), trục Ø4 (4 đoạn), bạc đạn 606ZZ ×4, bộ ốc vít M3×10/12/16/20/30 + ecu cài (60 bộ) + bi đỡ sau ×2",Vật tư cơ khí & Ốc M3,Inox 304 / Thép,Đủ 57 mảnh,1,bộ,120000,120000,Bổ sung đủ ốc M3 theo tọa độ DXF

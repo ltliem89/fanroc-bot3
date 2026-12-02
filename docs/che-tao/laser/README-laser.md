@@ -7,6 +7,9 @@
 - **Kerf laser: CHƯA ĐO trên máy thật** — cắt mẫu thử 20×20 mm trên máy thật rồi ghi số đo
   trước khi cắt loạt (P2-08). Mọi kích thước trong SVG này là kích thước danh nghĩa, chưa bù kerf.
 - **CẤM cắt trước khi đo xong 4 gate P0** (V-29, V-1, V-C1, V-2/V-C2) — Lệnh 02 §1, U3-B3-P0-10.
+- **Cập nhật Lệnh 05 (02/12/2026, agent hồ sơ):** rãnh R1-a qua dầm trước (X 150..190,
+  rộng 40 mm, sâu 5 mm, Z 77..82 — chờ V-C4 mới được cắt, xem § sheet_c01_3);
+  **KHÔNG cắt rãnh stFront**; khe trạm nới 44→50 mm (C06-2, xem §3).
 
 ## 1. Danh sách 7 tấm trong `LASER_SHEETS`
 
@@ -35,7 +38,7 @@
 |---|---|---|---|
 | C01-5 | Mép vát bụng trước 30° (lưỡi ủi) | Formex 10 mm | Vát 30° tại mép bụng Y=39–54, Z=46–56. Không có tấm riêng trong `LASER_SHEETS` — vát này gia công trên cạnh của tấm C01-1 (hoặc tấm riêng), cần Studio xác nhận cách cắt/vát trước khi cắt. |
 | C06-1 | Đế trạm chờ (có lỗ puli) | Formex 10 mm | Tâm trạm (170, 60), bóng tâm Z=80, khoét lỗ puli theo C05-5. Không có tấm trong `LASER_SHEETS`. |
-| C06-2 | Vách trạm chờ (2 tấm đứng) | Formex 5 mm / Mica 5 mm | Rãnh 44 mm tại (170, 60), miệng thoáng cho kẹp 40 mm. Không có tấm trong `LASER_SHEETS`. |
+| C06-2 | Vách trạm chờ (2 tấm đứng) | Formex 5 mm / Mica 5 mm | Khe trạm **50 mm** tại (170, 60) (Lệnh 05 nới từ 44 mm — khe là chi tiết robot, nới lên 50 mm vẫn giữ được bóng Ø40), miệng thoáng cho kẹp đóng 49 mm. Không có tấm trong `LASER_SHEETS`. |
 
 ## 4. Chi tiết từng tấm đã vẽ
 
@@ -64,12 +67,16 @@
 - Tấm gộp dầm (220×22) + 2 cánh tường sau — đường cắt riêng từng chi tiết chưa có trong
   `LASER_SHEETS`, phải đối chiếu DXF từ mô hình 3D trước khi cắt. Tường sau ghép mộng,
   không xuyên trụ C07.
-- ⚠️ **RÃNH R1 — CHỈ LÀ THAM SỐ GATE, CHƯA CHỐT, CHƯA CẮT (Lệnh 04, N-P0-05):** ống tay
-  Đoạn 2/3 xuyên dầm trước (Y 4..24, Z 72..82) ở tư thế R1 (L=308,2, −30,7°). Rãnh thẳng
-  hàng dự kiến qua dầm: X 152..188, Z 72..82 (cùng rãnh qua tấm chặn mũi trạm stFront
-  X 149..191, Z 73..92) — theo `SPEC_C.r1ClearanceSlot`. **Chỉ khoét sau khi đo V-C1
-  (tường thấp stFront còn giữ được bóng chờ không) + V-C4 (vai trò kết cấu dầm trước).**
-  Không tự khoét rãnh vào DXF này khi chưa có quyết định đo thật.
+- ⚠️ **RÃNH R1-a — ĐÃ CHỐT Lệnh 05, CHỜ V-C4 MỚI ĐƯỢC CẮT (N-P0-05):** tư thế đặt R1
+  mới **L=339,7, −26,3° (lùi xe 55 mm — Lệnh 06 rút 15 mm theo đệm; Lệnh 05: 354,7)**; rãnh qua dầm trước: **X 150..190 (rộng
+  40 mm — ống Đoạn 3 rộng 32 mm, X 154..186, hở 4 mm/bên; Lệnh 06 đính chính N-P1-26,
+  số cũ "38 mm đo mesh" là SAI),
+  sâu 5 mm (Z 77..82)** — dầm trước nay thành 3 hộp trong code (trái X 10,5..150,
+  giữa-thấp X 150..190 Z 77..82, phải X 190..229,5). **KHÔNG cắt rãnh stFront**
+  (stFront giữ nguyên vai trò chắn bóng chờ + đỡ cổng S4; rãnh stFront X 149..191,
+  Z 73..92 của Lệnh 04 chỉ còn là tham số dự phòng R1-b). Chỉ khoét rãnh dầm sau
+  khi đo V-C4 (vít mép ≥3 mm tới mép rãnh, thử uốn 10 N võng ≤2 mm). **Không tự
+  khoét rãnh vào DXF này khi chưa có quyết định đo thật.**
 
 ### sheet_c04_1 — Tấm dốc 30°, 2 tường dốc & 2 cánh phễu (C04-1..3) — 110×140 mm, Formex 10 mm
 - 4 lỗ M3 Ø3,2: (12, 20), (98, 20), (12, 115), (98, 115).

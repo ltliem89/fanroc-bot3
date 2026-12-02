@@ -3,9 +3,11 @@
 - **Ngày thành lập:** 01/12/2026. **Người thành lập:** Lê (ông chủ).
   **Chủ trì:** Mi na — kiểm soát tiến độ, tổng hợp kết quả, báo cáo ông chủ,
   mở Issue lệnh cải tiến.
-- **Đối tượng thẩm định:** mô hình 3D + tài liệu studio giao trên 3 repo
-  (Bot 1: fanroc-botclb, Bot 2: fanroc-bot2, Bot 3: fanroc-bot3 — đổi từ
-  fanroc-bot ngày 01/12/2026 theo yêu cầu ông chủ), đối chiếu
+- **Đối tượng thẩm định:** mô hình 3D + tài liệu bên giao trên 3 repo
+  (Bot 1: fanroc-bot2, Bot 2: fanroc-botclb, Bot 3: fanroc-bot3 — đổi từ
+  fanroc-bot ngày 01/12/2026 theo yêu cầu ông chủ; bản đồ chỉnh lại ngày
+  02/12/2026 theo dặn của ông chủ: đừng quan tâm tên repo, Bot 1 =
+  fanroc-bot2, Bot 2 = fanroc-botclb), đối chiếu
   brief `docs/concepts_3_mau.md` (§A/B/C + §7) và ràng buộc
   `docs/HUONG_DAN_GG_STUDIO.md`.
 - **Trạng thái:** đã thành lập; vòng 1 đã thẩm định Bot 1 và Bot 2 ngày
@@ -21,6 +23,14 @@
   phản hồi xin phép ông chủ trước — không được cải tiến khi chưa rõ đúng bot.
 - Quy tắc này áp dụng cho cả 3 bot, mọi vòng sau.
 
+## Nguyên tắc làm việc của đội ngũ (ông chủ dặn 02/12/2026)
+
+- **Đội ngũ làm việc PHẢI có kiểm định và LUÔN nghiên cứu để có sản phẩm hiệu quả nhất, chi tiết vào.**
+- **Kiểm định độc lập mọi bản giao:** 7 chuyên viên, mỗi người 1 mặt, đọc trực tiếp file và tự tính/kiểm tra lại — KHÔNG tin mù con số bên giao tự báo (bài học v2/v3). Kiểm cả đường đi (không chỉ đích), quét mịn (không chỉ lấy mẫu thưa), chạy lại script kiểm chứng bằng tay.
+- **Nghiên cứu TRƯỚC mỗi vòng lệnh cải tiến:** agent nghiên cứu chạy trước mỗi vòng (xem `agent-nghien-cuu-cai-tien.md`), qua đủ 8 cổng CG-1..CG-8, so sánh các phương án, chọn phương án hiệu quả nhất, chi tiết số đo/cách đo/tiêu chí đạt. Không bịa số — số nào chưa đo thật thì ghi rõ "chưa đo — phải đo thật".
+- **Chuẩn đưa lên trang web 3 bot (ông chủ dặn 02/12/2026):** sản phẩm phải đúng với thực tế, từng mảnh ghép phải chế tạo được trong thực tế, hoạt động đúng luật vật lý và tương tác đúng với môi trường; bánh răng chính xác đến từng mm và từng tỷ số truyền (tính từ số răng/module thật); bố trí động cơ servo phải thực (vị trí gắn, stall so với tải, giới hạn quay, đi dây). Không bot nào được đưa lên web khi chưa qua đủ cổng kiểm.
+- **Quy trình mỗi vòng:** bên giao hoàn thành → hội đồng thẩm định độc lập (7 mặt) → agent nghiên cứu (tìm cách sửa khả thi nhất, chi tiết) → Mi na viết lệnh cải tiến từ kết quả nghiên cứu → nhóm agent xây dựng sửa → hội đồng thẩm định lại cho tới khi ĐẠT.
+
 ## 7 mặt thẩm định (mỗi mặt 1 chuyên viên độc lập)
 
 | # | Mặt | Chuyên viên kiểm tra gì | Căn cứ |
@@ -31,7 +41,7 @@
 | 4 | **Vận hành (mô phỏng chạy thật)** | Chuỗi hút → truyền → tay → vào khu chạy trọn vẹn trong video mô phỏng; trong 180 s; không kẹt, không rơi bóng, không va chạm giữa các cơ cấu khi chạy | Brief từng mẫu (§A/B/C.5 timeline), luật V4 |
 | 5 | **Chất lượng mô hình 3D (tương tác + số liệu)** | Phân rã/lắp lại được, bấm từng mảnh xem đúng vật liệu + độ dày + kích thước, đúng tỉ lệ 1 unit = 1 mm, không xuyên nhau ở vị trí lắp ráp VÀ vị trí trung gian khi phân rã | `HUONG_DAN_GG_STUDIO.md` §2, bài học v2 (bbcheck báo giả) |
 | 6 | **Tối ưu vật liệu và kiến trúc** | Bot chắc chắn nhưng ít vật liệu: khung chịu lực đủ cho tải làm việc (tay vươn, leo, va chạm nhẹ) mà không thừa tấm/dầm; không dùng tấm dày nơi tấm mỏng đủ, không dùng 2 lớp nơi 1 lớp đủ; các mảnh gia cường đặt đúng chỗ chịu lực (gối tay, chân đế, khớp xoay); tổng khối lượng và chi phí vật liệu ghi rõ, so với brief | Brief từng mẫu, Lệnh 02 (bảng mảnh), thẩm định môi trường 02/12 (trọng lực/ma sát/không gian) |
-| 7 | **Hệ thống truyền động và di chuyển** | Bánh xe + động cơ TT + bánh răng/dây đai: đủ mô-men kéo tải thật (kể cả khi tay vươn xa, leo), đủ tốc độ chạy sân trong 180 s; bánh không trượt trên sân EVA, không kẹt khi quay/chuyển hướng; bố trí động cơ không va khung, dây/cáp không vướng cơ cấu; kiểm tra dừng/khóa khi cần (giữ vị trí leo, giữ tay) | Brief từng mẫu, luật V4 (R01 di chuyển, RC01), thẩm định môi trường 02/12 |
+| 7 | **Hệ thống truyền động và di chuyển** | Bánh xe + động cơ TT + bánh răng/dây đai: đủ mô-men kéo tải thật (kể cả khi tay vươn xa, leo), đủ tốc độ chạy sân trong 180 s; bánh không trượt trên sân EVA, không kẹt khi quay/chuyển hướng; bố trí động cơ không va khung, dây/cáp không vướng cơ cấu; kiểm tra dừng/khóa khi cần (giữ vị trí leo, giữ tay); bánh răng chính xác từng mm và từng tỷ số truyền (tính từ số răng/module thật); bố trí servo phải thực (vị trí gắn, stall so với tải, giới hạn quay, đi dây) | Brief từng mẫu, luật V4 (R01 di chuyển, RC01), thẩm định môi trường 02/12 |
 
 - **Mặt 6–7 do ông chủ thêm ngày 02/12/2026**, áp dụng từ vòng 2 trở đi.
   Verdict chung mỗi bot: ĐẠT chỉ khi cả 7 mặt ĐẠT hoặc ĐẠT CÓ ĐIỀU KIỆN
@@ -86,7 +96,7 @@ các chuyên viên mặt 1–3 hỗ trợ đối chiếu số liệu.
 - Kiểm tra độ chính xác thả: bóng rơi đúng rãnh mục tiêu không, có lăn ra
   ngoài không.
 - Kiểm tra trong giới hạn 180 s: đủ thời gian cho chuỗi thu–thả không.
-- Nếu studio chưa giao mô phỏng chạy được (chỉ có mô hình tĩnh) → mặt 4
+- Nếu bên giao chưa giao mô phỏng chạy được (chỉ có mô hình tĩnh) → mặt 4
   ghi CHƯA ĐẠT, ghi rõ "chưa có mô phỏng tương tác để thẩm định", không
   chấm đậu dựa trên số liệu tĩnh.
 
@@ -103,22 +113,19 @@ các chuyên viên mặt 1–3 hỗ trợ đối chiếu số liệu.
 
 ## Quy trình mỗi vòng thẩm định
 
-1. Studio push lần giao lên repo của bot → Mi na đọc commit và file giao.
-   **Vòng 2 chỉ thẩm định lại khi studio giao xong (đã áp dụng Lệnh 01 +
-   Lệnh 02 và commit + push) — ông chủ dặn 02/12/2026: đợi studio hoàn
+1. Nhóm agent xây dựng giao mô hình + hồ sơ lên repo của bot (GG Studio không chạy được nữa từ 02/12/2026) → Mi na đọc commit và file giao.
+   **Chỉ thẩm định lại khi bên giao xong (đã áp dụng hết lệnh cải tiến vòng trước và commit + push) — ông chủ dặn 02/12/2026: đợi bên giao hoàn
    thành rồi mới thẩm định lại, không thẩm định giữa chừng.**
 2. 7 chuyên viên làm việc độc lập, mỗi người 1 mặt, đọc trực tiếp file
-   trong repo và tự tính/kiểm tra lại — KHÔNG tin mù con số studio tự báo
+   trong repo và tự tính/kiểm tra lại — KHÔNG tin mù con số bên giao tự báo
    (bài học v2: script tự kiểm chứng báo giả; v3: 59 vi phạm chỉ lộ khi
    quét độc lập, kể cả vị trí trung gian của thanh phân rã).
 3. Mi na tổng hợp: bảng P0/P1/P2, verdict từng mặt, verdict chung.
-4. Báo ông chủ. Nếu CHƯA ĐẠT: Mi na viết file lệnh cải tiến
+4. Báo ông chủ. Nếu CHƯA ĐẠT: agent nghiên cứu chạy trước (tìm cách sửa khả thi nhất, chi tiết, qua 8 cổng CG-1..CG-8), rồi Mi na viết file lệnh cải tiến
    (`docs/lenh-cai-tien-NN.md`, ghi rõ thông số lệch, yêu cầu sửa, hạn sửa)
-   và đẩy thẳng lên git repo của bot đó, đồng thời ghi vào không gian quản
-   lý (mục Lệnh cải tiến). Ông chủ chỉ cần dán 1 lệnh ngắn vào Studio
-   ("Đọc và làm theo docs/lenh-cai-tien-NN.md, sửa xong commit + push") —
-   không cần mở Issue, vì Studio đọc file trong repo chắc chắn hơn đọc Issue.
-5. Studio sửa và giao lại → thẩm định vòng tiếp theo cho tới khi ĐẠT.
+   từ kết quả nghiên cứu và đẩy thẳng lên git repo của bot đó, đồng thời ghi vào không gian quản
+   lý (mục Lệnh cải tiến). Không cần mở Issue, vì bên giao đọc file trong repo chắc chắn hơn đọc Issue.
+5. Nhóm agent xây dựng sửa theo lệnh cải tiến và giao lại → hội đồng thẩm định vòng tiếp theo cho tới khi ĐẠT.
 
 ## Bài học v1–v3 áp dụng thẳng vào hội đồng này
 

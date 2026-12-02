@@ -6,6 +6,7 @@ import {
   ASSEMBLY_STAGES,
   CameraPresetId,
   checkFlagReleaseInterlock,
+  clampRollerInterlock,
   clampSafeArmLength,
   KinematicsState,
   MODEL_C_MODULES,
@@ -411,18 +412,39 @@ export const CadViewport: React.FC<CadViewportProps> = ({
       [-95, -125], [-50, -125],
     ];
     let simPhase: SimPhase = "flag";
-    let flagFallT = -1; // -1 = chưa rơi; 0..1 = đang rơi (0,9 s cho 49,6 mm)
+    let flagFallT = -1; // -1 = chưa rơi; 0..1 = đang rơi (1,0 s cho 64,6 mm — lỗ sâu 45 mm theo luật)
     let flagHeld = true;
     let flagPlantedSim = false;
     let fifo: Array<{ ballId: number; color: "orange" | "green" | "unknown" }> = [];
     let fifoSeqCounter = 0;
     let greenPlaced = 0;
     let orangePlaced = 0;
-    let fireCount = 0; // số bóng đang nằm trong Khu Chữa Cháy (kể cả bóng đọc không rõ — không tính điểm)
+    let fireCount = 0; // số bóng đang nằm trong Khu Chữa Cháy (bóng "không rõ" vẫn tính điểm theo màu thật + vị trí thật — luật V4, xem BUILD_NOTES §12)
     let nextGrooveIdx = 0; // 0=R1, 1=R2, 2=R3
     let ballInGripperId = -1;
     let placeTargetId: "r1" | "r2" | "r3" | "fire_zone" = "r1";
+    // LỆNH 06 (N-P0-10) — MÁY TRẠNG THÁI WAYPOINT ĐƯỜNG THẢ: THU L TRƯỚC rồi mới nghiêng.
+    // Đường nội suy thẳng (L, tilt) từ pickup (187,4, −30°) tới đích duỗi dài CẠ CON LĂN
+    // (nghiêng-trước: bóng −10,37 mm; thu-L-trước: bóng min +1,52 mm, ống min +3,88 mm — SAT).
+    // W0 pickup (187,4, −30°) → W1 thu L (185, −30°) → W2 cất (185, 0°) → W3 đích.
+    // Tư thế cất (185, 0°) dùng luôn làm transit — không cần tư thế transit riêng.
+    // Đề xuất cũ "nghiêng lên trước rồi mới thu L" là SAI (−10,37 mm) — KHÔNG làm theo.
+    type ArmWaypoint = { L: number; tilt: number };
+    let wpQueue: ArmWaypoint[] = [];
+    let wpQueueFor = ""; // queue thuộc về pha nào: "pickup" | "place:<target>"
+    /** Lấy waypoint hiện tại; tự động bỏ qua waypoint đã tới trong dung sai armArrived. */
+    const nextWaypoint = (
+      destL: number,
+      destTilt: number,
+      arrived: (L: number, tilt: number) => boolean
+    ): ArmWaypoint => {
+      while (wpQueue.length > 0 && arrived(wpQueue[0].L, wpQueue[0].tilt)) wpQueue.shift();
+      return wpQueue.length > 0 ? wpQueue[0] : { L: destL, tilt: destTilt };
+    };
     let jamSeconds = 0;
+    let verifyHoldS = 0; // LỆNH 05 (N-P1-20): thời gian còn lại của lần xác minh bóng "không rõ"
+    // bằng mắt (5 s/bóng — FIFO dừng, băng dừng, đồng hồ trận VẪN CHẠY; luật V4: bóng tính
+    // điểm theo màu thật + vị trí thật sau 5 s ổn định, không có khái niệm "không rõ").
     let simNote = "";
     let buzzerNote = "";
     let lastCmdResync = 0;
@@ -442,7 +464,10 @@ export const CadViewport: React.FC<CadViewportProps> = ({
       nextGrooveIdx = 0;
       ballInGripperId = -1;
       placeTargetId = "r1";
+      wpQueue = [];
+      wpQueueFor = ""; // reset đường thả waypoint LỆNH 06
       jamSeconds = 0;
+      verifyHoldS = 0;
       simNote = "";
       buzzerNote = "";
       // Trạng thái khởi tạo = đúng cảnh 3D đã dựng: 4 bóng đầu ĐÃ qua cảm biến (s=35..290,
@@ -455,8 +480,10 @@ export const CadViewport: React.FC<CadViewportProps> = ({
           fifo.push({ ballId: i, color: b.color });
           return { ballId: i, color: b.color, sMm: initS[i], state: "belt" as SimBallState, reads: 2, readAtS: 0, readColor: b.color, fifoSeq: fifoSeqCounter, ambiguous: false, fetchFrom: PILE_SPOTS[i], fetchT: 0, movedThisTick: true };
         }
-        // LỆNH 04 (N-P1-09): ballId 5 (cam) là bóng "mờ màu" — mô hình lỗi cảm biến xác định
-        // (1/8 bóng): 2 lần đọc TCS không khớp -> "không rõ" + còi, đưa về Chữa Cháy, −5đ.
+        // LỆNH 04 (N-P1-09) + LỆNH 05 (N-P1-20): ballId 5 (cam) là bóng "mờ màu" — mô hình lỗi cảm biến xác định
+        // (1/8 bóng): 2 lần đọc TCS không khớp -> "không rõ" + còi; lái xác minh bằng mắt 5 s
+        // (FIFO dừng — xem verifyHoldS), rồi đặt theo màu thật + vị trí thật (luật V4: bóng cam
+        // vẫn +5đ ở Chữa Cháy; phương án 0đ là TRÁI LUẬT).
         return { ballId: i, color: b.color, sMm: BALL_PATH_PILE_S, state: "pile" as SimBallState, reads: 0, readAtS: 0, readColor: null, fifoSeq: 0, ambiguous: i === 5, fetchFrom: PILE_SPOTS[i], fetchT: 0, movedThisTick: true };
       });
       built.animated.simBalls.forEach((b, i) => {
@@ -692,12 +719,12 @@ export const CadViewport: React.FC<CadViewportProps> = ({
         if (matchClockS >= 180 && simPhase !== "done") simPhase = "done";
 
         if (simPhase === "flag") {
-          phaseLabel = "Pha 1/5 · Cắm cờ đỉnh núi (L=431, +10,3°)";
+          phaseLabel = "Pha 1/5 · Cắm cờ đỉnh núi (L=416, +10,3°)";
           targetTilt = flagPose.armTiltDeg;
           targetL = flagPose.armLengthMm;
           if (flagFallT >= 0) {
-            // Cờ đang rơi có chuyển động (P2-11): 49,6 mm trong 0,9 s.
-            flagFallT = Math.min(1, flagFallT + dt / 0.9);
+            // Cờ đang rơi có chuyển động (P2-11): 64,6 mm trong 1,0 s (lỗ sâu 45 mm theo luật).
+            flagFallT = Math.min(1, flagFallT + dt / 1.0);
             targetGrip = 0.9;
             if (flagFallT >= 1) {
               flagHeld = false;
@@ -706,7 +733,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
               flagInGripper = false;
               simPhase = "intake";
             }
-            phaseDetail = "Cờ đang RƠI vào lỗ Ø45: 49,6 mm (19,6 mm trên miệng lỗ Z=160 + 30 mm trong lỗ sâu 30 mm).";
+            phaseDetail = "Cờ đang RƠI vào lỗ Ø45: 64,6 mm (19,6 mm trên miệng lỗ Z=160 + 45 mm trong lỗ sâu 45 mm theo luật).";
           } else if (armArrived(flagPose.armLengthMm, flagPose.armTiltDeg)) {
             const inter = checkFlagReleaseInterlock(curArmL, curArmTilt);
             if (inter.allowed) {
@@ -719,7 +746,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
             }
           } else {
             targetGrip = 0;
-            phaseDetail = "Liên động: S2 nâng +10,3° trước khi S1 duỗi; S3 CHỈ mở khi L≥430 và S2 ∈ +11°±3°.";
+            phaseDetail = "Liên động: S2 nâng +10,3° trước khi S1 duỗi; S3 CHỈ mở khi L≥415 và S2 ∈ +11°±3° (LỆNH 06: 430→415).";
           }
         } else if (simPhase === "intake") {
           phaseLabel = "Pha 2/5 · Hút gầm M3 → Đọc màu TCS3200 FIFO → Racetrack M4";
@@ -730,14 +757,29 @@ export const CadViewport: React.FC<CadViewportProps> = ({
           const jamTxt = jamSeconds > 3
             ? "KẸT THẬT: bóng dẫn đầu không di chuyển trong lúc băng chạy và cửa S4 đang mở — kiểm tra trạm/cửa, bóng KHÔNG đi xuyên. "
             : "";
-          phaseDetail = `${jamTxt}Băng chạy 35 mm/s (~12,6 s/vòng, đường bóng 441,71 mm) · FIFO ${fifo.length} bóng chờ gắp · Đã đặt: ${greenPlaced} xanh / ${orangePlaced} cam · S4 chỉ mở ~1 bóng/lần khi trạm trống và tay không ở trạm.`;
+          const verifyTxt = verifyHoldS > 0
+            ? `Đang XÁC MINH bóng “không rõ” bằng mắt: ${verifyHoldS.toFixed(1)} s còn lại (FIFO + băng dừng, đồng hồ trận vẫn chạy — luật V4). `
+            : "";
+          phaseDetail = `${jamTxt}${verifyTxt}Băng chạy 35 mm/s (~12,6 s/vòng, đường bóng 441,71 mm) · FIFO ${fifo.length} bóng chờ gắp · Đã đặt: ${greenPlaced} xanh / ${orangePlaced} cam · S4 chỉ mở ~1 bóng/lần khi trạm trống và tay không ở trạm.`;
         } else if (simPhase === "pickup") {
           phaseLabel = "Pha 3/5 · Gắp bóng Trạm chờ";
-          targetTilt = pickupPose.armTiltDeg;
-          targetL = pickupPose.armLengthMm;
+          // LỆNH 06 (N-P0-10): đường VỀ pickup qua waypoint W1 (185, −30°) — nghiêng
+          // xuống ở L ngắn (tay KHÔNG kẹp bóng) rồi mới duỗi tới pickup.
+          if (wpQueueFor !== "pickup") {
+            wpQueue = [];
+            if (!armArrived(SPEC_C.armStowedLength, -30)) {
+              wpQueue.push({ L: SPEC_C.armStowedLength, tilt: -30 });
+            }
+            wpQueue.push({ L: pickupPose.armLengthMm, tilt: pickupPose.armTiltDeg });
+            wpQueueFor = "pickup";
+          }
+          const wpPick = nextWaypoint(pickupPose.armLengthMm, pickupPose.armTiltDeg, armArrived);
+          targetTilt = wpPick.tilt;
+          targetL = wpPick.L;
           if (!stationBall) {
             simPhase = "intake";
-          } else if (armArrived(pickupPose.armLengthMm, pickupPose.armTiltDeg)) {
+            wpQueueFor = "";
+          } else if (armArrived(pickupPose.armLengthMm, pickupPose.armTiltDeg) && wpQueue.length === 0) {
             targetGrip = 0; // LỆNH 04: giữ bóng ở open=0,0 — má bóng tiếp tuyến Ø40 (cũ 0,05 không giữ được với dấu quay đúng)
             if (curGripperOpen < 0.15) {
               // Kẹp đã đóng khít: gắn bóng vào kẹp, lấy khỏi FIFO, chọn đích đặt.
@@ -758,16 +800,32 @@ export const CadViewport: React.FC<CadViewportProps> = ({
             // má/thân ngón văng ra ngoài, va vách trạm (xem BUILD_NOTES §11). Không mở 0,85 như trước.
             targetGrip = 0;
           }
-          phaseDetail = "S4 ĐÓNG suốt lúc tay ở trong trạm (P1-09 — không bao giờ mở khi tay đang gắp); gắp tại L=204,6, −30,0° — điểm kẹp đúng tâm bóng trạm (60, 80).";
+          phaseDetail = "S4 ĐÓNG suốt lúc tay ở trong trạm (P1-09 — không bao giờ mở khi tay đang gắp); gắp tại L=187,4, −30,0° — điểm kẹp đúng tâm bóng trạm (60, 80). Đường thả sau khi gắp: THU L TRƯỚC (187,4→185 ở −30°) rồi mới nghiêng lên 0° (N-P0-10).";
         } else if (simPhase === "place") {
           const tp = placeTargetId === "fire_zone" ? firePose : groovePoses[nextGrooveIdx];
           phaseLabel =
             placeTargetId === "fire_zone"
               ? "Pha 5/5 · Thả bóng cam Khu Chữa Cháy (+5đ/bóng)"
               : `Pha 4/5 · Đặt bóng xanh Rãnh ${placeTargetId.toUpperCase()} (điểm kẹp = tâm bóng)`;
-          targetTilt = tp.armTiltDeg;
-          targetL = tp.armLengthMm;
-          if (armArrived(tp.armLengthMm, tp.armTiltDeg)) {
+          // LỆNH 06 (N-P0-10): đường thả qua waypoint W0→W3 — THU L TRƯỚC (W1: 185, −30°),
+          // rồi nghiêng lên 0° (W2: 185, 0°), rồi mới duỗi tới đích (W3). Nội suy thẳng
+          // (L, tilt) cạ con lăn (bóng −10,37 mm) nên KHÔNG dùng nữa.
+          const wpKey = `place:${placeTargetId}`;
+          if (wpQueueFor !== wpKey) {
+            wpQueue = [];
+            if (!armArrived(SPEC_C.armStowedLength, -30)) {
+              wpQueue.push({ L: SPEC_C.armStowedLength, tilt: -30 });
+            }
+            if (!armArrived(SPEC_C.armStowedLength, 0)) {
+              wpQueue.push({ L: SPEC_C.armStowedLength, tilt: 0 });
+            }
+            wpQueue.push({ L: tp.armLengthMm, tilt: tp.armTiltDeg });
+            wpQueueFor = wpKey;
+          }
+          const wpPlace = nextWaypoint(tp.armLengthMm, tp.armTiltDeg, armArrived);
+          targetTilt = wpPlace.tilt;
+          targetL = wpPlace.L;
+          if (armArrived(tp.armLengthMm, tp.armTiltDeg) && wpQueue.length === 0) {
             targetGrip = 0.85;
             if (curGripperOpen > 0.7 && ballInGripperId >= 0) {
               // Kẹp đã mở: bóng đặt xuống đúng vị trí thật — đếm theo vị trí, không theo thời gian.
@@ -784,14 +842,17 @@ export const CadViewport: React.FC<CadViewportProps> = ({
               ballInGripperId = -1;
               simNote = "";
               simPhase = "intake";
+              wpQueueFor = ""; // đường thả xong — lần đặt sau dựng lại queue W0→W3
             }
           } else {
             targetGrip = 0; // LỆNH 04: giữ bóng ở open=0,0 — má bóng tiếp tuyến Ø40 (cũ 0,05 không giữ được với dấu quay đúng)
           }
           phaseDetail =
             placeTargetId === "fire_zone"
-              ? "Thả bóng cam sát sàn Khu Chữa Cháy (tư thế cũ L=225, −28° — cao độ thả 56 mm, xem BUILD_NOTES)."
-              : "Đặt đúng tâm rãnh — bóng không chìm dưới đáy rãnh, không nhô khỏi mép rãnh (gờ R2/R3 đã dời, hở 0,6 mm).";
+              ? "Thả bóng cam sát sàn Khu Chữa Cháy (L=337,5, −26,5° — tâm bóng Y=−80, Z=25, đáy Z=5; LỆNH 06 thay tư thế cũ L=225, −28°)."
+              : placeTargetId === "r1"
+                ? "Đặt đúng tâm rãnh R1 — xe đã lùi 55 mm (vạch dấu trên sân tập), L=339,7, −26,3°; bóng không chìm dưới đáy rãnh, không nhô khỏi mép rãnh."
+                : "Đặt đúng tâm rãnh — bóng không chìm dưới đáy rãnh, không nhô khỏi mép rãnh (gờ R2/R3 đã dời, hở 0,6 mm).";
         } else {
           // done — hết 180 s: tay thu về, băng dừng, tổng kết theo vị trí thật.
           phaseLabel = "Hết giờ 180 s · Tổng kết lượt 1";
@@ -805,7 +866,11 @@ export const CadViewport: React.FC<CadViewportProps> = ({
         }
 
         // --- Băng tải + hàng đợi: bóng chỉ đi khi cơ cấu chạy, tôn trọng S4 và khoảng cách ---
-        const beltRunning = simPhase === "intake" || simPhase === "pickup" || simPhase === "place";
+        // LỆNH 05 (N-P1-20): đang xác minh bóng "không rõ" (verifyHoldS > 0) thì FIFO + băng
+        // DỪNG, đồng hồ trận vẫn chạy (matchClockS += dt ở đầu tick, không phụ thuộc beltRunning).
+        if (verifyHoldS > 0) verifyHoldS = Math.max(0, verifyHoldS - dt);
+        const beltRunning =
+          (simPhase === "intake" || simPhase === "pickup" || simPhase === "place") && verifyHoldS <= 0;
         rollerSpinSpeed = beltRunning ? 9.5 : 0;
         beltSpeed = beltRunning ? BELT_SPEED_MM_S / RACETRACK_TOTAL_BELT_MM : 0; // progress/s — khớp tốc độ bóng thật 35 mm/s
         // LỆNH 04 (N-P2-07): bóng từ đống LĂN tới đầu khe (không nhảy tức thời) — 35 mm/s
@@ -864,10 +929,11 @@ export const CadViewport: React.FC<CadViewportProps> = ({
             b.state = "belt";
           }
           if (b.sMm >= 0 && b.state === "intake") b.state = "belt";
-          // TCS3200 đọc 2 lần trong cửa sổ s ∈ [-2, 26] — LỆNH 04 (N-P1-09): MÔ HÌNH CẢM BIẾN
-          // THẬT, mỗi lần đọc là một mẫu tần số độc lập (bóng lăn 6 mm giữa 2 lần đọc).
+          // TCS3200 đọc 2 lần trong cửa sổ s ∈ [-2, 26] — LỆNH 04 (N-P1-09) + LỆNH 05 (N-P1-20):
+          // MÔ HÌNH CẢM BIẾN THẬT, mỗi lần đọc là một mẫu tần số độc lập (bóng lăn 6 mm giữa 2 lần đọc).
           // Lần 1 lưu mẫu 1; lần 2 lấy mẫu 2 độc lập (KHÔNG sao chép lần 1); 2 mẫu khác nhau
-          // -> "không rõ" + còi dài, đưa về Chữa Cháy, không tính điểm. Bóng bình thường 2 mẫu
+          // -> "không rõ" + còi dài + DỪNG FIFO/băng 5 s để lái xác minh bằng mắt (verifyHoldS),
+          // rồi đặt theo màu thật + vị trí thật (luật V4 — bóng cam vẫn +5đ). Bóng bình thường 2 mẫu
           // đều đúng màu nên vào FIFO; bóng "mờ màu" (ballId 5) mẫu 2 sai -> nhánh "không rõ"
           // chạy thật mỗi lượt (xem BUILD_NOTES §11 + kiểm chứng đơn vị /tmp/bot3-l04/tcs_check.ts).
           if ((b.state === "intake" || b.state === "belt") && b.sMm >= SENSOR_S_MIN && b.sMm <= SENSOR_S_MAX) {
@@ -887,7 +953,8 @@ export const CadViewport: React.FC<CadViewportProps> = ({
                 b.readColor = "unknown";
                 b.fifoSeq = ++fifoSeqCounter;
                 fifo.push({ ballId: b.ballId, color: "unknown" });
-                buzzerNote = "CÒI: TCS3200 đọc 2 lần khác nhau — bóng “không rõ”, đưa về Chữa Cháy, không tính điểm.";
+                verifyHoldS = 5; // lái xác minh bằng mắt 5 s (FIFO + băng dừng, đồng hồ trận vẫn chạy)
+                buzzerNote = "CÒI: TCS3200 đọc 2 lần khác nhau — bóng “không rõ”, lái xác minh bằng mắt 5 s rồi đặt theo màu thật + vị trí thật (luật V4).";
               }
             }
           }
@@ -950,6 +1017,11 @@ export const CadViewport: React.FC<CadViewportProps> = ({
         targetL = clamped.clampedL;
       }
 
+      // LIÊN ĐỘNG CON LĂN (LỆNH 06, N-P1-19): cấm (L > 200 mm VÀ θ < −27° VÀ đang kẹp bóng) —
+      // tư thế (283,−31°) LOẠI khỏi envelope. Kiểm tra MỌI TICK (cả sim lẫn chỉnh tay) và
+      // áp lên targetL/targetTilt TRƯỚC damping — va chạm xảy ra giữa đường đi, không phải ở đích.
+      targetL = clampRollerInterlock(targetL, targetTilt, ballInGripper !== "none");
+
       // 4. Smooth exponential damping for explode & kinematics
       const dampK = 7.5;
       curExplode = THREE.MathUtils.damp(curExplode, st.explodeFactor, dampK, dt);
@@ -1002,34 +1074,36 @@ export const CadViewport: React.FC<CadViewportProps> = ({
       built.animated.gripperGroup.position.set(
         0.5 * curExplode,
         -SPEC_C.gripperBallDropZ * MM + 1.45 * curExplode,
-        -curArmL * MM - 1.9 * curExplode
+        -(curArmL + SPEC_C.gripperSpacerMm) * MM - 1.9 * curExplode // LỆNH 06: gốc kẹp ở −(L+15) theo đệm C11-3
       );
       // LỆNH 03 (C): gốc cờ runtime = ĐÚNG điểm kẹp (0,-25,-(L+12)), không phải (-80,-(L+32)) cũ.
-      // Khi thả, cờ rơi có chuyển động: nội suy từ điểm kẹp tới vị trí planted (arm-local (0,-73,7,-433,3)
-      // ứng với lỗ CAD Y=-204,5, Z=215) trong 0,9 s — tổng 49,6 mm (19,6 mm trên miệng lỗ + 30 mm trong lỗ).
+      // Khi thả, cờ rơi có chuyển động: nội suy từ điểm kẹp tới vị trí planted (arm-local (0,-88,4,-430,6)
+      // ứng với lỗ CAD Y=-204,5, Z=200 — lỗ sâu 45 mm theo luật) trong 1,0 s — tổng 64,6 mm (19,6 mm trên miệng lỗ + 45 mm trong lỗ).
       const flagFallEase = flagFallT < 0 ? 0 : flagFallT * flagFallT; // tăng tốc rơi (trọng lực)
       const flagLocalY =
-        -SPEC_C.gripperBallDropZ + (-73.7 + SPEC_C.gripperBallDropZ) * flagFallEase;
+        -SPEC_C.gripperBallDropZ + (-88.4 + SPEC_C.gripperBallDropZ) * flagFallEase;
       const flagLocalZ =
         -(curArmL + SPEC_C.gripperPoleCenterAheadMm) +
-        (-433.3 + (curArmL + SPEC_C.gripperPoleCenterAheadMm)) * flagFallEase;
+        (-430.6 + (curArmL + SPEC_C.gripperPoleCenterAheadMm)) * flagFallEase;
       built.animated.flagGroup.position.set(
         0.5 * curExplode,
         flagLocalY * MM + 2.15 * curExplode,
         flagLocalZ * MM - 2.0 * curExplode
       );
 
-      // Gripper S3 jaws open/close — LỆNH 04 (N-P0-06): ĐẢO DẤU (cũ quay NGƯỢC CHIỀU:
-      // ngón vươn theo −Z nên jawLeft=−jawAngle / jawRight=+jawAngle đều KHÉP vào khi "mở",
-      // chứng minh bằng ma trận R_y, xem BUILD_NOTES §11). Dấu đúng: trái + / phải −.
-      // Ở open=0 má bóng tiếp tuyến bóng Ø40 (điểm gần nhất 20,02 mm); open càng lớn
-      // má càng mở ra. Sim giữ bóng ở open=0,0 (tiếp tuyến), KHÔNG dùng 0,05 như trước.
+      // Gripper S3 — LỆNH 05 (Phương án D): CHỈ 1 hàm động quay quanh pin Ø4 tại (20,0,+10);
+      // hàm cố định không quay. Dấu quay: rotation.y=−jawAngle đưa má động ra ngoài
+      // (chứng minh bằng ma trận R_y: điểm má động rel (x=3, z=−20) với θ=−0,48 cho
+      // x'=+11,9 (ra ngoài) thay vì x'=−6,6 (khép vào) khi θ=+0,48).
+      // Ở open=0 má V cao su cách tâm bóng 19,5 mm (chồng lấn đàn hồi 0,5 mm, CHƯA ĐO — V-C4).
       const jawAngle = curGripperOpen * 0.48;
-      built.animated.jawLeft.rotation.y = jawAngle;
-      built.animated.jawRight.rotation.y = -jawAngle;
+      built.animated.jawMoving.rotation.y = -jawAngle;
 
-      // Gate S4 pivot open/close
-      built.animated.gatePivot.rotation.z = curGateOpen * 0.95;
+      // Gate S4 — LỆNH 06 (N-P0-09): cổng TRƯỢT ĐỨNG + cam lệch tâm (bỏ tay xoay).
+      // Tấm trượt: position.y = 80 + 45*curGateOpen (world Y = spec Z: đóng Z 60..100 → mở Z 105..145).
+      // Cam: quay 180° (rotation.x = π*curGateOpen) — đĩa lệch tâm +22,5 mm tạo hành trình 45 mm.
+      built.animated.gatePivot.rotation.x = curGateOpen * Math.PI;
+      built.animated.gatePanel.position.y = (80 + 45 * curGateOpen) * MM;
 
       // Flag & Gripper Ball visibility
       built.animated.flagGroup.visible =

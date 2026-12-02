@@ -279,7 +279,7 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
                 type="button"
                 onClick={onReleaseFlag}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold whitespace-nowrap cursor-pointer"
-                title="PS2: nhả cờ riêng — tay quay về tư thế cắm cờ (L=431, +10,3°) rồi nhả khi đủ liên động; không tác dụng nếu cờ đã cắm"
+                title="PS2: nhả cờ riêng — tay quay về tư thế cắm cờ (L=416, +10,3°) rồi nhả khi đủ liên động (L≥415, S2 ∈ +11°±3°); không tác dụng nếu cờ đã cắm"
               >
                 <Flag className="w-3.5 h-3.5" />
                 <span>Nhả cờ riêng</span>

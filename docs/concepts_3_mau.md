@@ -1,6 +1,6 @@
 # 3 MẪU THIẾT KẾ ROBOT FANROC — Ý TƯỞNG CHO GG STUDIO
 
-> **BẢN COPY CỦA REPO BOT 3 (Mẫu C) — cập nhật Lệnh 04 ngày 02/12/2026.** Chỉ §C (Mẫu C) và các hàng liên quan §C trong §7 được sửa theo quyết định đã chốt của ông chủ: cua U **R=25, tâm Y≈210–213** (R≈40 cũ là SAI); **L cờ = 431 mm tính từ ĐIỂM KẸP** (446,7 mm gốc cổ tay là SAI); đường bóng con lăn→trạm **441,71 mm** (đống→trạm 511,71 mm; số cũ ~453,5 mm SAI do giả định dốc 30° — đường tâm bóng thực 33,7°); tốc độ băng **35 mm/s** (~12,6 s/vòng); liên động R01 **L≤433 mm ở S2≥+11°** và **L≤283 mm ở S2≤−35°** (đo mesh thật); tầm với R1/R2/R3 và pickup tính lại theo quy ước điểm kẹp; đáy rãnh thật Z 5/80/110 (brief cũ 15/95/130 là SAI). Bản master trong `research_notes/` KHÔNG sửa. Mẫu A/B trong file này giữ nguyên (chỉ để đối chiếu).
+> **BẢN COPY CỦA REPO BOT 3 (Mẫu C) — cập nhật Lệnh 06 ngày 02/12/2026.** Chỉ §C (Mẫu C) và các hàng liên quan §C trong §7 được sửa theo quyết định đã chốt của ông chủ: cua U **R=25, tâm Y≈210–213** (R≈40 cũ là SAI); **L cờ = 416 mm tính từ ĐIỂM KẸP** (446,7 mm gốc cổ tay là SAI; Lệnh 06 rút 15 mm theo đệm kẹp); đường bóng con lăn→trạm **441,71 mm** (đống→trạm 511,71 mm; số cũ ~453,5 mm SAI do giả định dốc 30° — đường tâm bóng thực 33,7°); tốc độ băng **35 mm/s** (~12,6 s/vòng); liên động R01 **L≤418 mm ở S2≥+11°** và **L≤268,5 mm ở S2≤−35°** (đo mesh thật); tầm với R1/R2/R3 và pickup tính lại theo quy ước điểm kẹp; đáy rãnh thật Z 5/80/110 (brief cũ 15/95/130 là SAI). **Lệnh 05:** C12 Phương án D (1 hàm động cong + 1 hàm cố định V-block, 0 mm xuyên bóng, kẹp đóng 49 mm / khe trạm 50 mm); R1 mới L=354,7/−26,3° (lùi xe 55 mm, rãnh dầm 40 mm cắt thật, vát đoạn 3 sâu 7 mm); V-29 ngưỡng toàn hệ **204,7 mm** (L_cờ = 431 − max(0, lỗ − 204,5)); R01 cờ **493,5/496,5** (biên worst 3,5 mm), khóa **494,8/497,8** (biên worst 2,2 mm); lỗ cờ sâu 45 mm; S2 vận hành −31°…+15°, giữ 4:1. **Lệnh 06:** đệm kẹp 15 mm (d=27) rút toàn bộ bảng L 15 mm — L cờ **416**, khóa **418**, R1 **339,7**/−26,3°, R2 **304,8**, R3 **341,4**, FIRE mới **337,5**/−26,5° (bóng Y=−80, Z=25, tầm FIRE 300–340, −26°…−30°); cổng S4 tay xoay ĐÃ BỎ → cổng trượt đứng + cam Ø45 (audit 4 vòng: 0 va chạm cổng mới ở tư thế vận hành); R01 dài KHÔNG đổi. Bản master trong `research_notes/` KHÔNG sửa. Mẫu A/B trong file này giữ nguyên (chỉ để đối chiếu).
 
 - **Ngày chốt:** 01/12/2026. **Trạng thái:** tài liệu ý tưởng (nguyên lý + số liệu bao) — đủ rõ để GG Studio vẽ theo. KHÔNG phải đặc tả CAD đầy đủ, KHÔNG vẽ chi tiết từng mảnh.
 - **Người kiểm soát ý tưởng:** đội ý tưởng Mi na. **Người vẽ:** GG Studio (theo quyết định của ông chủ 01/12/2026: Mi na không vẽ nữa, chỉ kiểm soát ý tưởng).
@@ -12,7 +12,7 @@
 
 **Mốc điểm TRUNG THỰC (vòng 3 đã chứng minh — KHÔNG dùng 340/544, chúng đã bị bác):** robot ~95–110đ tự làm + đồng đội ~110–120đ = ~215–230đ nhiệm vụ; ×1,10 nếu có 1 robot leo → ~242đ; không leo → ~215–230đ. Mọi điểm trận trong tài liệu này đều phụ thuộc giả định đồng đội mỗi lượt ~55–60đ — nếu đồng đội yếu hơn, điểm trận giảm tương ứng.
 
-**Giả định chặn chung (chưa đo thật):** V-29 — vị trí lỗ cờ cách chân núi ~200 mm (±20 mm). Nếu lỗ ở >237 mm thì tay cắm cờ của cả 3 mẫu đều phải tính lại. Bóng thi đấu Ø40 mm (cả 3 mẫu đều thiết kế theo cỡ này).
+**Giả định chặn chung (chưa đo thật):** V-29 — vị trí lỗ cờ cách chân núi ~200 mm (±20 mm). **LỆNH 05: ngưỡng toàn hệ 204,7 mm** — nếu lỗ ở >204,7 mm thì rút ngắn L cờ theo công thức L_cờ = 416 − max(0, lỗ − 204,5) (số cũ ">237 mm" và ">206 mm (worst) / >209 mm (danh nghĩa)" đều SAI; 206,10 mm chỉ là ngưỡng riêng tư thế cắm cờ). Bóng thi đấu Ø40 mm (cả 3 mẫu đều thiết kế theo cỡ này).
 
 **Bài học v1–v3 mà cả 3 mẫu đều tuân theo:** đường cấp bóng liên tục, không kẹt; TCS3200 chỉ đọc khi bóng DỪNG (chưa chứng minh đọc được bóng lăn); SG90 (~29 N) không gánh tải nặng; tính mô-men theo tải làm việc, không theo stall; kiểm tra R01 ở MỌI tư thế; chốt khóa leo pawl đã fail 2 lần — chỉ dùng tời vít vô tận tự khóa; một nguồn sự thật duy nhất cho số liệu; BOM cho theo khoảng, ghi rõ món chưa có giá.
 
@@ -250,13 +250,13 @@ Robot chạy đè lên đống bóng như máy hút bụi đi qua đống bụi:
 | (b) Dốc vào | Bóng lăn từ sàn (Z=0) lên mặt băng (Z=60) | Tấm dốc Formex, Y 25–130, Z 0→60, rộng 44 mm, dốc ~30° (tấm dốc; đường tâm bóng 33,7° — xem §C.3), có gờ dẫn 2 bên | Bóng lăn/trượt lên dốc nhờ con lăn đẩy + bóng sau đẩy bóng trước; dốc có khía chống lăn ngược |
 | (c) Băng tải ngang (racetrack) | Đưa bóng một hàng đơn từ dốc tới trạm chờ, giữ đúng thứ tự hút vào | 1 băng tải vòng kín hình đường đua nằm ngang, mặt băng Z=60, rãnh rộng 44 mm (bóng Ø40 + 2 mm/bên): làn 1 (X 98–142) chạy từ sau dốc ra sau, cua U 180° ở đuôi, làn 2 (X 148–192) chạy từ sau về trước; dẫn động M4 qua puli; nắp khay mica trong để lái nhìn thấy hàng đợi bằng mắt | Băng chạy 1 chiều, tốc độ 35 mm/s (~12,6 s/vòng cho đường bóng 441,71 mm con lăn→trạm); bóng đi hết vòng đua thì tới trạm chờ; KHÔNG có cửa phân luồng vật lý |
 | (d) Đọc màu + FIFO phần mềm | Đọc màu từng bóng khi vào; giữ hàng đợi; báo cho lái | CHỈ MỘT cảm biến TCS3200 (GY-31) tại cửa hút, mắt nhìn ngang qua rãnh 44 mm, mắt–mặt bóng 15 ±2 mm; còi buzzer; nút PS2 "đồng bộ lại hàng đợi" | Bóng lăn qua cửa hẹp với tốc độ thấp → đọc 2 lần/bóng, 2 lần đồng ý mới ghi vào hàng đợi; nếu 2 lần khác nhau → ghi "không rõ", còi báo dài, lái quyết bằng mắt. Hàng đợi hiển thị bằng còi (cam 1 bíp / xanh 2 bíp cho bóng ĐẦU hàng đợi) + nhìn trực tiếp qua nắp mica |
-| (e) Trạm chờ + ngón chặn | Giữ bóng đầu hàng đợi đứng yên để tay gắp; các bóng sau xếp hàng chờ | Trạm chờ tại cuối làn 2 (X=170, Y=60, bóng tâm Z=80); ngón chặn S4 (SG90) chặn trước trạm; vách rãnh 44 mm giữ bóng một hàng | S4 đóng → bóng dừng ở trạm; tay gắp xong → S4 mở ~1 s cho bóng tiếp theo tiến vào trạm → S4 đóng lại. S4 KHÔNG bao giờ mở khi tay đang ở trong trạm |
+| (e) Trạm chờ + ngón chặn | Giữ bóng đầu hàng đợi đứng yên để tay gắp; các bóng sau xếp hàng chờ | Trạm chờ tại cuối làn 2 (X=170, Y=60, bóng tâm Z=80); ngón chặn S4 (SG90) chặn trước trạm; vách rãnh **50 mm** (Lệnh 05 nới từ 44 mm) giữ bóng một hàng | S4 đóng → bóng dừng ở trạm; tay gắp xong → S4 mở ~1 s cho bóng tiếp theo tiến vào trạm → S4 đóng lại. S4 KHÔNG bao giờ mở khi tay đang ở trong trạm |
 | (f) Tay thò thụt | Đưa kẹp tới trạm chờ, tới từng rãnh, tới lỗ cờ | Tay 3 đoạn × 180 mm (PETG/Formex, tiết diện hộp), đế tay tại (X=170, Y=235, Z=210) trên trụ sau; S1 (MG996R) truyền động bằng bánh răng–thanh răng đoạn 1 + cáp đồng bộ 2:1 cho đoạn 2–3; chồng lấn ≥40 mm/khớp khi duỗi hết | Thò/thụt dọc trục tay: cất L=185 mm → duỗi tối đa L=460 mm; hành trình 275 mm |
-| (g) Khớp nghiêng | Đưa đầu tay lên/xuống đúng cao độ rãnh (R1 thấp, R3 cao, cờ cao nhất) | Khớp nghiêng S2 tại đế tay: MG996R + giảm tốc 4:1; góc làm việc −35°…+15° (0° = nằm ngang, hướng về phía trước) | S2 quay tới góc làm việc rồi KHÓA vị trí; chỉ đổi góc khi tay đã thụt về gần vị trí cất hoặc khi không mang bóng nặng |
-| (h) Kẹp 2 ngón | Gắp bóng Ø40 ở trạm chờ; gắp/giữ cột cờ Ø10; thả bóng/cờ đúng chỗ | Kẹp 2 ngón S3 (SG90), ngón có rãnh V kép (rãnh lớn ôm bóng Ø40, rãnh nhỏ ôm cột cờ Ø10); tâm bóng thấp hơn trục đầu tay 25 mm | S3 đóng → kẹp; S3 mở → thả. Nhả cờ = S3 mở kẹp (nguồn lực servo trực tiếp ~12 N — KHÔNG qua Bowden, KHÔNG qua cam thụ động) |
-| (i) Đặt bóng / cắm cờ | Đặt bóng vào R1/R2/R3; thả bóng cam vào Khu Chữa Cháy; cắm cờ vào lỗ đỉnh núi | Chính tay (f)+(g)+(h); robot áp sát chân núi, mặt trước TÌ VÀO chân núi (gap = 0 — luật cho robot chạm/tì vào núi, cấm leo/đứng lên núi); với bóng cam: tay thụt ngắn, mở kẹp thả bóng xuống sàn Khu Chữa Cháy ở cao độ thấp | Tay duỗi tới L/góc của mục tiêu (bảng §C.3) → S3 mở → tay thụt về. Cờ: tay duỗi tới lỗ (L=431 tính từ ĐIỂM KẸP, +10,3°), S3 mở, cột cờ rơi 49,6 mm (19,6 mm tới miệng lỗ + 30 mm trong lỗ) |
+| (g) Khớp nghiêng | Đưa đầu tay lên/xuống đúng cao độ rãnh (R1 thấp, R3 cao, cờ cao nhất) | Khớp nghiêng S2 tại đế tay: MG996R + giảm tốc 4:1; góc làm việc −31°…+15° (vận hành Lệnh 05; −35° chỉ là giới hạn cơ khí) (0° = nằm ngang, hướng về phía trước) | S2 quay tới góc làm việc rồi KHÓA vị trí; chỉ đổi góc khi tay đã thụt về gần vị trí cất hoặc khi không mang bóng nặng |
+| (h) Kẹp 2 ngón | Gắp bóng Ø40 ở trạm chờ; gắp/giữ cột cờ Ø10; thả bóng/cờ đúng chỗ | Kẹp Phương án D (Lệnh 05): 1 hàm động cong (pin Ø4, Lf=23 mm) + 1 hàm cố định V-block; rãnh V kép (rãnh lớn ôm bóng Ø40, rãnh nhỏ ôm cột cờ Ø10); S3 (SG90) tại (0, 40, −12); kẹp đóng rộng 49 mm, vừa khe trạm 50 mm; tâm bóng thấp hơn trục đầu tay 25 mm | S3 đóng → kẹp; S3 mở → thả. Nhả cờ = S3 mở kẹp (nguồn lực servo trực tiếp ~12 N — KHÔNG qua Bowden, KHÔNG qua cam thụ động) |
+| (i) Đặt bóng / cắm cờ | Đặt bóng vào R1/R2/R3; thả bóng cam vào Khu Chữa Cháy; cắm cờ vào lỗ đỉnh núi | Chính tay (f)+(g)+(h); robot áp sát chân núi, mặt trước TÌ VÀO chân núi (gap = 0 — luật cho robot chạm/tì vào núi, cấm leo/đứng lên núi); với bóng cam: tay thụt ngắn, mở kẹp thả bóng xuống sàn Khu Chữa Cháy ở cao độ thấp | Tay duỗi tới L/góc của mục tiêu (bảng §C.3) → S3 mở → tay thụt về. Cờ: tay duỗi tới lỗ (L=416 tính từ ĐIỂM KẸP, +10,3°), S3 mở, cột cờ rơi 64,6 mm (19,6 mm tới miệng lỗ + 45 mm trong lỗ — Lệnh 05, lỗ sâu 45 mm theo luật) |
 
-**Sai lệch duy nhất so với brief gốc (đã chấp nhận, có tính toán):** brief chốt tay "2 đoạn thò thụt, duỗi 150→300 mm", nhưng kiểm tra hình học cho thấy 300 mm KHÔNG tới được R3 (cần L≈356 mm) và lỗ cờ (cần L=431 mm tính từ điểm kẹp). Mẫu C chốt **tay 3 đoạn × 180 mm, cất 190 mm, duỗi tối đa 460 mm, chồng lấn ≥40 mm/khớp** — thay đổi KÍCH THƯỚC, không đổi hướng (vẫn tay thò thụt + khớp nghiêng + kẹp, vẫn bỏ súng, vẫn hoãn leo). Mọi số tầm với trong mẫu này dùng bộ số mới này, nhất quán toàn file.
+**Sai lệch duy nhất so với brief gốc (đã chấp nhận, có tính toán):** brief chốt tay "2 đoạn thò thụt, duỗi 150→300 mm", nhưng kiểm tra hình học cho thấy 300 mm KHÔNG tới được R3 (cần L≈341 mm) và lỗ cờ (cần L=416 mm tính từ điểm kẹp). Mẫu C chốt **tay 3 đoạn × 180 mm, cất 190 mm, duỗi tối đa 460 mm, chồng lấn ≥40 mm/khớp** — thay đổi KÍCH THƯỚC, không đổi hướng (vẫn tay thò thụt + khớp nghiêng + kẹp, vẫn bỏ súng, vẫn hoãn leo). Mọi số tầm với trong mẫu này dùng bộ số mới này, nhất quán toàn file.
 
 ### C.3. Bao hình + tầm với + góc làm việc chính (BẢNG SỐ ĐÓNG BĂNG — studio vẽ theo bảng này)
 
@@ -275,8 +275,8 @@ Hệ tọa độ: X 0–240 (trái→phải, nhìn từ sau), Y 0–260 (0 = m�
 | Cảm biến màu | TCS3200 tại cửa hút, mắt–mặt bóng 15 ±2 mm; đọc 2 lần/bóng |
 | Đế tay | (X=170, Y=235, Z=210), trên trụ sau |
 | Tay thò thụt | 3 đoạn × 180 mm; cất L=185 (đầu tay Y=50); duỗi tối đa L=460; chồng lấn ≥40 mm/khớp |
-| Khớp nghiêng S2 | MG996R + giảm tốc 4:1; góc làm việc −35°…+15° |
-| Kẹp S3 | SG90, 2 ngón, rãnh V kép (Ø40 / Ø10); tâm bóng thấp hơn trục đầu tay 25 mm |
+| Khớp nghiêng S2 | MG996R + giảm tốc 4:1; góc làm việc −31°…+15° (vận hành Lệnh 05; −35° chỉ là giới hạn cơ khí) |
+| Kẹp S3 | SG90, Phương án D (Lệnh 05): 1 hàm động cong + 1 hàm cố định V-block, rãnh V kép (Ø40 / Ø10), Lf=23 mm; kẹp đóng rộng 49 mm; tâm bóng thấp hơn trục đầu tay 25 mm |
 | Cờ | Cột Ø10×140, đế Ø30; kẹp trong tay từ lúc setup; đặt cờ trước tiên |
 | Khối lượng tay + kẹp (ngân sách) | ≤0,70 kg (để mô-men S2 trong giới hạn làm việc — đo ở V-C8) |
 
@@ -284,22 +284,22 @@ Hệ tọa độ: X 0–240 (trái→phải, nhìn từ sau), Y 0–260 (0 = m�
 
 | Mục tiêu | Tâm bóng (Y, Z) | L (mm, từ điểm kẹp) | Góc S2 |
 |---|---|---|---|
-| Lấy bóng ở trạm chờ | (60, 80) | 204,6 | −30,0° |
-| Đặt R1 (tâm bóng Y=−27,5, Z=25) | (−27,5, 25) | 308,2 | −30,7° |
-| Đặt R2 (tâm bóng Y=−79, Z=100) | (−79, 100) | 319,8 | −15,0° |
-| Đặt R3 (tâm bóng Y=−125,5, Z=130) | (−125,5, 130) | 356,4 | −8,6° |
-| Cắm cờ (lỗ Y=−204,5, Z=215; điểm kẹp lúc cắm Y=−205,3, Z=264,6 — lệch lỗ 0,8 mm) | (−205,3, 264,6) | 431 | +10,3° |
-| Thả bóng cam (Khu Chữa Cháy) | Tùy vị trí robot; tay duỗi 185–250 mm, góc −20°…−35°, thả ở Z thấp | 185–250 | −20°…−35° |
+| Lấy bóng ở trạm chờ | (60, 80) | 187,4 | −30,0° |
+| Đặt R1 (lùi xe 55 mm; tâm bóng Y=−83, Z=25 trong khung robot — rãnh không dời, robot lùi nên mục tiêu dời trong khung robot) | (−83, 25) | 339,7 | −26,3° |
+| Đặt R2 (tâm bóng Y=−79, Z=100) | (−79, 100) | 304,8 | −15,0° |
+| Đặt R3 (tâm bóng Y=−125,5, Z=130) | (−125,5, 130) | 341,4 | −8,6° |
+| Cắm cờ (lỗ Y=−204,5, Z=215; điểm kẹp lúc cắm Y=−205,3, Z=264,6 — lệch lỗ 0,8 mm) | (−205,3, 264,6) | 416 | +10,3° |
+| Thả bóng cam (Khu Chữa Cháy) | Tư thế chốt L=337,5, −26,5°: bóng Y=−80, Z=25, đáy Z=5 (đổi theo nghiên cứu Lệnh 06, đo lại bằng SAT) | 300–340 | −26°…−30° |
 
-Tâm bóng các rãnh: đáy rãnh thật Z 5/80/110 (brief cũ ghi 15/95/130 là SAI — đã kiểm chứng bằng TiFa) + bán kính bóng 20 mm = tâm 25/100/130 mm. L cờ MỘT định nghĩa duy nhất: L = 431 mm tính từ ĐIỂM KẸP (số 446,7 mm tính từ gốc cổ tay là SAI — lệch lỗ 16,3 mm; đã đính chính ở Lệnh 03, không dùng 446,7 làm L ở bất cứ đâu).
+Tâm bóng các rãnh: đáy rãnh thật Z 5/80/110 (brief cũ ghi 15/95/130 là SAI — đã kiểm chứng bằng TiFa) + bán kính bóng 20 mm = tâm 25/100/130 mm. L cờ MỘT định nghĩa duy nhất: L = 416 mm tính từ ĐIỂM KẸP (Lệnh 06 rút 15 mm theo đệm; số 446,7 mm tính từ gốc cổ tay là SAI — lệch lỗ 16,3 mm; đã đính chính ở Lệnh 03, không dùng 446,7 làm L ở bất cứ đâu).
 
 **Kiểm R01 (3 tư thế, tính từ datum xấu nhất + dung sai worst-case laser ±0,5 / lắp ±1 mm):**
 
 | Tư thế | Dài × Rộng × Cao (danh nghĩa) | Worst-case | Kết luận |
 |---|---|---|---|
 | Cất (tay thụt hết, cờ kẹp trong tay) | 292 × 278,0 × 259 | 295 × 281,0 × 262 | ĐẠT, biên worst 5 / 19,0 / 588 mm (đo mesh thật Lệnh 04; số cũ 292×260×450 là SAI). Lưu ý: rộng 292 do bánh ngoài khung — biên worst chỉ 5 mm, không được nới bánh ra ngoài thêm |
-| Vươn cắm cờ (tay duỗi hết L=431 tính từ điểm kẹp, góc +10,3°) | 292 × 495,5 × 320 | 295 × 498,5 × 323 | ĐẠT, biên worst 5 / 1,5 / 527 mm (đo mesh thật Lệnh 04; số cũ ~477/~480 và biên ~20 mm là SAI — công thức cũ chỉ tính mũi ngón, thiếu góc má kẹp 8,3 mm). ⚠️ Biên dài worst chỉ 1,5 mm: nếu V-29 đo lỗ xa hơn ~206 mm (worst) / ~209 mm (danh nghĩa) thì dài >500 — PHẢI tính lại (số cũ ">227 mm mới phải tính lại" là SAI, theo công thức cũ) |
-| Tư thế kết hợp (tay duỗi hết + S2 ở góc làm việc) | Dài nhất chính là tư thế cờ (495,5); R1/R2/R3 ngắn hơn (322,5 / 369,1 / 413,1) | Như trên | ĐẠT. Không có tư thế nào vươn 2 chiều cùng lúc; liên động phần mềm: S1 chỉ duỗi khi S2 đã ở góc lệnh; tay không duỗi khi robot đang di chuyển nhanh; **liên động cứng L-theo-góc (Lệnh 04): L≤433 mm khi S2≥+11° (L_max thật 433,2 mm), L≤283 mm khi S2≤−35° (cầm bóng Ø40, tránh bóng chạm sàn)** |
+| Vươn cắm cờ (tay duỗi hết L=416 tính từ điểm kẹp, góc +10,3°) | 292 × 493,5 × 320 | 295 × 496,5 × 323 | ĐẠT, biên worst 5 / 3,5 / 527 mm (đo mesh thật Lệnh 06 — audit §3, 7/7 PASS, live khớp mesh; số Lệnh 04 495,5/498,5 biên 1,5 mm đã cũ — công thức R01 bổ sung số hạng góc má V bóng + mép đế cờ). ⚠️ Nếu V-29 đo lỗ xa hơn **204,7 mm (ngưỡng toàn hệ)** thì rút ngắn L cờ theo công thức L_cờ = 416 − max(0, lỗ − 204,5) (số cũ ">227 mm" và ">206 mm (worst) / >209 mm (danh nghĩa)" đều SAI) |
+| Tư thế kết hợp (tay duỗi hết + S2 ở góc làm việc) | Dài nhất chính là tư thế cờ (493,5); R1/R2/R3 ngắn hơn (386,1 / 373,8 / 415,0 — mesh Lệnh 06, R1 mới 339,7/−26,3°) | Như trên | ĐẠT. Không có tư thế nào vươn 2 chiều cùng lúc; liên động phần mềm: S1 chỉ duỗi khi S2 đã ở góc lệnh; tay không duỗi khi robot đang di chuyển nhanh; **liên động cứng L-theo-góc (Lệnh 06): L≤418 mm khi S2≥+11°, L≤268,5 mm khi S2≤−35° (cầm bóng Ø40, tránh bóng chạm sàn)** |
 
 **Gầm cao 46 mm và ổn định:** gầm 46 mm là BẮT BUỘC để bóng Ø40 chui qua. Giá phải trả: trọng tâm cao hơn (ước tính Z≈150–170). Lật ngang: góc lật ≈ atan(133/160) ≈ 40° — an toàn trên sàn phẳng. Lật dọc: ≈ atan(90/160) ≈ 29° — an toàn, nhưng CẤM phanh gấp khi tay đang duỗi hết mang bóng. Rủi ro thực không phải lật mà là BÊNH BÁNH: một bánh lăn lên bóng Ø40 trong lúc hút → mất bám một phía, xe lệch hướng. Giảm bằng: con lăn cuốn bóng đi trước khi bánh tới; lái tấn công đống bóng từ mép, không lao thẳng vào giữa đống cao.
 
@@ -311,8 +311,8 @@ Tâm bóng các rãnh: đáy rãnh thật Z 5/80/110 (brief cũ ghi 15/95/130 l�
 | M3 | Con lăn hút gầm | TT 1:48 | Cuốn bóng từ sàn lên dốc vào băng tải; chỉ chạy khi hút |
 | M4 | Băng tải racetrack | TT 1:48 (+ puli dẫn động) | Chạy băng tải một chiều, đưa bóng tới trạm chờ |
 | S1 | Duỗi/thụt tay | MG996R 180° (+ bánh răng–thanh răng, cáp đồng bộ 2:1) | Thò/thụt 3 đoạn: 185 → 460 mm |
-| S2 | Nghiêng tay | MG996R 180° + giảm tốc 4:1 | Góc làm việc −35°…+15° |
-| S3 | Kẹp 2 ngón | SG90 180° | Gắp/thả bóng Ø40 và cột cờ Ø10; nhả cờ |
+| S2 | Nghiêng tay | MG996R 180° + giảm tốc 4:1 | Góc làm việc −31°…+15° (vận hành Lệnh 05; −35° chỉ là giới hạn cơ khí) |
+| S3 | Kẹp Phương án D | SG90 180° | Gắp/thả bóng Ø40 và cột cờ Ø10; nhả cờ |
 | S4 | Ngón chặn trạm chờ | SG90 180° | Giữ/nhả từng bóng vào vị trí lấy |
 | S5 | (DỰ PHÒNG — chưa giao việc) | SG90 | Để trống làm dự phòng thay thế; KHÔNG tự giao thêm chức năng khi chưa họp |
 | IO0/IO1 + IO4 | TCS3200 (GY-31) | Cảm biến màu | Đọc màu tại cửa hút |
@@ -327,11 +327,11 @@ Tổng: TT 4/4, servo 5/5 (S1, S2 MG996R; S3, S4 SG90; S5 SG90 dự phòng), c�
 
 | Nhiệm vụ | Cách làm | Điểm |
 |---|---|---|
-| Cờ (đặt trước tiên) | Kẹp trong tay từ setup → duỗi tới lỗ (L=431 tính từ điểm kẹp, +10,3°) → S3 mở → cột rơi vào lỗ | 20đ, lên **40đ** khi cả 3 rãnh đều có ≥1 bóng xanh (R1+R2+R3 trong lượt này) |
+| Cờ (đặt trước tiên) | Kẹp trong tay từ setup → duỗi tới lỗ (L=416 tính từ điểm kẹp, +10,3°) → S3 mở → cột rơi vào lỗ | 20đ, lên **40đ** khi cả 3 rãnh đều có ≥1 bóng xanh (R1+R2+R3 trong lượt này) |
 | 5 bóng cam → Khu Chữa Cháy | Tay lấy từng bóng cam ở trạm chờ → thụt ngắn → thả vào ô sàn Chữa Cháy | 5 × 5đ = **25đ** |
-| 1 bóng xanh → R1 | Tay duỗi L=308,2, góc −30,7° | 1 × 5đ = **5đ** |
-| 1 bóng xanh → R2 | Tay duỗi L=319,8, góc −15,0° | 1 × 10đ = **10đ** |
-| 1 bóng xanh → R3 | Tay duỗi L=356,4, góc −8,6° | 1 × 15đ = **15đ** |
+| 1 bóng xanh → R1 | Tay duỗi L=339,7, góc −26,3° (lùi xe 55 mm) | 1 × 5đ = **5đ** |
+| 1 bóng xanh → R2 | Tay duỗi L=304,8, góc −15,0° | 1 × 10đ = **10đ** |
+| 1 bóng xanh → R3 | Tay duỗi L=341,4, góc −8,6° | 1 × 15đ = **15đ** |
 | **Tổng robot (lượt 1)** | | **95đ** (25 + 30 + 40) |
 | Liên minh (mục tiêu trung thực) | Robot này 95đ + đồng minh 2 lượt × 60đ = 120đ | **215đ nhiệm vụ** |
 | Điểm trận | 215 × 1,00 (không leo) | **⌈215⌉ = 215đ** |
@@ -348,7 +348,7 @@ Tổng: TT 4/4, servo 5/5 (S1, S2 MG996R; S3, S4 SG90; S5 SG90 dự phòng), c�
 
 **Các số đã tính sơ bộ (đã tính lại độc lập, khớp 100% — chưa đo thật, đo ở §C.7):**
 - **S1 (duỗi/thụt):** tải dọc trục ≈ 9 N → pinion r=10 mm → mô-men ≈ 0,09 N·m ≈ 0,9 kg·cm — MG996R (stall danh nghĩa 9,4 kg·cm @6V) dư biên lớn.
-- **S2 (nghiêng):** mô-men giữ lớn nhất khi tay nằm ngang, duỗi hết: m=0,70 kg, trọng tâm tay ở ~45% L (0,20 m) → M ≈ 1,37 N·m ≈ 14,0 kg·cm. Với giảm tốc 4:1, servo chịu ≈ 3,5 kg·cm — trong giới hạn làm việc của MG996R (≈40% stall ≈ 3,8 kg·cm), **biên mỏng (~1,1×)**. Kết luận: ngân sách khối lượng tay ≤0,70 kg là ĐIỀU KIỆN; nếu cân thật nặng hơn → tăng giảm tốc lên 5:1 hoặc khoét nhẹ tay. Đo ở V-C8. Không tính mô-men bằng stall như v2.
+- **S2 (nghiêng):** mô-men giữ lớn nhất khi tay nằm ngang, duỗi hết: m=0,70 kg, trọng tâm tay ở ~45% L (0,20 m) → M ≈ 1,37 N·m ≈ 14,0 kg·cm. Với giảm tốc 4:1, servo chịu ≈ 3,5 kg·cm — trong giới hạn làm việc của MG996R (≈40% stall ≈ 3,8 kg·cm), **biên mỏng (~1,1×)**. Kết luận: ngân sách khối lượng tay ≤0,70 kg là ĐIỀU KIỆN; nếu cân thật nặng hơn → tăng giảm tốc lên 5:1 hoặc khoét nhẹ tay. Đo ở V-C8. Không tính mô-men bằng stall như v2. **Quy tắc quyết Lệnh 05:** giữ 4:1 khi và chỉ khi `0,4·stall ≥ 4,90·m_tay + 0,87` (stall kg·cm, m_tay kg) — với tay 456 g: stall ≥ **7,76 kg·cm** (đính chính: 8,05 trong nghiên cứu là sai số học, tương ứng tay ~480 g — lấy công thức làm chuẩn).
 - **S3 (kẹp):** giữ bóng 2,7 g cần ~0,5 N; giữ cột cờ ~50–80 g bằng ma sát cần ~3 N. SG90 qua tay đòn 15 mm cho ~12 N — đủ.
 - **M3 (con lăn):** TT stall 0,8 kg·cm @6V qua con lăn r=22 mm cho lực ~3,6 N — đủ cho 1 bóng + ma sát. **M4 (băng tải):** tải 8 bóng (~22 g) + ma sát; TT qua puli Ø20 cho lực stall ~8 N — đủ. **M1/M2 (lái):** như v3 — xe 0,58 m/s @PWM 80% nhánh A.
 
@@ -356,10 +356,10 @@ Tổng: TT 4/4, servo 5/5 (S1, S2 MG996R; S3, S4 SG90; S5 SG90 dự phòng), c�
 |---|---|---|---|
 | R-C1 (P0) | **Bóng kẹt dưới gầm / xe bênh bánh.** Đống bóng cao >1 lớp (>40 mm) chui không lọt khe 46 mm; bóng kẹt nâng một bánh lên, xe mất bám, lệch hướng | Mới (chỉ mẫu C hút gầm) | Tấn công đống từ MÉP, con lăn đi trước, không lao thẳng vào giữa đống cao; mép trước bụng xe vát chéo 30° như lưỡi ủi; con lăn Ø44 đặt TRƯỚC bụng xe (Y=15) cuốn bóng đi trước khi bánh tới; liên động: M3 kẹt >3 s → tự ngắt + còi; thử V-C1 bắt buộc trước khi chốt |
 | R-C2 (P0) | **Đọc màu sai trên bóng đang lăn → lệch cả hàng đợi FIFO.** Một lần đọc RGB cần thời gian tích phân dài hơn thời gian bóng lăn qua cảm biến (~0,1–0,2 s) | v2 U-P1-32 (V-10 chỉ thử bóng đứng yên) | Đọc ở cửa hẹp 44 mm, bóng đi chậm (35 mm/s); đọc 2 lần/bóng, 2 lần đồng ý mới ghi; khác nhau → "không rõ" + còi dài; kiểm chứng cuối bằng mắt ở trạm chờ; nút PS2 đồng bộ lại; thử V-C2: 20 bóng lăn liên tục, yêu cầu ≥19/20 đúng mỗi màu — trượt thì bắt buộc dừng-đọc 0,5 s/bóng |
-| R-C3 (P0) | **Tay thò thụt võng ở tầm với 460 mm.** Đầu tay lệch xuống/lệch ngang → bóng rơi lệch rãnh (dung sai ngang 0–5 mm); cờ lệch khỏi lỗ Ø45 (dung sai 7,5 mm) | v2 U-P0-06 (ray chồng lấn 7,5 mm/khớp → rơ đầu tay ~60 mm) | Chồng lấn ≥40 mm/khớp khi duỗi hết; tiết diện hộp; khe trượt ≤0,5 mm/bên; ngân sách võng đầu tay ≤5 mm khi mang bóng ở L=356,4 (R3) — đo ở V-C6, trượt thì tăng dày thành hoặc giảm khối lượng tay; lái đặt bóng chậm, tay dừng 1 s cho hết rung mới mở kẹp |
-| R-C4 (P0) | **R01 biên 0 do datum sai** (v3: dài cất 296,9 mm tưởng biên 3,1 mm, datum thật làm thành 300,0 — biên 0) | v3 U3-P1-11 | Mọi biên trong §C.3 tính từ datum xấu nhất + dung sai worst-case + V-29 ±20 mm; biên worst nhỏ nhất là 5 mm (rộng cất) và 1,5 mm (dài vươn cờ với lỗ danh nghĩa 204,5 mm — DƯỚI quy tắc 5 mm, CHẤP NHẬN CÓ ĐIỀU KIỆN vì tư thế cờ chỉ an toàn khi V-29 đo lỗ ≤206 mm; lỗ ở 220 mm cho dài worst ~514 mm — VƯỢT ~14 mm, phải tính lại; số cũ "17 mm ở lỗ 220 mm" là SAI theo công thức cũ). Không chốt số nào khác có biên worst <5 mm |
+| R-C3 (P0) | **Tay thò thụt võng ở tầm với 460 mm.** Đầu tay lệch xuống/lệch ngang → bóng rơi lệch rãnh (dung sai ngang 0–5 mm); cờ lệch khỏi lỗ Ø45 (dung sai 7,5 mm) | v2 U-P0-06 (ray chồng lấn 7,5 mm/khớp → rơ đầu tay ~60 mm) | Chồng lấn ≥40 mm/khớp khi duỗi hết; tiết diện hộp; khe trượt ≤0,5 mm/bên; ngân sách võng đầu tay ≤5 mm khi mang bóng ở L=341,4 (R3) — đo ở V-C6, trượt thì tăng dày thành hoặc giảm khối lượng tay; lái đặt bóng chậm, tay dừng 1 s cho hết rung mới mở kẹp |
+| R-C4 (P0) | **R01 biên 0 do datum sai** (v3: dài cất 296,9 mm tưởng biên 3,1 mm, datum thật làm thành 300,0 — biên 0) | v3 U3-P1-11 | Mọi biên trong §C.3 tính từ datum xấu nhất + dung sai worst-case + V-29 ±20 mm; biên worst nhỏ nhất là 5 mm (rộng cất) và 3,5 mm (dài vươn cờ với lỗ danh nghĩa 204,5 mm — DƯỚI quy tắc 5 mm, CHẤP NHẬN CÓ ĐIỀU KIỆN vì tư thế cờ chỉ an toàn khi V-29 đo lỗ ≤204,7 mm (ngưỡng toàn hệ, Lệnh 05); lỗ ở 220 mm thì rút ngắn L cờ còn 400,5 mm theo công thức L_cờ = 416 − max(0, lỗ − 204,5), dài worst 481,2 mm (không vượt); số cũ "17 mm ở lỗ 220 mm" và "~514 mm, VƯỢT ~14 mm" là SAI theo công thức cũ). Không chốt số nào khác có biên worst <5 mm |
 | R-C5 | **Đường bóng không liên tục / vùng chết / dốc ngược** | v2 U-P1-23/U-P1-24/U-P1-31 | Rãnh băng tải 44 mm LIÊN TỤC từ dốc tới trạm chờ — một hàng đơn, không thu hẹp cổ; dốc CHỈ chạy lên, không có đoạn phẳng; cua U có vách dẫn liên tục; MỘT datum sàn duy nhất: mặt băng Z=60 |
-| R-C6 | **Nhả cờ không có nguồn lực thật** (v3: que dò 10 g ~0,1 N không kéo nổi ~5 N) | v3 U3-P0-12 | Nhả cờ = S3 mở kẹp (servo SG90 trực tiếp ~12 N). KHÔNG dùng Bowden, KHÔNG dùng kẹp thụ động, KHÔNG dùng cam. Liên động: S3 chỉ mở cờ khi tay đã duỗi hết (L≥431) + S2 ở +10,3° ±3°. Nút nhả cờ riêng trên PS2 (không chung nút thả bóng) |
+| R-C6 | **Nhả cờ không có nguồn lực thật** (v3: que dò 10 g ~0,1 N không kéo nổi ~5 N) | v3 U3-P0-12 | Nhả cờ = S3 mở kẹp (servo SG90 trực tiếp ~12 N). KHÔNG dùng Bowden, KHÔNG dùng kẹp thụ động, KHÔNG dùng cam. Liên động: S3 chỉ mở cờ khi tay đã duỗi hết (L≥415) + S2 ở +10,3° ±3°. Nút nhả cờ riêng trên PS2 (không chung nút thả bóng) |
 | R-C7 | **Leo hoãn — mất hệ số.** Không leo = ×1,00 thay vì ×1,10 → mất ~22đ trên 220đ | v3 U3-P0-08, U3-P1-22 | Hoãn là QUYẾT ĐỊNH, không phải lỗi chưa sửa: M4 đã giao cho băng tải; +0,10 ≈ +22đ không đáng ~76 s leo + rủi ro tời/chốt hãm chưa có lời giải tin cậy; 76 s đó dùng cho lượt bóng 2, kỳ vọng +20–40đ — lợi hơn leo. Điều kiện quay lại leo: có thiết kế tời + chốt hãm đã chứng minh được VÀ còn cổng M4 — tức là một mẫu khác, không phải mẫu C. Mẫu C không mang bất kỳ chi tiết leo nào (không móc, không cột, không tời, không cáp) để khỏi mang khối lượng chết lên cao |
 | R-C8 (P1) | **Bóng kẹt ở cua U của băng tải đường đua** | Mới (chỉ mẫu C dùng racetrack) | **CHỐT Lệnh 03 (ông chủ): cua U R=25, tâm cua Y≈210–213.** 2 làn tâm cách 50 mm nên R đường tâm BẮT BUỘC là 25 mm — số "~40 mm" cũ là SAI (R≈40 không khớp hình học 2 làn). Đường bóng con lăn→trạm với R=25 là 441,71 mm (đống→trạm 511,71 mm; số cũ ~453,5 mm SAI do giả định dốc 30°). Vách cua cao ≥45 mm; tốc độ băng 35 mm/s (nhịp ~12,6 s/vòng, Lệnh 04 — số cũ ~0,2 m/s / ~13 s/vòng là SAI); vận hành chừa ≥1 khoảng trống ở cua; thử V-C3: 20 bóng qua cua, kẹt 0 mới được giữ thiết kế racetrack — trượt thì chuyển sang băng tải thẳng + sức chứa 5–6 bóng |
 | R-C9 | **Súng bỏ — mất phương án bắn nhanh** | v3 U3-P0-10/U3-P0-11, v2 U-P0-01/U-P0-08 | Bỏ súng là QUYẾT ĐỊNH theo bài học: súng là nguồn P0 lớn nhất của v1–v3. Tay thò thụt thay súng cho MỌI điểm đến bằng một cơ cấu duy nhất, chậm nhưng xác định (không có phát bắn trượt, không có bóng nảy ra khỏi rãnh). Giá phải trả: robot phải di chuyển tới sát từng mục tiêu (thêm ~10 s di chuyển/lượt — đã tính trong timeline §C.5) |
@@ -371,7 +371,7 @@ Thứ tự đo: đo P0 trước (V-29, V-1, V-C1, V-C2), rồi P1. "MỞ" = chư
 
 | Mã | Nội dung | Mức | Tiêu chí đạt |
 |---|---|---|---|
-| V-29 | Vị trí lỗ cờ trên núi thật: cách chân núi, Ø lỗ, sâu lỗ, Z mặt đỉnh, độ phẳng mặt đỉnh, khoảng trống xe tiến trước chân núi | P0 | Đo đủ 9 hạng; **chốt lại L cờ (431 mm) và dài vươn (495,5 mm)** theo số thật; lỗ >206 mm (worst) / >209 mm (danh nghĩa) → tính lại toàn bộ tay cờ (số cũ ~477 mm và >227 mm là SAI theo công thức cũ) |
+| V-29 | Vị trí lỗ cờ trên núi thật: cách chân núi, Ø lỗ, sâu lỗ, Z mặt đỉnh, độ phẳng mặt đỉnh, khoảng trống xe tiến trước chân núi | P0 | Đo đủ 9 hạng; **chốt lại L cờ (416 mm) và dài vươn (493,5 mm)** theo số thật; lỗ >204,7 mm (ngưỡng toàn hệ, Lệnh 05) → rút ngắn L cờ theo công thức L_cờ = 416 − max(0, lỗ − 204,5); trần khóa 418 − max(0, lỗ − 204,7) (số cũ 495,5 mm, ~477 mm, >227 mm và >206 mm (worst) / >209 mm (danh nghĩa) là SAI) |
 | V-1 | Kích thước mạch ThingBot thật (L×W, 4 lỗ, Ø lỗ, H_stack, vị trí cổng) | P0 | Đo xong; gá rãnh dài ±15 mm, không khoan lỗ cố định |
 | V-2 | Điện áp ra cổng động cơ ở pin 8,4 V, PWM 100%/70% (có hạ áp không) | P0 | Chốt nhánh A (0,58 m/s) hay B (0,44 m/s, timeline giãn ×1,32) |
 | V-3 | Kích thước thật động cơ TT (L×W×H, trục, mẫu lỗ) | P0 | Đo xong; chặn cắt gá động cơ + lỗ gá trên vách |
@@ -383,7 +383,7 @@ Thứ tự đo: đo P0 trước (V-29, V-1, V-C1, V-C2), rồi P1. "MỞ" = chư
 | V-34 | Hàng đợi màu FIFO: hút + phân loại + đặt 10 quả (lái theo còi + nhìn trạm chờ + nút PS2 đồng bộ) | P1 | **Đặt nhầm ≤1 quả/10** mới được giữ FIFO; >1/10 sau hiệu chỉnh TCS + tập lái → họp phương án dự phòng (cửa phân luồng vật lý — cần cổng) |
 | V-C4 | **Thử lấy bóng ở trạm chờ (MỚI — P1).** Tay gắp bóng ở trạm 10 lần, bóng tiếp theo tự tiến vào trạm sau mỗi lần gắp | P1 | **10/10 gắp được, không làm lệch hàng đợi**; S4 mở/đóng đúng nhịp |
 | V-C5 | **Thử đặt bóng vào rãnh trên mô hình núi thật (MỚI — P1).** R1/R2/R3 mỗi rãnh 5 lần, trên núi mô phỏng đúng cao độ thật (đáy rãnh Z 5/80/110) | P1 | **5/5 mỗi rãnh**, bóng nằm ổn định, không nảy ra. Trượt → giảm tốc độ thả / hạ thấp điểm thả |
-| V-C6 | **Thử võng đầu tay (MỚI — P1).** Tay duỗi hết L=356,4 (R3) và L=431 (cờ), mang bóng/cờ, đo độ võng đầu tay | P1 | **Võng ≤5 mm** ở R3; lệch ngang đầu tay khi cắm cờ ≤7,5 mm. Trượt → tăng dày thành tay / tăng chồng lấn / giảm khối lượng tay |
+| V-C6 | **Thử võng đầu tay (MỚI — P1).** Tay duỗi hết L=341,4 (R3) và L=416 (cờ), mang bóng/cờ, đo độ võng đầu tay | P1 | **Võng ≤5 mm** ở R3; lệch ngang đầu tay khi cắm cờ ≤7,5 mm. Trượt → tăng dày thành tay / tăng chồng lấn / giảm khối lượng tay |
 | V-C7 | **Thử giữ + nhả cờ (MỚI — P1).** Kẹp giữ cột cờ, xe chạy 2 m + phanh gấp + quay 180° ×5; nhả cờ 5 lần ở tư thế cắm | P1 | **Giữ 5/5 không tuột/xê >1 mm; nhả 5/5 khi S3 mở** |
 | V-30 | Thử cắm cờ 5/5 trên núi thật (tay thò thụt + kẹp S3) | P0 | **5/5 lần cắm được**; <5/5 → chỉnh cữ/góc S2 (2 lần) → họp lại |
 | V-C8 | **Cân + tính lại mô-men S2 (MỚI — P1).** Cân tay + kẹp thật; tính lại mô-men giữ ở tay ngang duỗi hết theo §C.6 | P1 | Khối lượng tay + kẹp **≤0,70 kg** và mô-men servo sau giảm tốc 4:1 **≤3,8 kg·cm** (40% stall). Trượt → giảm tốc 5:1 hoặc khoét nhẹ tay |
@@ -428,7 +428,7 @@ Thứ tự đo: đo P0 trước (V-29, V-1, V-C1, V-C2), rồi P1. "MỞ" = chư
 ### Mẫu chính: C — Hút gầm + băng tải ngang + tay thò thụt
 
 **Lý do chọn:**
-1. **Hồ sơ chắc nhất, đã kiểm chứng độc lập 100%:** mọi hình học tay (L 204,6/308,2/319,8/356,4/431, góc −30,0/−30,7/−15,0/−8,6/+10,3), mọi mô-men (S1/S2/S3/M3/M4), góc lật, biên R01 worst-case — tính lại đều khớp. Đây là mẫu duy nhất có "bảng số đóng băng" làm một nguồn sự thật duy nhất (bài học đắt nhất của v3).
+1. **Hồ sơ chắc nhất, đã kiểm chứng độc lập 100%:** mọi hình học tay (L 187,4/339,7/304,8/341,4/416, góc −30,0/−26,3/−15,0/−8,6/+10,3 — Lệnh 06: đệm 15 mm rút L 15 mm, R1 lùi xe 55 mm), mọi mô-men (S1/S2/S3/M3/M4), góc lật, biên R01 worst-case — tính lại đều khớp. Đây là mẫu duy nhất có "bảng số đóng băng" làm một nguồn sự thật duy nhất (bài học đắt nhất của v3).
 2. **Rủi ro lớn nhất đều quyết định được bằng phép thử rẻ TRƯỚC KHI VẼ:** V-C1 (hút gầm với đống bóng thật) và V-C2 (đọc màu FIFO ≥19/20) — nếu trượt thì loại mẫu C trước khi tốn giờ vẽ của studio. Không có rủi ro nào chỉ phát hiện được sau khi đã cắt vật liệu.
 3. **Rẻ nhất (cùng khoảng với A, rẻ hơn B):** ~3,4–3,7 triệu, nhờ bỏ súng + leo + ray cờ.
 4. **Còn cổng dự phòng (S5) và còn đường tăng điểm:** lượt bóng thứ hai kỳ vọng +20–40đ → 235–255đ mà không cần thêm cơ cấu mới; S5 trống để sửa sai sau thử nghiệm.
@@ -489,10 +489,10 @@ Giữ lại làm phương án thứ ba nếu đội ưu tiên **tốc độ ch�
 - Tay 3 đoạn × 180 mm, chồng lấn ≥40 mm/khớp khi duỗi hết; tiết diện hộp (không thanh dẹt); khe trượt ≤0,5 mm/bên; khối lượng tay + kẹp ≤0,70 kg.
 - Rộng cất 292 mm (bánh ngoài khung) — biên worst chỉ 5 mm, không nới bánh ra ngoài thêm.
 - Gầm 46 mm là tối thiểu cho bóng Ø40 — không hạ gầm; mép trước bụng xe vát chéo 30° như lưỡi ủi.
-- Liên động phần mềm: S1 chỉ duỗi khi S2 đã ở góc lệnh; tay không duỗi khi robot đang di chuyển nhanh; S3 chỉ mở cờ khi tay đã duỗi hết (L≥430) + S2 ở +11° ±3°; nút nhả cờ riêng trên PS2.
-- Liên động cứng L-theo-góc (Lệnh 04, đo mesh thật): **L≤433 mm khi S2≥+11°** (L_max thật 433,2 mm — L=440 cũ FAIL R01 503,7 mm) và **L≤283 mm khi S2≤−35°** (cầm bóng Ø40, tránh bóng chạm sàn); biên dài worst ở tư thế cờ chỉ 1,5 mm — V-29 đo lỗ xa hơn ~206 mm thì phải tính lại.
-- Kẹp S3 (Lệnh 04): má bóng tiếp tuyến bóng Ø40 ở open=0 (mặt trong ±18,35 mm, kẹp đóng rộng 41,7 mm vừa khe trạm 44 mm); **kẹp PHẢI ĐÓNG khi ở trong khe trạm** — mở kẹp trong khe làm góc má va vách trạm; sim tiếp cận trạm ở open=0. ⚠️ Kẹp vẫn CHƯA ĐẠT: servo S3, yoke, má cờ, thân ngón còn nằm trong khối bóng Ø40 — cần thiết kế lại C12 (đội ý tưởng, gate V-C4).
-- Rãnh thông R1 (Lệnh 04): ống Đoạn 3 đã vát lõm mặt dưới (hết chạm con lăn); rãnh thẳng hàng qua stFront + dầm trước CHỈ là tham số gate **CHỜ V-C1/V-C4 — chưa chốt, chưa cắt**.
+- Liên động phần mềm: S1 chỉ duỗi khi S2 đã ở góc lệnh; tay không duỗi khi robot đang di chuyển nhanh; S3 chỉ mở cờ khi tay đã duỗi hết (L≥415) + S2 ở +11° ±3°; nút nhả cờ riêng trên PS2.
+- Liên động cứng L-theo-góc (Lệnh 06, đo mesh thật): **L≤418 mm khi S2≥+11°** và **L≤268,5 mm khi S2≤−35°** (cầm bóng Ø40, tránh bóng chạm sàn); biên dài worst ở tư thế cờ nay **3,5 mm** (Lệnh 06 — giữ nguyên từ Lệnh 05) — V-29 đo lỗ xa hơn **204,7 mm** (ngưỡng toàn hệ) thì rút ngắn L cờ theo công thức.
+- Kẹp S3 (Lệnh 05 — Phương án D, đã thiết kế lại): 1 hàm động cong + 1 hàm cố định V-block; má V bóng 90° bằng má cao su (mặt trong cách tâm bóng 19,5 mm = chồng lấn đàn hồi 0,5 mm, **CHƯA ĐO — gate V-C4**); má cờ Ø10 trên đỉnh bóng (y+20..+25); kẹp đóng rộng **49 mm vừa khe trạm 50 mm** (nới từ 44 mm); **kẹp PHẢI ĐÓNG khi ở trong khe trạm** — mở kẹp trong khe làm góc má va vách trạm; sim tiếp cận trạm ở open=0. **0 mm xuyên bóng** (chi tiết cứng nhỏ nhất 20,02 mm, đo mesh Lệnh 05). Còn hở hẹp: thanh chéo/tấm dưới vs tay cổng S4 đóng 0,17/0,25 mm (xem BUILD_NOTES §12.2). **Vấn đề cổng S4 thứ hai — CHỜ QUYẾT Lệnh 06/hội đồng:** khi cổng MỞ (lúc intake) tay cổng dài 44 mm xoay 0,95 rad quét trúng sàn khung C01 + khung băng C05 (c01↔c06, c05↔c06) — lỗi có từ trước, audit cũ không mở cổng nên không lộ; ở 0,6 rad bóng xuyên tay ~9,45 mm nên cổng PHẢI mở ~0,95 rad.
+- Rãnh thông R1 (Lệnh 05 — R1-a, đã cắt thật vào mesh): dầm trước thành 3 hộp, rãnh giữa-thấp X 150..190 (rộng 40 mm, sâu 5 mm, Z 77..82) — ống Đoạn 3 rộng 38 mm đo mesh; vát đoạn 3 sâu 7 mm; **KHÔNG cắt rãnh stFront**; tư thế R1 mới **L=339,7, −26,3°** (lùi xe 55 mm khi đặt R1, vạch dấu; Lệnh 06 rút 15 mm theo đệm); min 1,00 mm (đo mesh Lệnh 05).
 - Không mang bất kỳ chi tiết leo nào (không móc, không cột, không tời, không cáp).
 
 ---
@@ -503,7 +503,7 @@ Giữ lại làm phương án thứ ba nếu đội ưu tiên **tốc độ ch�
 
 | Việc | Nội dung | Chặn mẫu nào |
 |---|---|---|
-| V-29 | Vị trí lỗ cờ thật (cách chân núi, Ø lỗ, sâu lỗ, Z mặt đỉnh, độ phẳng, khoảng trống trước chân núi) | **Cả 3** — đo 1 lần, dùng chung; nếu lỗ >237 mm thì tính lại tay cờ cả 3 mẫu |
+| V-29 | Vị trí lỗ cờ thật (cách chân núi, Ø lỗ, sâu lỗ, Z mặt đỉnh, độ phẳng, khoảng trống trước chân núi) | **Cả 3** — đo 1 lần, dùng chung; nếu lỗ >204,7 mm (ngưỡng toàn hệ, Lệnh 05) thì rút ngắn L cờ theo công thức L_cờ = 416 − max(0, lỗ − 204,5) (số cũ ">237 mm" SAI) |
 | V-1 | Kích thước mạch ThingBot thật | Cả 3 (gá mạch rãnh ±15 mm) |
 | V-2 | Điện áp cổng động cơ ở pin 8,4 V (nhánh A 0,58 m/s hay B 0,44 m/s) | Cả 3 (timeline nào cũng phụ thuộc tốc độ xe) |
 | V-3 | Kích thước thật động cơ TT | Cả 3 (chặn cắt gá động cơ) |

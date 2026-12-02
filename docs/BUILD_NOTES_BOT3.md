@@ -291,6 +291,10 @@ chứng bằng text, không viết lại:
 
 ## 9. HỒ SƠ CHẾ TẠO — LỆNH 03 (agent hồ sơ, 02/12/2026)
 
+> **Lưu ý Lệnh 05 (agent hồ sơ):** các số R01 trong §9 này là số Lệnh 03 (cờ 487,6 /
+> khóa 495,4, biên 1,6 mm) — đã cũ; số hiện hành là Lệnh 05 trong §12.4 (cờ 493,5/496,5,
+> khóa 494,8/497,8, biên worst 3,5/2,2 mm) và `docs/che-tao/r01/R01-moi-tu-the.md`.
+
 **Quyết định ông chủ đã chốt (hồ sơ theo, §8 có chỗ cũ nay thay đổi):** cua U **R=25, tâm
 Y=210** (P1-01 / P0-17/P0-18 không còn "CHỜ QUYẾT" — còn lại thử V-C3); **L cờ = 431 mm
 đo tới ĐIỂM KẸP** (số 446,7 mm là L tới gốc cổ tay, sai nếu dùng làm L — đã sửa mọi chỗ
@@ -396,6 +400,9 @@ xem §10.7) + **8 cặp ở tư thế R1** (lần quét MỚI thêm ở Lệnh 0
   (0,−73,7,−433,3) trong 0,9 s — **tổng rơi 49,6 mm (19,6 mm tới miệng lỗ + 30 mm trong lỗ)**.
   Lưu ý: nhiệm vụ ghi "rơi 30 mm" nhưng số hình học thực từ điểm kẹp tới vị trí planted là 49,6 mm —
   ghi rõ cả hai con số, không ghi 30 mm tuyệt đối.
+- **LỆNH 05 — lỗ cờ sâu 45 mm theo luật:** sâu lỗ 30→45 mm (`summitUpperGeo` depth 45,
+  `summitLower` thu xuống Z=115) nên quãng rơi nay **64,6 mm (19,6 mm tới miệng lỗ + 45 mm
+  trong lỗ) trong 1,0 s**, vị trí planted mới (0,−88,4,−430,6) — xem §12.
 - Vị trí dựng lúc build (0,−25,−197) đã đúng — chỉ sửa khối runtime. Lệch tâm ±7,5 mm: điểm kẹp lúc cắm
   Y=−205,3 vs lỗ Y=−204,5 → lệch 0,8 mm (trong dung sai).
 
@@ -424,7 +431,9 @@ xem §10.7) + **8 cặp ở tư thế R1** (lần quét MỚI thêm ở Lệnh 0
 - Bóng có trạng thái riêng (`pile`/`intake`/`belt`/`waiting`/`station`/`inGripper`/`placed`); băng chạy
   **35 mm/s** (~13 s/vòng, tổng đường ~453,5 mm); bóng vào khe khi cửa vào trống (không có bóng trong
   s ∈ [−170,−100]); khoảng cách tối thiểu 60 mm; TCS3200 đọc 2 lần trong cửa sổ s ∈ [−2,26]
-  (lần 2 khi bóng đi thêm 6 mm), 2 lần khác nhau → "không rõ" + còi, đưa về Chữa Cháy, không tính điểm;
+  (lần 2 khi bóng đi thêm 6 mm), 2 lần khác nhau → "không rõ" + còi, đưa về Chữa Cháy —
+  **LỆNH 05 sửa:** bóng "không rõ" KHÔNG mất điểm — lái xác minh bằng mắt 5 s rồi đặt theo
+  màu thật + vị trí thật (luật V4, B.4.1/BẢNG 6; sim tối đa vẫn 95đ, xem §11.5(a) + §12);
   FIFO thật; S4 chỉ mở ~1 bóng/lần khi trạm trống + tay không ở trạm + có bóng tới gần cửa (s ≥ 275);
   bóng tới cửa khi S4 đóng thì dừng ở s=295 (`waiting`), không đi xuyên; chờ >3 s → hiện trạng thái kẹt
   (`jammed`); đếm bóng đã đặt theo vị trí thật; điểm trực tiếp: cờ 20đ (40đ khi đủ 3 rãnh xanh) +
@@ -518,8 +527,8 @@ xem §10.7) + **8 cặp ở tư thế R1** (lần quét MỚI thêm ở Lệnh 0
 | File | Thay đổi chính |
 |---|---|
 | `src/data/thingbotSpecs.ts` | `sensorY` 146→142; comment điều kiện V-9 cho S2; `POSE_PRESETS` pickup/R1/R2/R3 theo điểm kẹp + `SCORING_TABLE` + V-C6; `dimensionsMm` đồng bộ 8 module (I); comment đồng bộ audit §1 + P2-13 |
-| `src/three/geometryBuilders.ts` | S1 → (23,34,−64); S2 → (161,5, 172,98, 251) + giá đỡ 36 mm + trục nối 31 mm + pinion (214,5, 172,98, 241) + lỗ trụ (241, 172,98); ổ bi 606ZZ dạng vành; bích MG996R 52→40 mm; má kẹp z −19; `gripperBallMesh` (0,0,−12); gờ R2/R3 −56/−102,5; comment `sensorY`, `plantedFlag` (rơi 49,6 mm); `PILE_SPOTS` dời ra sàn trống |
-| `src/components/CadViewport.tsx` | Viết lại mô phỏng theo sự kiện (F); cờ runtime = điểm kẹp + rơi 49,6 mm (C); `simCommand` prop |
+| `src/three/geometryBuilders.ts` | S1 → (23,34,−64); S2 → (161,5, 172,98, 251) + giá đỡ 36 mm + trục nối 31 mm + pinion (214,5, 172,98, 241) + lỗ trụ (241, 172,98); ổ bi 606ZZ dạng vành; bích MG996R 52→40 mm; má kẹp z −19; `gripperBallMesh` (0,0,−12); gờ R2/R3 −56/−102,5; comment `sensorY`, `plantedFlag` (rơi 49,6 mm — Lệnh 05: 64,6 mm, xem §12); `PILE_SPOTS` dời ra sàn trống |
+| `src/components/CadViewport.tsx` | Viết lại mô phỏng theo sự kiện (F); cờ runtime = điểm kẹp + rơi 49,6 mm (C) — Lệnh 05: 64,6 mm trong 1,0 s (xem §12); `simCommand` prop |
 | `src/App.tsx` | State `simCommand` + 2 handler; panel trạng thái "mô phỏng theo sự kiện · băng 35 mm/s" + hàng "Đã đặt thật" + điểm `scorePts/95đ` |
 | `src/components/BottomControlDock.tsx` | 2 nút PS2 "Đồng bộ lại hàng đợi" + "Nhả cờ riêng" |
 | `src/components/SpecsAndCalibrationDrawer.tsx` | Nút Xuất BOM CSV/JSON (J); sửa lỗi `tsc` `s2TorqueAfter4to1KgCm` → `s2TorqueWithFlag80KgCm` |
@@ -571,16 +580,23 @@ là số đo sau sửa (`/tmp/bot3-l04/after_fix2.txt`, `/tmp/bot3-l04/audit_aft
   | R2 (319,8, −15°) | 369,1 / 372,1 | 246 | ĐẠT |
   | R3 (356,4, −8,6°) | 413,1 / 416,1 | 249,5 | ĐẠT |
 
+  **LỆNH 05 cập nhật bảng này (xem §12):** cờ **493,5 / 496,5** (biên worst 3,5 mm),
+  khóa **494,8 / 497,8** (biên worst 2,2 mm), R1 mới **354,7/−26,3° → 386,1 / 389,1**,
+  R2 **373,8 / 376,8**, R3 **415,0 / 418,0** (mesh; live R1/R2/R3 376,4/368,2/411,7 —
+  mesh còn mang cờ, live không tính cờ theo timeline).
+
   Dư cao R3: mesh 249,5 mm, công thức cho 248 mm (−1,5 mm, không đáng kể so với giới
   hạn 850 mm — ghi chú trong code).
 - **Bảng L_max theo góc (từ hàm `getMaxSafeArmLengthMm`, đã chạy bằng tsx):**
   −35°→283,0; −30°→324,6; −25°→383,9; −20°→460,0 (hành trình); −15°→452,2; −10°→443,1;
   −5°→435,6; 0°→431,0; +5°→429,8; +10°→432,2; +10,3°→432,5; +11°→433,0 (khóa cứng);
   +15°→433,0 (khóa cứng).
-- **⚠️ Phát hiện mới (Lệnh 04):** biên dài worst ở tư thế cờ chỉ 1,5 mm nên **V-29 đo lỗ
-  xa hơn ~206 mm (worst) / ~209 mm (danh nghĩa) thì tư thế cờ FAIL R01** — số cũ trong
-  hồ sơ (">227 mm mới phải tính lại", "lỗ trong khoảng 195–214 mm") là SAI theo công
-  thức cũ. Đã sửa trong hồ sơ R01 + concepts §C.3. Lệnh 03 đo baseline R3 415,6 mm là
+- **⚠️ Phát hiện mới (Lệnh 04, ĐÃ SỬA ở Lệnh 05):** biên dài worst ở tư thế cờ chỉ 1,5 mm nên **V-29 đo lỗ
+  xa hơn ~206 mm (worst) / ~209 mm (danh nghĩa) thì tư thế cờ FAIL R01** theo công thức cũ — số cũ trong
+  hồ sơ (">227 mm mới phải tính lại", "lỗ trong khoảng 195–214 mm") là SAI theo công thức cũ.
+  **LỆNH 05 — ngưỡng toàn hệ đúng là ~204,7 mm** (công thức V-29 tham số hóa: L_cờ = 431 − max(0, lỗ −
+  204,5); trần khóa = 433 − max(0, lỗ − 204,7); 206,10 mm chỉ là ngưỡng RIÊNG tư thế cắm cờ, KHÔNG
+  dùng làm ngưỡng hệ — xem §12). Đã sửa trong hồ sơ R01 + concepts §C.3. Lệnh 03 đo baseline R3 415,6 mm là
   do dấu kẹp SAI (má xoay về trước 2,5 mm) — sau khi sửa dấu, mesh R3 = 413,1 mm khớp
   công thức; không phải số đo sai.
 - **Sửa chuỗi stale (N-P1-13):** `thingbotSpecs.ts:449` "tổng dài 481,1 mm (worst 484,1)"
@@ -688,11 +704,16 @@ là số đo sau sửa (`/tmp/bot3-l04/after_fix2.txt`, `/tmp/bot3-l04/audit_aft
 - **(a) N-P1-09 TCS 2 lần đọc — `CadViewport.tsx`:** `SimBallRt` thêm `ambiguous: boolean`
   (bóng 5, cam — bóng màu phai mô hình, xác định 1/8). Lần đọc 1 lưu mẫu độc lập (đúng với
   bóng thường và bóng mơ hồ); lần đọc 2 lấy mẫu độc lập thứ hai (sai với bóng mơ hồ) —
-  2 lần đồng ý → ghi FIFO màu thật; khác nhau → "unknown" + còi dài, về khu chữa cháy,
-  không tính điểm. Kiểm tra đơn vị `/tmp/bot3-l04/tcs_check.ts` (sao chép đúng logic
+  2 lần đồng ý → ghi FIFO màu thật; khác nhau → "unknown" + còi dài, về khu chữa cháy.
+  Kiểm tra đơn vị `/tmp/bot3-l04/tcs_check.ts` (sao chép đúng logic
   component): **6/6 PASS** — bóng thường: 1 lần đọc sau 3 mm, FIFO cam sau 6 mm; bóng mơ
-  hồ: lần 1 đúng, lần 2 sai → "unknown", FIFO ghi "unknown", còi kêu. Hệ quả chạy thật:
-  điểm sim tối đa thành **90/95** (bóng cam mơ hồ mất 5đ; chuỗi xanh R1/R2/R3 nguyên).
+  hồ: lần 1 đúng, lần 2 sai → "unknown", FIFO ghi "unknown", còi kêu.
+  **LỆNH 05 — SỬA LUẬT (N-P1-20):** "không tính điểm" là SAI LUẬT — luật V4 không có khái
+  niệm bóng "không rõ"; điểm tính theo **màu thật + vị trí thật sau 5 s ổn định** (B.4.1,
+  BẢNG 6). Dòng chấm `CadViewport.tsx:778` (`b.color === "orange"`) là ĐÚNG LUẬT — KHÔNG
+  sửa. Chỉ sửa ghi chú + thêm luật sim: mỗi bóng "không rõ" tốn **5 s xác minh bằng mắt**
+  (FIFO dừng, `verifyHoldS`, timeline mất 5 s/bóng). Hệ quả chạy thật: điểm sim tối đa
+  vẫn **95đ** (không phải 90đ như ghi cũ — bóng cam mơ hồ vẫn +5đ theo màu thật).
   4 bóng đọc trước (reads: 2) giữ `readColor = b.color`.
 - **(b) N-P1-11 còi kẹt thật — `CadViewport.tsx`:** `jamSeconds` chỉ tích lũy khi bóng đầu
   không di chuyển trong lúc băng chạy VÀ cổng S4 đang lệnh mở (`beltRunning && gateOpenNow
@@ -715,8 +736,9 @@ là số đo sau sửa (`/tmp/bot3-l04/after_fix2.txt`, `/tmp/bot3-l04/audit_aft
   261,2→**271** (§10.7 H — răng Z48 giữ Y≈261,2, bích tới 271).
 - **N-P2-05 (fifoQueue "unknown"→"orange"):** kiểu `SimulationStatus.fifoQueue` mở rộng
   thêm "unknown"; `CadViewport` truyền `f.color` thẳng (không map); `App.tsx` chấm FIFO
-  "unknown" màu xám (#94a3b8) + tiêu đề "Bóng không rõ (TCS đọc 2 lần khác nhau — về
-  Chữa cháy, không tính điểm)".
+  "unknown" màu xám (#94a3b8) + tiêu đề "Bóng chưa rõ — lái xác minh bằng mắt (tính điểm
+  theo màu thật + vị trí thật)" — **LỆNH 05 sửa tiêu đề cũ** ("...về Chữa cháy, không tính
+  điểm" là SAI LUẬT, xem §11.5(a) + §12).
 - **N-P2-06 (fireCount 5 vs 3 mesh cam):** thêm 2 mesh bóng cam ở hàng 2 Y=−110
   ((−60,−110) và (0,−110)) — nay **5 mesh** khớp `fireCount` tối đa 5. Vùng chữa cháy
   X −120..60, Y −140..0.
@@ -726,7 +748,8 @@ là số đo sau sửa (`/tmp/bot3-l04/after_fix2.txt`, `/tmp/bot3-l04/audit_aft
   ở 35 mm/s (trường mới `fetchFrom`, `fetchT`). Trừu tượng còn lại (đã ghi chú): robot
   lái tới đống chưa được mô hình — fetch chỉ là lăn thẳng trên sàn. Thả bóng: không cần
   hoạt ảnh rơi vì tay đặt bóng ĐÚNG vị trí cuối (điểm kẹp = tâm đích của bóng); chỉ cột
-  cờ có rơi thật (49,6 mm trong 0,9 s, đã có hoạt ảnh).
+  cờ có rơi thật (**64,6 mm trong 1,0 s** — Lệnh 05, lỗ sâu 45 mm; Lệnh 04 ghi 49,6 mm
+  trong 0,9 s với lỗ 30 mm — xem §12).
 - **N-P2-08 (app BOM 12 vs README 11) — BÁO ĐỘNG GIẢ, đã đối chiếu:** `BOM_ITEMS` có
   12 món (b01–b12) và `docs/che-tao/bom/BOM-gia-that.md` cũng 12 món, đã đối chiếu 12/12
   (dòng 10 file đó). Số "11" là số món thuộc nhóm "Mua sẵn" trong README §6, không phải
@@ -743,13 +766,18 @@ là số đo sau sửa (`/tmp/bot3-l04/after_fix2.txt`, `/tmp/bot3-l04/audit_aft
   (số cũ ">227 mm" SAI); R-C2, R-C8 (441,71 mm, 35 mm/s, ~12,6 s/vòng), V-C2 (35 mm/s);
   R-C4 (biên cờ 1,5 mm — dưới quy tắc 5 mm, chấp nhận có điều kiện; lỗ 220 mm cho dài
   worst ~514 mm, VƯỢT ~14 mm) và V-29 (dài vươn 495,5 mm; lỗ >206 mm thì tính lại);
+  **LỆNH 05 sửa lại: ngưỡng toàn hệ đúng là 204,7 mm** (206,10 chỉ là ngưỡng riêng tư
+  thế cắm cờ); R01 mới cờ 493,5/496,5 (biên worst 3,5 mm), khóa 494,8/497,8 (biên worst
+  2,2 mm) — xem §12.
   §7.3 Mẫu C thêm khóa L-theo-góc + ràng buộc kẹp đóng trong khe + rãnh R1 gate
   CHỜ V-C1/V-C4. §C.5 không đổi (xem §11.4).
 - **`docs/che-tao/r01/R01-moi-tu-the.md`:** bảng §1 toàn bộ theo mesh thật (cất 278/259,
   pickup 204,6/−30° (57,8/107,7), R1 308,2/−30,7° (−29,9/52,5), R2 319,8/−15°
   (−73,9/127,2), R3 356,4/−8,6° (−117,4/156,7), cờ 495,5/498,5, khóa 433 → 496,8/499,8);
   ghi chú hiệu chỉnh +11 mm tay đã BỎ (code đã sửa); biên góc R1 2,2°→**4,3°**; ngưỡng
-  V-29 195–214 mm / >237 mm → **≤206 mm (worst)**; cua U 419,5→441,71 mm; bảng L_max §2
+  V-29 195–214 mm / >237 mm → **≤206 mm (worst)** — **LỆNH 05 sửa lại: ≤204,7 mm (ngưỡng
+  toàn hệ); R1 mới 354,7/−26,3°, biên góc 4,7° tới −31°; R01 cờ 493,5/496,5, khóa
+  494,8/497,8** (xem §12); cua U 419,5→441,71 mm; bảng L_max §2
   toàn bộ theo hàm code; kiểm chứng không-khóa L=460 @+11° worst 507→**527 mm**;
   bảng mô-men §4: R1/R2/R3/trạm chờ/khóa cập nhật theo tỉ lệ L·cosθ (R1 2,17/2,52/2,72;
   R2 2,52/2,92/3,17; R3 2,87/3,33/3,60; khóa 3,43/3,99/4,31 — vẫn VƯỢT ở cờ 80 g);
@@ -773,7 +801,8 @@ là số đo sau sửa (`/tmp/bot3-l04/after_fix2.txt`, `/tmp/bot3-l04/audit_aft
 - **P0 cũ còn mở (từ trước Lệnh 04):** P0-01 (preview chưa chạy thật — chờ ông chủ deploy
   lại Vercel), P0-02 (DXF/SVG), P0-03 (STL 37/56), P0-05 (video), P0-10 (4 gate
   V-29/V-1/V-C1/V-C2), P0-12 (pickup), P0-13 (place).
-- **Các số vẫn giữ tham số "chưa đo":** V-29 (lỗ cờ — ngưỡng mới ≤206 mm worst),
+- **Các số vẫn giữ tham số "chưa đo":** V-29 (lỗ cờ — ngưỡng toàn hệ **204,7 mm**,
+  Lệnh 05 sửa từ ≤206 mm worst của Lệnh 04),
   V-9 (stall MG996R/SG90 → S2 4:1 hay 5:1), V-1 (mạch ThingBot), V-C1 (hút gầm),
   V-C2 (đọc màu 20 bóng), V-C3 (cua U 20 bóng + chu vi đai kín ~946 mm), V-C4 (rãnh V
   kẹp), V-C9/V-10/V-C3, V-C6 (võng đầu tay), V-30 (cắm cờ 5/5), V-C8/M-m (cân thật).
@@ -808,5 +837,579 @@ là số đo sau sửa (`/tmp/bot3-l04/after_fix2.txt`, `/tmp/bot3-l04/audit_aft
 | `docs/concepts_3_mau.md` | Cập nhật Lệnh 04 (xem §11.7); master `research_notes/` KHÔNG sửa |
 | `docs/che-tao/r01/R01-moi-tu-the.md` | Đồng bộ toàn bộ theo mesh thật Lệnh 04 (xem §11.7) |
 | `docs/che-tao/README.md` | Dòng C05-1 + dòng "Mua sẵn" (441,71 mm / đai ~946 mm) |
-| `docs/BUILD_NOTES_BOT3.md` | Sửa N-P2-03 trong §10 (spline 184,5; hở vách 0,84 mm; bích 271) + thêm §11 này. (Lưu ý: lần ghi §11 đầu bằng `muse.write` append đã ghi đè mất §§1–10 — đã khôi phục từ `/tmp/bot3-l03-backup/`, làm lại 4 sửa §10, nối §11 bằng `cat >>`; kiểm chứng file cuối 808 dòng, §§1–11 đầy đủ, diff với backup chỉ gồm các thay đổi có chủ đích.) |
+| `docs/BUILD_NOTES_BOT3.md` | Sửa N-P2-03 trong §10 (spline 184,5; hở vách 0,84 mm; bích 271) + thêm §11 này. (Lưu ý: lần ghi §11 đầu bằng `muse.write` append đã ghi đè mất §§1–10 — đã khôi phục từ `/tmp/bot3-l03-backup/`, làm lại 4 sửa §10, nối §11 bằng `cat >>`; kiểm chứng file cuối 812 dòng, §§1–11 đầy đủ, diff với backup chỉ gồm các thay đổi có chủ đích.) |
 | `/tmp/bot3-l04/` (tạm, ngoài repo) | `measure.ts` (cập nhật: dấu hàm, s đống/con lăn, phát hiện má 2,5 mm), `tcs_check.ts` (mới, 6/6 PASS), `probe_r1.ts`, `probe_pickup.ts`, `interlock.ts` (chạy bảng L_max từ code); output `baseline.txt`, `after_fix.txt`, `after_fix2.txt`, `audit_baseline.txt`, `audit_after*.txt` |
+
+---
+
+## 12. Lệnh 05 — Thiết kế lại C12 (Phương án D) + R1-a + V-29 + bóng "không rõ" (02/12/2026)
+
+Nghiên cứu: `~/workspace/research_notes/fanroc-robot-design/vong2-bot3/nghien-cuu-lenh05.md` +
+kiểm chứng độc lập Lệnh 04 (`kiem-chung-doc-lap-lenh04.md`). Mọi số dưới đây đo từ mesh/code
+thật bằng script độc lập `/tmp/bot3-l05/measure_l05.ts` (khoảng cách tam giác chính xác,
+không AABB, không raycast 1 hướng) — output `measure_l05_run12.txt`; audit
+`scripts/audit_cad.ts` (output `/tmp/bot3-l05/audit_l05_final2.txt`).
+
+### 12.1. C12 Phương án D — 1 hàm động cong + 1 hàm cố định V-block
+
+- **Bỏ hẳn bánh răng đồng bộ hàm.** Hàm động quay quanh pin thép Ø4 tại gripper-local
+  (20, 0, +10); boss r=3,5 cao 20 (y −1..19) quanh pin; S3 dời lên trên ống tay tại
+  (0, 40, −12), tay đòn S3→đuôi ngón từ (0,45,1) tới (19,17,18).
+- **Lệch so với nghiên cứu (ghi rõ lý do):**
+  - S3 tại (0,40,−12) thay vì (0,40,−5): vị trí nghiên cứu va cổ hạ C11-2 (thân servo
+    chồng cổ hạ một vùng 4×4,5×12 mm). Dời −7 mm theo z để hở cổ; thân servo đo lại
+    29,0 mm (nghiên cứu 29,61 ở vị trí cũ), bích 25,3 mm — vẫn hở >4 mm.
+  - Thanh ngón **3 mm, tâm x=±23,0** thay vì 5,2 mm tâm 24,1: khe trạm 44 mm đo từ code
+    là X 148,5..192,5 (vách trái X 146..148,5; vách phải X 192,5..196). Thanh 5,2 mm
+    (ngoài ±26,7) lấn vách 4,2 mm ở tư thế gắp; thanh 3 mm (ngoài ±24,5) vẫn lấn 2 mm
+    → **kèm nới khe trạm 44→50 mm** (stLeft X 142,5..145; stRight X 195..198,5; khe là
+    chi tiết robot, nới lên 50 mm vẫn giữ được bóng Ø40). Thanh 3 mm cho cùng biên
+    bóng +1,50 (mặt trong x=±21,5). Thanh chéo trục→thanh tính lại +3,98 (thay vì
+    +4,32 của bản 5,2 mm).
+- **Rãnh V bóng 90° bằng 2 má cao su nghiêng ±45°/hàm** (mặt trong cách tâm bóng 19,5 mm =
+  chồng lấn đàn hồi 0,5 mm, **CHƯA ĐO — gate V-C4**; chi tiết CỨNG phải ≥20,0).
+  Má cờ Ø10 dời lên y=+20..+25 (trên đỉnh bóng) — má cờ cũ (y ±8) nằm TRONG khối bóng
+  (xuyên 14,8 mm, Lệnh 04) nên không thể gắp bóng; mặt trong cách trục cờ 4,5 mm
+  (chồng lấn đàn hồi 0,5 mm, CHƯA ĐO).
+- **Phát hiện từ đo độc lập — má V quá ngắn:** helper má thật dài theo local-z chỉ
+  4,5 mm (bóng) / 4,0 mm (cờ), điểm tiếp xúc bóng ở local-z +8,68 (ngoài mặt má) nên
+  má chỉ chạm bóng ở MÉP (20,53 mm thay vì 19,5 mm). **Đã sửa: má dài 14 mm** (bóng
+  Box(2,h,14), cờ Box(2,5,14)) + tâm má bóng dời +3 mm theo local-z. Đo lại: má V
+  bóng 19,50 mm đúng thiết kế; má V cờ → trục cờ 4,50 mm đúng thiết kế.
+- **Đuôi ngón là vây TRÊN ống Đoạn 3 (y +14..+20)** — khi mở, đuôi quét ngoài ống, không
+  xuyên thành ống (ống y ±13). Giá S3: 2 tấm ngang y 26..29 (hở 1 mm trên tay cờ y≤25)
+  + dải sau; servo đặt trên giá. Không làm giá đỡ cổ tay riêng — cụm cố định "nổi"
+  tại gốc kẹp như yoke cũ; bắt bu-lông vào cổ hạ C11-2 là chi tiết xưởng.
+- **Số đo M1 (C12 → tâm bóng, open=0 và open=1):** chi tiết CỨNG nhỏ nhất **20,02 mm**
+  (gờ ngang, tiếp tuyến — biên chỉ +0,02 mm, đúng thiết kế nghiên cứu nhưng gần như
+  bằng 0; cần lưu ý khi in thử); má V bóng 19,50 mm; má V cờ 4,50 mm. **0 mm xuyên.**
+
+### 12.2. Giá đỡ pin — sửa sau đo M5 (boss xuyên tấm đứng, tấm pin chạm tường làn)
+
+- Phát hiện: tấm đứng giá pin (x 22,5..24, z 7..13) **XUYÊN boss ngón r=4 tới 1,5 mm**
+  (lỗi đặt tấm theo pin Ø4 mà quên boss lớn hơn pin); tấm đứng chạm tường làn 0,00 mm,
+  tấm dưới chạm 0,07 mm ở tư thế gắp. Audit (chỉ quét cặp module khác nhau) không phát
+  hiện vì đây là va chạm TRONG cùng module c12.
+- Đã sửa: boss r=4 cao 27 → **r=3,5 cao 20** (y −1..19); tấm đứng **LUỒN DƯỚI boss**
+  (Box 1,5×27×3,5 tại (22,25,7,5,3,75) → x 21,5..23, y −6..21, z 2..5,5; đáy boss
+  z=6,5, hở 1,0 mm); tấm trên Box(7,5,9) tại (20,5,23,5,8,5) → z 4..13; tấm dưới
+  Box(5,3,7) tại (19,5,−5,5,7,5) → x 17..22, y −7..−4, z 4..11 (mép ngoài spec X=192);
+  pin rút ngắn 28→**24** (y −3..21) để hở tay cổng S4 đóng.
+- **Số đo M5 cuối (tư thế gắp, cổng ĐÓNG):** pin vs tường làn 3,39 mm / vs cổng 0,80 mm;
+  boss vs tường làn 2,98 mm / vs cổng 1,06 mm; tấm đứng vs tường làn 4,93 mm / vs cổng
+  >5 mm; tấm dưới vs tường làn 1,74 mm / vs cổng 0,25 mm; thanh chéo vs tường làn
+  3,10 mm / vs cổng 0,17 mm. M5 cổng MỞ: min 4,92 mm.
+- **Còn hở hẹp (khe DƯƠNG, không chạm, nhưng dưới ngưỡng audit 0,45 mm):** thanh chéo
+  vs tay cổng đóng **0,17 mm**, tấm dưới vs tay cổng đóng **0,25 mm** — audit vẫn báo
+  c06↔c12 ở Pickup. Pin/boss đã qua ngưỡng (0,80/1,06 mm). Cần quyết vòng sau: kéo
+  chi tiết sau kẹp lùi thêm ~0,3 mm theo spec Y, hoặc thiết kế lại tay cổng S4
+  (chi tiết có từ trước, ngoài phạm vi Lệnh 05).
+
+### 12.3. R1 theo R1-a — rãnh dầm cắt thật vào mesh + lùi xe 55 mm
+
+- Dầm trước thành 3 hộp (rãnh cắt thật): trái X 10,5..150; giữa-thấp X 150..190,
+  Z 77..82 (rãnh sâu 5 mm); phải X 190..229,5. **Rãnh nới 36→40 mm** vì ống Đoạn 3
+  đo mesh rộng **38 mm** (X 151..189), không phải 32 mm như nghiên cứu giả định.
+- Vát đoạn 3: sâu 6→**7 mm** (s3NotchOuterShape y −7→−6, lỗ trong y −4,8→−3,8, giữ
+  thành đáy 2,2 mm); số đáy Z=69,5 cũ là SAI (đáy thật tại Y=15 là Z=71,2).
+  **KHÔNG cắt rãnh stFront** (chỉ còn tham số dự phòng R1-b).
+- Tư thế R1 mới: **L=354,7, nghiêng −26,3°** (lùi xe 55 mm khi đặt R1 — ghi vạch dấu
+  lùi xe vào sim/timeline + hồ sơ); biên 4,7° tới giới hạn vận hành −31°.
+- **Số đo M3:** min **1,00 mm** (khe bên ống–dầm) + 3,81 mm (khe đáy ống–đáy rãnh
+  Z=77); ống 38 mm lọt hẳn trong rãnh; stFront và con lăn đều ≥5 mm.
+- **Số đo M4 (gắp 204,6, −30°, grip=0):** ngón cong vs vách khe trạm 50 mm min
+  **0,50 mm** (thanh cố định trái vs vách trái) — đúng thiết kế 49 mm trong khe
+  50 mm, trên ngưỡng audit 0,45 mm chỉ 0,05 mm. Thanh chéo hàm động dời x 1,5→0,5
+  (góc xa nhất 23,59, hở 1,41 mm; biên với bóng sau dời còn +3,49 mm).
+
+### 12.4. V-29 tham số hóa + lỗ cờ 45 mm
+
+- Công thức (`thingbotSpecs.ts`): L_cờ = 431 − max(0, lỗ − 204,5); bản đúng R-C4:
+  427,5 − max(0, lỗ − 204,5); trần khóa Lmax(+11°) = 433 − max(0, lỗ − 204,7).
+  **Ngưỡng toàn hệ 204,7 mm** — 206,10 mm chỉ là ngưỡng RIÊNG tư thế cắm cờ, KHÔNG
+  dùng làm ngưỡng hệ (số cũ ">227 mm", "195–214 mm", ">237 mm" đều SAI).
+  Mặc định an toàn khi chưa đo: giữ L=431, lỗ mặc định 204,5.
+- **Lỗ cờ sâu 30→45 mm theo luật:** `summitUpperGeo` depth 45, `summitLower` thu
+  xuống Z=115 (tâm Y=57,5); miệng lỗ vẫn Z=160; `fallingFlagGroup` Y 215→200;
+  quãng rơi cờ 49,6 mm → **64,6 mm** (19,6 trên miệng + 45 trong lỗ), thời gian rơi
+  0,9 s → **1,0 s**; vị trí planted mới (0,−88,4,−430,6).
+- **R01 sau khi đo lại (số hạng đế cờ + góc má V bổ sung vào công thức):**
+  điểm trước nhất thật là **góc xa-dưới má V bóng** (gripper-local (−14,27,−7,−28,14)
+  → arm-local (y=−32, z=−(L+28,14))), sau đó là mép đế cờ Ø30 (arm-local
+  y=−111,31, z=−(L+11,56)). Công thức nay khớp mesh trong 0,2 mm.
+  **R01 cuối: cờ 493,5 nominal / 496,5 worst (biên worst 3,5 mm); khóa 494,8 / 497,8
+  (biên worst 2,2 mm); `r01Pass=true` cả hai.** Chiều cao mesh: cờ 319,6 mm,
+  khóa 325,4 mm. (Số Lệnh 04 cờ 495,5/498,5, khóa 496,8/499,8 đã cũ.)
+- **Ngưỡng S2 (N-P1-19):** giới hạn vận hành **−31°** (`armTiltMinDeg` −35→−31);
+  −35° chỉ còn giới hạn cơ khí (L≤283). R1 mới −26,3° còn biên 4,7° tới −31°.
+  Rãnh R1 không cần tính đường quét tới −35°.
+- **S2 giữ 4:1:** quy tắc quyết ghi vào code (`s2KeepFourToOne`): giữ 4:1 khi và chỉ
+  khi 0,4·stall ≥ 4,90·m_tay + 0,87 (cờ 80 g). **Lưu ý sai số số học trong nghiên
+  cứu:** công thức cho tay 456 g ra stall ≥ **7,76 kg·cm** (4,90×0,456+0,87=3,1044;
+  /0,4=7,76), trong khi nghiên cứu ghi 8,05 (tương ứng tay ~480 g) — lấy công thức
+  làm chuẩn; 8,05 là ngưỡng an toàn hơn. Giữ 4:1 (stall danh nghĩa 9,4).
+
+### 12.5. Bóng "không rõ" (N-P1-20) — sửa luật, giữ code chấm
+
+- Luật V4 không có khái niệm bóng "không rõ"; điểm tính theo **màu thật + vị trí
+  thật sau 5 s ổn định** (B.4.1, BẢNG 6). Dòng chấm `CadViewport.tsx:778` là ĐÚNG
+  LUẬT — KHÔNG sửa. Phương án 0đ là TRÁI LUẬT — cấm làm.
+- Đã sửa: 3 ghi chú sai (comment dòng 421, comment cảm biến, `buzzerNote` →
+  "lái xác minh bằng mắt 5 s rồi đặt theo màu thật + vị trí thật") + tiêu đề App
+  "unknown" → "Bóng chưa rõ — lái xác minh bằng mắt (tính điểm theo màu thật +
+  vị trí thật)" + §11.5(a), §10.6, N-P2-05 trong BUILD_NOTES này.
+- Thêm luật sim: mỗi bóng "không rõ" tốn **5 s xác minh bằng mắt** (`verifyHoldS`,
+  FIFO dừng, timeline mất 5 s/bóng; đồng hồ trận vẫn chạy nên đúng 5 s trận).
+  Sim tối đa vẫn **95đ** (không phải 90đ như §11.5(a) cũ ghi).
+
+### 12.6. Phương pháp đo audit (N-P2-09) + tốc độ (N-P2-10)
+
+- `scripts/audit_cad.ts`: `meshPairPenetrates` viết lại — khoảng cách **tam giác–tam
+  giác chính xác** (Ericson: 6 khoảng cách đỉnh–tam giác + 9 cạnh–cạnh) + giao tam
+  giác (Möller–Trumbore) + điểm-trong-mesh ĐA HƯỚNG (6 tia ±X/±Y/±Z, đa số ≥4/6)
+  tại tối đa 16 tâm tam giác của mesh nhỏ hơn. AABB chỉ để loại nhanh; KHÔNG dùng
+  raycast 1 hướng + đếm chẵn/lẻ (phương pháp cũ báo giả c01↔c03, tổng sai 40 thay
+  vì 33). Lưới ô 16 mm; cache tam giác theo thế hệ (`triCacheGen`).
+- 2 chuỗi "~0,2 m/s" cũ đã sửa theo tốc độ chốt **35 mm/s** (`PORT_BUDGET` M4,
+  gate V-C2 — "~12,6 s/vòng, đường bóng 441,71 mm").
+- `applyRobotState`: thêm tham số `gateOpen` (cổng S4, `rotation.z = gateOpen × 0,95`)
+  + cấu hình cực trị cơ khí (283, −35°, grip=0, `countsTowardVerdict: false`).
+  **Cổng ở Pickup: ĐÓNG (gate=0)** — sim chỉ mở cổng khi `simPhase==="intake"` và
+  trạm trống; lúc gắp cổng đóng. (Bản audit giữa phiên để gate=1 ở Pickup là SAI
+  mô hình — đã trả về 0; cặp c06↔c12 lúc đó là chạm thật, xem §12.2.)
+
+### 12.7. Cổng S4 — phát hiện mới (lỗi có từ trước, chờ quyết vòng sau)
+
+- Khi cổng MỞ (lúc intake, bóng vào trạm), tay cổng (dài 44 mm, pivot (204,85,88))
+  xoay 0,95 rad thì đầu tự do hạ xuống Z≈50,5–52, **quét trúng sàn khung C01
+  (Z 46..56) và khung băng C05 (Z 57..60)** — 2 cặp c01↔c06, c05↔c06. Ở 0,6 rad
+  bóng sẽ xuyên tay ~9,45 mm nên cổng PHẢI mở ~0,95 rad bóng mới qua được
+  (hở ~1,0 mm), nhưng ở góc đó tay lại quét trúng sàn/khung. Audit cũ không bao
+  giờ mở cổng nên không lộ. Cách sửa (rút ngắn tay cổng, dời pivot lên, hoặc xẻ
+  rãnh sàn) là quyết định thiết kế thuộc Lệnh 06/hội đồng — KHÔNG tự đổi trong
+  Lệnh 05 (ảnh hưởng animation sim và đường bóng qua cổng).
+- Khi cổng ĐÓNG (lúc gắp), tay cổng ở Z 85..91, Y 83..87 — các chi tiết sau kẹp
+  (pin/boss/thanh chéo/tấm dưới) tới Y≈83,3 nên chạm gần (xem §12.2).
+
+### 12.8. Kiểm chứng cuối Lệnh 05 (chạy thật, 02/12/2026)
+
+- `npx tsc --noEmit`: **0 lỗi**.
+- `npx vite build`: **pass** (built 1,43 s; chỉ cảnh báo chunk-size có từ trước).
+- Đo độc lập `/tmp/bot3-l05/measure_l05.ts` (run12): M1 CỨNG 20,02 mm / má V 19,50 mm
+  (open=0 và open=1); M2 R01 cờ 493,5 / khóa 494,8 (khớp công thức, PASS); M3 R1
+  min 1,00 mm; M4 gắp 0,50 mm; M5 cổng đóng min 0,17 mm (thanh chéo) / 0,25 mm
+  (tấm dưới), cổng mở min 4,92 mm.
+- `scripts/audit_cad.ts` (output `/tmp/bot3-l05/audit_l05_final2.txt`): **§1 tổng khối
+  lượng 1914 g, MAX DIM ERR 7,3 mm**; **§3 R01 mọi tư thế PASS** (cất 278, cờ 493,5,
+  pickup 278, fire 278, r1 mesh 386,1 vs live 376,4, r2 373,8 vs 368,2, r3 415,0 vs
+  411,7 — chênh do mesh R1/R2/R3 còn mang cờ trong kẹp; liveR01 không tính cờ ở các
+  tư thế này là đúng timeline thật: cờ đã cắm trước khi đặt R1/R2/R3; tất cả <500 mm);
+  **§4 tổng 53 cặp vận hành** (cũ 54 trước khi sửa giá pin; pickup 10 cặp) +
+  **EXTREME-MECH (−35°) 13 cặp** (ghi nhận, không tính verdict). Các cặp còn lại đa
+  số là chồng lắp gắn kết có từ trước (kẹp gắn trên ống Đoạn 3, con lăn trong khung,
+  các đoạn tay lồng nhau) và chồng lấn đàn hồi 0,5 mm có chủ ý ở má V (c12↔c13 là cờ
+  nằm trong rãnh V) — cần hội đồng phân loại P0/P1/P2. Tổng 53 bao gồm cả các cấu
+  hình explode (25%/50%/75%) vốn là trạng thái trình diễn tách module, không phải
+  tư thế vận hành.
+- **Chưa xong / chờ quyết:** (1) khe cổng đóng 0,17/0,25 mm (§12.2) + tay cổng mở
+  quét trúng sàn/khung (§12.7) — chờ hội đồng/Lệnh 06; (2) V-C4 đo thật má cao su
+  0,5 mm + rãnh V; (3) V-29 đo lỗ thật (mặc định 204,5 mm); (4) V-9 + V-C8 (stall,
+  cân tay) trước khi quyết S2 4:1/5:1; (5) STL: 12 file thật/56 — c11-1 thiếu vát
+  lõm, c12-1 má cũ — phải xuất lại sau thiết kế mới, KHÔNG in 2 file cũ;
+  (6) P0 cũ còn mở: P0-01, P0-02, P0-05, P0-10 (4 gate), P0-12, P0-13.
+
+### 12.9. File đổi / tạo ở Lệnh 05 (code + hồ sơ)
+
+| File | Thay đổi chính |
+|---|---|
+| `src/three/geometryBuilders.ts` | C12 Phương án D mới (hàm động cong + hàm cố định V-block, pin Ø4 (20,0,10), boss r=3,5, S3 (0,40,−12) + giá S3, má V bóng/cờ dài 14 mm, tay cờ y+20..+25, đuôi ngón vây trên ống, giá đỡ pin luồn dưới boss, tay đòn S3→đuôi ngón); dầm trước 3 hộp (rãnh 40 mm); vát đoạn 3 sâu 7 mm; khe trạm nới 50 mm; lỗ cờ sâu 45 mm (`summitUpperGeo` depth 45, `summitLower` Z=115, `fallingFlagGroup` Y=200) |
+| `src/data/thingbotSpecs.ts` | `r1ClearanceSlot` R1-a (rãnh dầm 40 mm, stFront chỉ dự phòng); `s2KeepFourToOne` + quy tắc quyết S2; `armTiltMinDeg` −35→−31; gripper spec Phương án D (Lf=23, rộng phủ bì 49 mm); `flagHoleCadDepthMm` 30→45; V-29 helpers (`V29_SYSTEM_THRESHOLD_MM`=204,7, `flagLengthForHoleMm`, `flagLengthRC4ForHoleMm`, `lockMaxLengthForHoleMm`); `getMaxSafeArmLengthMm` + `computeLiveR01` (số hạng đế cờ + góc má V, truyền `flagHoleDistanceMm`); `POSE_PRESETS` (flag/r1/pickup); `PORT_BUDGET` M4 + gate V-C2 (35 mm/s); gate V-29/V-9/V-C4 mới; C12 module + SUB_PARTS C12-1..4 + STL + assembly step 9 + C13-2 (sâu 45 mm) + S1/S2 port role; `TIMELINE_180S` (lùi xe 55 mm R1, 5 s xác minh bóng "không rõ") |
+| `src/components/CadViewport.tsx` | Xoay hàm chỉ `jawMoving.rotation.y = −jawAngle`; bóng "không rõ": `verifyHoldS` 5 s (FIFO dừng, đồng hồ trận vẫn chạy) + sửa 3 ghi chú sai; rơi cờ 64,6 mm / 1,0 s, planted (0,−88,4,−430,6); phaseDetail R1 "xe đã lùi 55 mm (vạch dấu)" |
+| `src/App.tsx` | Tiêu đề "unknown" → "Bóng chưa rõ — lái xác minh bằng mắt (tính điểm theo màu thật + vị trí thật)" |
+| `scripts/audit_cad.ts` | `meshPairPenetrates` đo tam giác chính xác (Ericson + Möller–Trumbore + điểm-trong-mesh đa hướng); `applyRobotState` thêm `gateOpen` + `triCacheGen`; cấu hình cực trị cơ khí (283, −35°) không tính verdict; Pickup gate=0 (cổng đóng lúc gắp, đúng sim) |
+| `docs/BUILD_NOTES_BOT3.md` | Sửa §10.3/§10.6/§10.11 (rơi cờ 64,6 mm), §11.1 V-29 (ngưỡng hệ 204,7 mm), §11.5(a)/N-P2-05/N-P2-07 (bóng "không rõ", rơi cờ), §11.7/§11.8 (ngưỡng V-29, R01 mới) + thêm §12 này (nối bằng `cat >>`) |
+| `docs/concepts_3_mau.md` | Cập nhật Lệnh 05 (ngưỡng V-29 204,7 mm; R01 cờ 493,5/496,5, khóa 494,8/497,8; R1 354,7/−26,3°); master `research_notes/` KHÔNG sửa |
+| `docs/che-tao/r01/R01-moi-tu-the.md` | Đồng bộ tư thế R1 mới + R01 mới theo mesh thật Lệnh 05 |
+| `/tmp/bot3-l05/` (tạm, ngoài repo) | `measure_l05.ts` (M1–M5, đo tam giác chính xác), `diag_frontmost.ts`, output `measure_l05_run1..12.txt`, `audit_l05.txt`, `audit_l05_final.txt`, `audit_l05_final2.txt` |
+
+### 12.10. Hồ sơ chế tạo Lệnh 05 (agent hồ sơ, 02/12/2026 — KHÔNG push git)
+
+**STL xuất lại (đã đo thật bằng `/tmp/verify_stl.py`):**
+- `c11-1_ong-doan-3.stl` — sinh mới từ `gen_stl_bot3.py l05` (hàm `tube_c11_1_l05`;
+  script cũ không có hàm sinh c11-1, chỉ có ống trơn). Bbox **180,00 × 32,00 × 26,00 mm**,
+  132 facets, thể tích **40.232,7 mm³** (khớp lý thuyết tay: 235,84×105 + 205,04×75 +
+  bậc ~91,5). Vát lõm đáy sâu 7 mm: đáy ngoài đoạn xa Z=−6,0, lỗ trong Z=−3,8.
+  File cũ (180×32×26, 32 facets, 42.451,2 mm³) đã sao lưu `/tmp/c11-1_old.stl` —
+  **KHÔNG in file cũ**.
+- `c12-1_cum-kep.stl` — sinh mới từ `gen_stl_bot3.py l05` (hàm `gripper_c12_1_l05`;
+  hàm cũ `gripper_c12_1` vẫn vẽ hình học Lệnh 03 — yoke + 2 ngón đối xứng + bánh răng
+  đồng bộ — nên không dùng được). Bbox **53,70 × 36,00 × 43,00 mm**, 264 facets,
+  thể tích **10.138,0 mm³** (chỉ PETG: V-block cố định + giá S3 + giá pin + hàm động
+  cong; đã loại 8 má cao su C12-2, pin thép Ø4×24 + tay đòn (BOM b12), servo S3 (b07)).
+  File cũ (42×40×44, 336 facets, 28.231,7 mm³) đã sao lưu `/tmp/c12-1_old.stl` —
+  **KHÔNG in file cũ**.
+- Lưu ý: `PETG_STL_LIST` trong code vẫn ghi c12-1 "54 × 61 × 61 mm (ƯỚC)" — số đo STL
+  thật (53,7×36×43, chỉ PETG) là chuẩn; ước tính code gồm cả servo/pin/tay đòn, cần
+  agent code sửa sau (hồ sơ không sửa `src/`).
+
+**Độ phủ (đếm lại file thật trên đĩa, 02/12/2026):** STL 12 file, laser 14 file
+(7 DXF + 7 SVG), BOM 12 món (b01–b12), tổng phần đã có giá **1.337.000₫** (b03 cắt
+laser + b08 mạch ThingBot vẫn chưa có giá — tổng tuyệt đối chưa chốt). Độ phủ
+**37/56** (14 laser + 12 STL + 11 mảnh mua sẵn) — không đổi so với Lệnh 04.
+
+**4 STL thiếu (lý do đã cập nhật theo Phương án D):** C04-5 chờ V-10 (gá GY-31);
+C06-4 chờ V-9 (gá S4); **C12-2 không còn là file riêng** — rãnh V nay nằm trong
+V-block/hàm động của file c12-1 mới (8 má cao su, cắt từ tấm cao su, không in 3D);
+**C12-3 yoke cũ ĐÃ BỎ** (nay là "chiều rộng toàn cụm kẹp" 49 mm, CHỐT).
+
+**Docs đã đồng bộ (hồ sơ Lệnh 05):**
+- `docs/che-tao/README.md` — đầu mục Lệnh 05; CG-1/CG-4/CG-8 (biên 3,5/2,2 mm,
+  V-29 204,7 mm, lỗ 45 mm); §3.1 C12-2/C12-3/C12-4 (S3 (0,40,−12)); §3.2 V-29
+  (≤204,7 mm, sâu 45 mm) + V-9 (công thức S2, 7,76 kg·cm); §4; §5.1 (c11-1/c12-1
+  đã xuất lại); §5.2 (C12-2/C12-3 lý do mới); §6 #7/#8/#16/#17; §7 mục 6; §8
+  (C12 + R1-a đã xong, V-29 204,7 mm, 2 vấn đề S4 chờ quyết).
+- `docs/che-tao/laser/README-laser.md` — C06-2 khe trạm 50 mm; sheet_c01_3 rãnh R1-a
+  (X 150..190, rộng 40 mm, sâu 5 mm, Z 77..82, chờ V-C4 mới cắt; KHÔNG cắt rãnh stFront).
+- `docs/che-tao/lap-trinh-tu-lap.md` — Bước 1 (rãnh R1-a), Bước 4 (không cắt stFront
+  + 2 vấn đề S4), Bước 5/6 (S2 vận hành −31°…+15°, công thức stall), Bước 8 (vát 7 mm,
+  STL c11-1 mới, đính chính đáy Z=71,2 mm), **Bước 9 viết lại toàn bộ theo Phương án D**,
+  Bước 10 (lỗ cờ sâu 45 mm).
+- `docs/che-tao/bom/KHOI-LUONG.md` — §1 C12 (bánh răng đồng bộ đã bỏ, 54 g vẫn là
+  ước tính chưa cân); §5 quy tắc quyết S2 theo công thức + đính chính 8,05 sai số học.
+- `docs/che-tao/bom/BOM-gia-that.md` — ghi chú đồng bộ Lệnh 05 (12/12 khớp, tổng
+  1.337.000₫ không đổi; b12 đã có trục Ø4 cho pin hàm động).
+- `docs/che-tao/r01/R01-moi-tu-the.md` — §4 hệ quả S2 theo công thức; §5 hàng S4
+  thêm 2 vấn đề cổng chờ quyết.
+- `docs/concepts_3_mau.md` (bản copy trong repo; master `research_notes/` KHÔNG sửa)
+  — S2 −31°…+15° (vận hành), Kẹp S3 Phương án D, R1 (tâm bóng (−83, 25), L=354,7,
+  −26,3°), thả cam −20°…−31°, timeline R1 mới, công thức S2 + đính chính 7,76 ở §C.6,
+  vấn đề cổng S4 mở ở §7.3, khe trạm 50 mm ở §C.3 (e).
+- §9 đã thêm lưu ý: số R01 trong §9 là số Lệnh 03 (đã cũ); §11.10 sửa "file cuối
+  808 dòng" → 812 dòng (số dòng thật cuối Lệnh 04).
+
+**2 vấn đề cổng S4 — CHỜ QUYẾT Lệnh 06/hội đồng, đã ghi vào hồ sơ (README §8 mục 6,
+R01 §5, lap-trinh Bước 4, concepts §7.3):** (a) lúc gắp (cổng ĐÓNG) thanh chéo/tấm
+dưới sau kẹp chỉ hở tay cổng 0,17/0,25 mm (dưới ngưỡng audit 0,45 mm); (b) khi cổng
+MỞ (lúc intake) tay cổng 44 mm xoay 0,95 rad quét trúng sàn C01 + khung băng C05.
+
+**Chưa xong:** 4 STL thiếu vẫn thiếu (chờ V-9/V-10/V-C4); mọi gate đo thật vẫn CHƯA ĐO;
+`PETG_STL_LIST` trong code vẫn ghi kích thước ước tính c12-1 (cần agent code sửa).
+
+**Kiểm chứng grep cuối phiên (02/12/2026, toàn `docs/`):** 0 số cũ còn dùng live trong
+`docs/che-tao/` — `446,7` chỉ còn trong lịch sử có chú thích (`lenh-cai-tien-02/03/04`,
+`VERIFICATION_BOT3`, `BUILD_NOTES §9`, `R01-moi-tu-the.md` "đã bỏ"); `206,10` chỉ còn
+trong `lenh-cai-tien-05.md` ("KHÔNG dùng làm ngưỡng hệ"); `~0,2 m/s` chỉ còn trong
+lệnh cũ + chú thích SAI; lỗ cờ 30 mm: 0 hit trong `docs/che-tao/`; `stall <9,4` chỉ
+còn trong lịch sử Lệnh 03 (`BUILD_NOTES §9/§10`, `VERIFICATION_BOT3`) và chú thích
+"quy tắc cũ" trong `che-tao/`; `308,2/−30,7°` chỉ còn trong lịch sử Lệnh 03/04 +
+`R01` "số cũ Lệnh 04"; `−35°…+15°` chỉ còn trong `lenh-cai-tien-01/05` (lệnh cũ);
+khe trạm 44 mm chỉ còn trong lệnh cũ + `BUILD_NOTES §10/§12.2` có chú thích nới
+44→50 mm. 1 chỗ sót thật đã sửa trong phiên này: `R01-moi-tu-the.md` dòng 37 (biên
+0,2 mm / 499,8 Lệnh 04) nay chú thích rõ "ĐÃ CŨ — số đúng Lệnh 05: khóa 2,2 mm,
+cờ 3,5 mm". Tên repo trong docs: 0 hit `fanroc-bot1`/`fanroc-bot2`.
+
+## 13. Lệnh 06 — Cổng S4 trượt + cam, S3 +15X, đệm kẹp 15 mm, FIRE mới, bảng L mới (02/12/2026; KHÔNG push git)
+
+**Lệnh:** `docs/lenh-cai-tien-06.md` (287 dòng). **Nghiên cứu:** `research_notes/.../vong2-bot3/nghien-cuu-lenh06.md`
+(429 dòng) + `sat_lenh06_bot3.py` (chạy lại, exit 0). **Baseline kiểm chứng Lệnh 05:**
+CHƯA ĐẠT 12 P0 / 36 P1 / 26 P2, điểm thật 0đ/95đ (thu bị chặn N-P0-09 + cờ bị chặn
+N-P0-08 + thả bị chặn N-P0-10/N-P0-11; trần sau Lệnh 06 nếu sửa hết P0: 95đ/215đ).
+**Chỉ xây dựng — KHÔNG chấm verdict** (đội kiểm chứng độc lập chấm sau). **KHÔNG cắt laser /
+in 3D hàng loạt** tới khi V-29 + bench V-C4 đạt — chỉ chuẩn bị 1 bộ thử sau khi cổng qua.
+
+### 13.1. Kiểm tra danh tính — PASS 5/5 (kiểm trực tiếp trên code local, 02/12/2026)
+1. `index.html:6` title "ThingBot CAD 3D — Mẫu C: Hút gầm + Tay thò thụt" ✓
+2. `SPEC_C` / `MODEL_C_MODULES` 14 module C01–C14 tại `thingbotSpecs.ts:663` ✓
+3. Cơ chế hút gầm + racetrack + tay 3 đoạn (C03 con lăn Ø44, C05 băng racetrack, C09/C10/C11 tay 3 đoạn) ✓
+4. `SUB_PARTS_56` = 56 mục tại `thingbotSpecs.ts:1015` ✓ (nay 57 mục sau khi thêm C11-3 — xem §13.3)
+5. Repo `ltliem89/fanroc-bot3` (không có `.git` local nên không đối chiếu được remote — tên theo hồ sơ Lệnh 05 đã kiểm chứng) ✓
+
+### 13.2. Code đã sửa — XONG (`npx tsc --noEmit` 0 lỗi, `npx vite build` pass sau mỗi đợt)
+- **`src/data/thingbotSpecs.ts`:** `GRIPPER_OFFSET_MM = 27` + `GRIPPER_SPACER_MM = 15` (export mới);
+  `SPEC_C.gripperOffsetMm: 27`, `gripperSpacerMm: 15`, `gripperPoleCenterAheadMm: 12→27`,
+  `gripperTipAheadOfWristMm: 23→38`; `r1ClearanceSlot.note` sửa (Đoạn 3 = 32 mm, X 154..186,
+  hở 4 mm/bên; Đoạn 2 38 mm hở 1 mm/bên).
+  V-29: `flagLengthForHoleMm` → đổi tên `flagMaxLengthForHoleMm` (416 − max(0, lỗ−204,5));
+  `flagLengthRC4ForHoleMm` 427,5→412,5; `lockMaxLengthForHoleMm` 433→418; comment làm rõ
+  LIMIT vs PLACEMENT COMMAND (N-P2-17).
+  `getMaxSafeArmLengthMm` viết lại thành `getMaxSafeArmLengthDetailMm` (trả `{maxL, limitingFactor}`)
+  + wrapper cũ: góc servo **TRÊN y=+26 khi θ<0, DƯỚI y=+4 khi θ≥0** (N-P1-21); hằng số z kẹp +15
+  (hàm −(L+38), má V −(L+43,14), servo −(L+38), đế cờ −(L+26,56)); sàn bóng 12→27, kẹp 23→38;
+  khóa +11° 433→418; khóa sàn −35° 283→268,5.
+  `L_MAX_INTERLOCK_TABLE`: thêm +10,3°, lấy limitingFactor từ hàm detail. **Số Lmax thật
+  (đo tsx 02/12/2026, khung L mới):** −35°→268,5; −30°→309,6; −25°→368,9; −20°→443,1;
+  −15°→432,2; −10°→425,5; −5°→422,4; 0°→417,8; +5°→416,8; +10°→419,3; +10,3°→419,5;
+  +11°→418,0 (khóa); +15°→418,0. (Số 458,1/447,3/440,5 trong lệnh §1.6 là khung cũ, trừ 15 mm đệm.)
+  `checkFlagReleaseInterlock`: 430→415 mm; thêm `ROLLER_INTERLOCK_MIN_TILT_DEG = −27`,
+  `ROLLER_INTERLOCK_MAX_L_MM = 200`, `rollerInterlockAllowsArm()` / `clampRollerInterlock()`
+  (cấm L>200 & θ<−27° khi kẹp bóng; tư thế (283,−31°) loại khỏi envelope).
+  `POSE_PRESETS` bảng L mới: pickup **187,4/−30°** (tip 72,7/116,3), R1 **339,7/−26,3°**
+  (−69,5/59,5), R2 **304,8/−15°** (−59,4/131,1), R3 **341,4/−8,6°** (−102,6/159,0),
+  cờ **416/+10,3°** (−174,3/284,4; tâm cờ −205,3/264,6 không đổi), FIRE **337,5/−26,5°**
+  (−67,0/59,4; bóng Y=−80, Z=25, đáy Z=5). Stowed giữ 185/0°. Khóa (418/+11°) tip
+  (−175,3/289,8).
+  `computeLiveR01`: hằng số +15; `v29ExtraMm` kích hoạt theo `hasFlagInGripper` (thay L≥420 —
+  cờ/khóa nay 416/418 < 420 nên điều kiện cũ không bao giờ kích hoạt); `flagTopZ` 21,8→36,8;
+  góc servo theo dấu θ.
+  `buildAllPosesR01Table` posLock 433→418; docblock R01 cập nhật số live (cất 292×278,0×259,
+  worst 295×281,0×262; cờ 292×493,5×320, worst 295×496,5×323; khóa 292×494,8×325, worst
+  295×497,8×328).
+  `SUB_PARTS_56`: C06-2 rãnh 50→51,5 mm (tường phải dời +1,5 mm); C06-3/C06-4 cổng trượt +
+  gá S4 trái (xem §13.4); C06-1 giữ nguyên; C11-1 ghi thêm đệm; **thêm C11-3** (tấm đệm
+  32×26×15, lỗ 20×14) → **57 mục** (tên export giữ `SUB_PARTS_56` để không phá import, đã ghi
+  chú lý do); C12-1 gờ ±19,85 + má V cờ z=−16,09; C12-4 S3 (15,40,−12) + tay đòn
+  (15,45,1)→(19,17,18); BOM b12 "Đủ 56 mảnh"→"Đủ 57 mảnh". `MODEL_C_MODULES`: C06 tên mới +
+  dimensionsMm **{52,111,110}** (đo audit vòng 4; cũ {70,79,36}), thicknessMm "rãnh trạm
+  51,5 mm", massNote ghi audit đo mesh 38 g (spec 64 g giữ nguyên ước tính, chờ cân CG-3);
+  C11 tên (C11-1..3) + length 185→200; C12 dimensionsMm **{48,68,62}** (đo audit 02/12/2026;
+  cũ {54,61,61} vẫn ghi ƯỚC — đã sửa). `PETG_STL_LIST`: stl_c11_1 "200,0×32,0×26,0 mm
+  (đo bbox STL Lệnh 06)"; stl_c12_1 "68,4×36×43 mm (đo bbox STL Lệnh 06; S3 dời +15X →
+  X tới 41,7)"; stl_c06_3 "106,5×45,0×110,0 mm (đo bbox STL Lệnh 06; tấm 43×28×3, notch
+  X 186..192 × Z 81..100)". `ASSEMBLY_STAGES` bước 8 (thêm tấm đệm C11-3 + 4 vít M3) và
+  bước 9 (S3 (15,40,−12), tay đòn mới, cảnh báo giá S3). `VERIFICATION_GATES`: V-29 criteria
+  431→416, 433→418; V-C4 bổ sung bench cổng trượt T1..T5 + giữ cờ 5/5 + waypoint 10 lần;
+  V-C6 R3 341,4 / cờ 416. `SCORING_TABLE`: cờ 416, R1 339,7, R2 304,8, R3 341,4, FIRE 337,5.
+  `PORT_BUDGET` S1: ≤418 @+11°, ≤268,5 @−35°.
+- **`src/three/geometryBuilders.ts`:** C11-3: 4 hộp khung đệm 32×26×15, lỗ 20×14, tại
+  tube-local z −185..−200 (tâm −192,5). C12: `gripperGroup.position.z` = −(L+15) qua spacer;
+  S3 (0,40,−12)→(15,40,−12); s3PlateL x −16,35→−1,35; s3PlateR 16,35→31,35; s3PlateBack
+  x 0→15; tay đòn linkDir (4,−28,17), dài 33,0, giữa (17,31,9,5); 4 má V cờ −4,09 theo z
+  (cố định −15,91/−16,27; động −25,91/−26,27); máng đỡ má V cờ dời theo (fFlagArm z −12→
+  −16,09; flagArm fg z −22→−26,09); gờ kẹp mặt trong +1,5 (fLedge Box 5,75→4,25 tại
+  x −21,975; gờ động fg x 1,975); comment thanh chéo "23,98 (+3,98)"→**"23,48 (+3,48)"**
+  (N-P1-24); comment Đoạn 3 "38 mm, X 151..189"→**32 mm, X 154..186** (N-P1-26); comment
+  N-P2-15 đính chính va S3 cũ là xuyên kiểu cạnh–mặt (edgePenDepth 12,00/12,13 mm), không
+  phải thân chồng 4×4,5×12 mm; comment N-P2-13 (báo giả — toWorld (204,88,85) theo
+  (worldX,worldY,worldZ) = spec (X=204,Y=85,Z=88), không hoán vị).
+  `flagGroup` tự đúng qua `gripperPoleCenterAheadMm` = 27; bóng trong kẹp gripper-local
+  (0,0,−12) không đổi. C06-1/C06-2: tường trạm phải stRight dời +1,5 mm (X 195..198,25 →
+  **196,5..199,75**, tâm 198,25); đế phải stBaseRight dời +1,5 mm (X 195..199 →
+  **196,5..200,5**, tâm 198,5); khe trạm nay 51,5 mm. C06 cổng trượt: xem §13.4.
+- **`src/components/CadViewport.tsx`:** Máy trạng thái waypoint (`wpQueue` + `wpQueueFor` +
+  helper `nextWaypoint`): pha "place" build queue [W1 (185,−30°) → W2 (185,0°) → đích], bỏ
+  qua waypoint đã tới trong dung sai 3 mm/1,5°; pha "pickup" build [W1 → pickup]; reset trong
+  `resetSim` và khi đặt xong. **Thứ tự đúng: THU L TRƯỚC rồi mới nghiêng** — đề xuất cũ
+  "nghiêng lên trước rồi mới thu L" là SAI (−10,37 mm), KHÔNG làm theo. Pha "intake"/"done"
+  về (185,0°) trực tiếp (đường W3→W2 đã quét sạch). `gripperGroup.position.z =
+  −(curArmL + SPEC_C.gripperSpacerMm)` (thêm +15). Cổng: `gatePivot.rotation.x =
+  curGateOpen * π`; `gatePanel.position.y = 80 + 45*curGateOpen` (bỏ `rotation.z` cũ).
+  Liên động con lăn: `targetL = clampRollerInterlock(targetL, targetTilt, ballInGripper !== "none")`
+  áp MỌI TICK sau khối `clampSafeArmLength` (import `clampRollerInterlock`). Text: cờ L=416,
+  S3 mở khi L≥415; pickup L=187,4; FIRE mới (L=337,5, −26,5°, bóng Y=−80, Z=25, đáy Z=5);
+  R1 L=339,7.
+- **`src/components/BottomControlDock.tsx:282`:** title nhả cờ L=431→416, L≥415.
+- **`scripts/audit_cad.ts`:** `applyRobotState` — `gripperGroup.position.z = −(clampedL +
+  gripperSpacerMm)`, cổng `gatePivot.rotation.x = gateOpen*π` + `gatePanel.position.y =
+  80 + 45*gateOpen`, comment M5 cập nhật (tay cổng cũ đã bỏ); `scanConfigs` — Pickup
+  187,4/−30°, R1 339,7/−26,3°, **thêm R2 304,8/−15° và FIRE 337,5/−26,5°**, R3 341,4/−8,6°,
+  Flag 416/+10,3°, **thêm "Gate OPEN (tấm trượt nâng 45 mm, cam 180°)" gate=1**;
+  EXTREME-MECH (283,−35°) giữ nguyên, không tính verdict.
+
+### 13.3. Hồ sơ đã đồng bộ (phần code/spec + tài liệu, 02/12/2026)
+- `SUB_PARTS_56` / `MODEL_C_MODULES` / `PETG_STL_LIST` trong `thingbotSpecs.ts`: xem §13.2
+  (C06 {52,111,110}, C12 {48,68,62}, stl_c11_1 200,0×32,0×26,0, stl_c12_1 68,4×36×43,
+  stl_c06_3 106,5×45,0×110,0 — đều là số đo thật từ audit/STL, không còn "(ƯỚC)" ở c12-1).
+- `docs/che-tao/r01/R01-moi-tu-the.md`: bảng 8 tư thế L mới (gắp 187,4, FIRE 337,5, R1 339,7,
+  R2 304,8, R3 341,4, cờ 416, khóa 418; R01 dài KHÔNG đổi); bảng L_max khung mới + limitingFactor
+  (probe `computeLiveR01`/`getMaxSafeArmLengthDetailMm` Lệnh 06); liên động nhả cờ L≥415;
+  §4 mô-men tính trực tiếp bằng `computeLiveR01` (Cất 1,67/1,93/2,09; gắp 1,46/1,69/1,83;
+  FIRE 2,57/2,98/3,22; R1 2,59/3,00/3,25; R2 2,52/2,92/3,16; R3 2,87/3,32/3,60;
+  cờ 3,43/3,98/4,30; khóa 3,44/3,99/4,31; xấu nhất ngang L=460: 3,50/4,06/4,39);
+  §5 bảng cổng S4 mới; công thức V-29 416/418 (lỗ 220 mm → L_cờ 400,5 mm, dài worst 481,2 mm);
+  kiểm chứng liên động tính lại (không khóa, L=460 ở +11°: dài 536,0/worst 539,0 FAIL;
+  ở −35°: đầu tay Z=−53,9, bóng chìm tới Z≈−110 mm — số cũ −47,3 mm là đo mesh Lệnh 03,
+  hình học cũ d=12, đã bỏ). **Đính chính trong đợt đồng bộ:** bảng Lệnh 05 ghi nhầm đầu tay
+  R1 là tâm bóng (−82,8/24,9) — đầu tay thật (−69,5/59,5), tâm bóng (−82,6/25,0), đáy bóng Z=5.
+- `docs/che-tao/README.md`: thêm dòng "Cập nhật Lệnh 06"; L cờ 416 (dòng 32, 72, 78), công thức
+  V-29 416/418 (dòng 118), R1 339,7 (dòng 78, 143, 234), độ phủ **38/57** (thêm C11-3, hình học
+  trong file c11-1_l06 — không có file riêng), STL 13 mục; §5.2 C06-4 ghi chú gá servo trái
+  trong file c06-3_l06 (không phải gá chữ U như định nghĩa, SG90 vẫn CHƯA ĐO V-9); §8 mục 1–2
+  cập nhật STL Lệnh 06. Dòng 7 (đoạn "Cập nhật Lệnh 03") giữ nguyên 431 — đó là lịch sử Lệnh 03,
+  không sửa lịch sử. Câu "lỗ 214 mm → cờ VƯỢT 7,8/9,1 mm worst" (§8 mục 5) là số theo L=431
+  Lệnh 05 — **chưa tính lại theo L=416**, cần tính lại ở vòng sau.
+- `docs/che-tao/stl/DANH-MUC-PETG.md`: §1 c06-3/c11-1/c12-1 theo số STL mới + đoạn "Kiểm lại
+  Lệnh 06" (bbox/facet/thể tích + ghi chú winding `cylinder_y` cũ); §2 c11-1/c06-3 mới/c12-1
+  (S3 +15X, thanh chéo +3,48 đính chính N-P1-24, `PETG_STL_LIST` đã sửa ƯỚC, 2 vấn đề cổng S4
+  ĐÃ XỬ LÝ); §3b độ phủ 38/57 (14 laser + 13 STL + 11 BOM).
+- `docs/concepts_3_mau.md` (bản copy trong repo): §C.3 toàn bảng L mới (gắp 187,4, R1 339,7,
+  R2 304,8, R3 341,4, cờ 416, FIRE 300–340 / −26°…−30° — tư thế chốt 337,5/−26,5°);
+  các chỗ L cờ 431→416 (dòng 257, 259, 301, 330, 374, 386), bảng điểm R1/R2/R3 (332–334),
+  R-C3/R-C4/R-C6, liên động §7 (L≤418 @+11°, L≤268,5 @−35°). Bản master trong
+  `research_notes/` chỉ sửa hàng FIRE §C.3 (các hàng khác của master vẫn là số trước Lệnh 05
+  — cờ 442, R3 347… — chưa đồng bộ từ trước, không thuộc phạm vi Lệnh 06).
+
+### 13.4. Thiết kế cổng S4 — 4 vòng audit, thiết kế cuối cùng đã chốt trong code
+Thiết kế theo đúng số lệnh (cổng phải: trục cam (196,85,121), tấm Y 83,5..86,5, thanh ngang
+trên Z 142..147) **được audit chứng minh là không làm việc được** — 3 nhóm xung đột mới
+(không có ở Lệnh 05, vì cổng cũ thấp Z≤92). Đã sửa qua 4 vòng audit (xem §13.5 về số va chạm):
+- **(a) Thanh ngang vs ống tay**: thanh ngang trên (X 145,5..194,5, Y 88..94, Z 142..147) bị
+  ống tay Đoạn 1/2/3 quét xuyên tới ~5 mm ở pickup/R1/FIRE (tâm ống tại Y≈91 ở Z≈127–139,
+  nửa cao ống 16–19 mm). **Đã BỎ thanh ngang trên**; thay bằng 2 chân bắt sàn (xem dưới).
+  Thanh ngang dưới thử ở vòng 2 (X 146..194, Z 56..60) bị băng dưới C05 (X 150..190, Y 66..210,
+  Z 57..60) cắt 3 mm → **cũng BỎ**.
+- **(b) Cam/trục/trụ ray phải vs puli đồng bộ 2:1 Đoạn 1**: puli trước C09-3 (r=5, dày 4,
+  arm-local (25,0,−168) → spec X 193..197) quét cung tròn bán kính 168 quanh trục tay
+  (170,235,210). Tâm cam phải (196,85,121) cách trục tay 174,4 mm — chỉ cách cung puli
+  6,4 mm → puli lọt sâu vào đĩa cam (xuyên tới 19,5 mm ở R1, 19,0 mm ở FIRE, 9,4 mm ở
+  pickup; trục S4 vs puli ~0,8 mm ở pickup — đã xác minh bằng tính tay độc lập 02/12/2026);
+  trụ ray phải (X 192..194) cũng bị puli quét (1 mm theo X). Cam Ø45 KHÔNG thể đặt ở phía
+  phải ở bất kỳ độ cao nào làm việc được (vùng cấm là vành khuyên bán kính 140,5..195,5
+  quanh trục tay trong góc quét θ∈[−31°,+11°]; pinion dự phòng module 1,0/30 răng tại cùng
+  trục cũng va puli). **Đã dời cụm S4 + cam + trục sang PHÍA TRÁI cổng**: trục cam spec
+  **(140, 66, 121)**; servo tâm **(127, 71, 121)**, `rotation.z=−π/2` (bánh răng local
+  (0,13,−5) → +13X/−5Y → rơi đúng (140,66,121), đồng trục với cam nên KHÔNG cần trục nối
+  riêng); vỏ servo X 116..138, Y 60..82, Z 115..127; tai bắt vít dọc X 131..133, Z 106..136;
+  gá: trụ đứng Box(3,55,24) tâm (91,5, 71, 83,5) + tấm đỡ Box(38,5,4,24) tâm (110,75, 72, 113)
+  dừng ở X=130 (hở tai servo 1 mm; thân servo ngồi trên tấm X 116..130, thò 8 mm).
+  KHÔNG dời puli (cơ cấu đồng bộ 2:1 đã kiểm chứng Lệnh 05 — dời puli là thay đổi cơ cấu tay,
+  rủi ro hơn). Trục cam dời Y 85→66 ở vòng 4 để né nắp Mica Làn 1 (X 94..147, Y 90..210,
+  Z 108,5..113,5): đĩa cam Y≤88,5 hở nắp 1,5 mm; tấm đỡ Y≤84 hở nắp 6 mm; servo Y≤82 hở nắp 8 mm.
+- **(c) Tấm trượt vs vách ngăn Làn 1/2 + pin/boss (E1)**: vách ngăn C05-4 (X 146,0..148,5,
+  Y 85..210, Z 60..108). **Tấm dời về Y 81..84** (trước vách làn Y≥85; hở bóng trạm 1 mm,
+  hở bóng chờ 2 mm; mép trái hở vách ngăn 0,5 mm) + **khoét notch góc trên-phải
+  X 186..192 × Z 81..100** cho pin/boss + gá dưới pin đi qua ở pickup (pin X 188..192,
+  boss X 186,5..193,5, gá dưới pin X 187..192, Z 83,1..89,2). Tấm gồm 2 hộp: chính
+  Box(37,28,3) X 149..186, Z 60..88 + dải dưới-phải Box(6,21,3) X 186..192, Z 60..81.
+  **Đỉnh tấm hạ 100→88** (Đoạn 3 chạm đáy tấm ở Z=90,3 tại pickup — tấm cũ Z 60..100 xuyên
+  9,7 mm; đây là va CÓ SẴN từ audit Lệnh 05, tấm cũ cũng chạm); tấm 28 mm vẫn chặn bóng Ø40
+  (đỉnh 88 cao hơn tâm bóng 80 là 8 mm; bóng lăn trên băng Z=60 không thể đội qua).
+  Đóng Z 60..88, mở Z 105..133 (nâng 45 mm, đáy mở hở đỉnh bóng +5,0 mm).
+- **Trụ ray**: 2 trụ Box(2,62,3) X **145,5..147,5 / 194..196**, Y 81..84, Z 56..118 — đặt
+  NGOÀI ống Đoạn 1 (X 148..192, rộng 44 mm), DƯỚI puli đồng bộ (đáy puli Z≥118,5 ở θ=−31°),
+  NGOÀI boss kẹp (X≤193,5 ở pickup): trụ trái hở ống 0,5 mm, hở tường trạm trái 0,5 mm;
+  trụ phải hở boss 0,5 mm, hở ống 2 mm, hở puli 0,5 mm theo Z, hở tường trạm phải
+  (đã dời +1,5 mm) 0,5 mm; đỉnh trụ Z=118 vẫn giữ tấm mở (đáy 105) 13 mm. Tấm có độ rơ
+  ngang 1,5 mm trái + 2 mm phải (trụ không ôm sát mép tấm do ống/puli/boss chiếm chỗ) —
+  vẫn chặn bóng Ø40 (khe lớn nhất 6,5 mm). Hai trụ đứng trên sàn qua 2 **chân bắt sàn**
+  Box(4,5,3,8) Z 56..59 (trái X 145,5..150, phải X 192..196,5, Y 78..86). Hai trụ là
+  công-xôn 62 mm chỉ giằng ở chân — kiểm độ cứng ở bench T2 (cân nhắc trụ dày 4 mm).
+
+### 13.5. Hai phát hiện quan trọng (ghi vào hồ sơ + báo cáo cuối, không tự ý đổi lệnh)
+- **13.5.1. Sai lệch 5 mm trong ánh xạ cổ hạ của nghiên cứu §5** (đệm 15 mm vẫn đúng và an toàn):
+  nghiên cứu ghi cổ hạ C11-2 ở arm-local z −(L+0,5)..−(L+5,0), suy ra đệm 10 mm vẫn chìm
+  −3,00 mm, cần đệm 15 mm (d=27) mới hở +2,0 mm. Nhưng code thật: `armStage3Group.position.z =
+  −(L−185)`, cổ hạ tube-local z −180,5..−185 → arm-local **−(L−4,5)..−L**, mặt trước cổ hạ ở
+  đúng −L (không phải −(L+5)). Bằng chứng: kiểm chứng Lệnh 05 đo bóng vs cổ ống **−8,00 mm
+  hằng số ở d=12** — khớp mặt cổ ở −L (12−20=−8), không khớp −(L+5) (sẽ là −13). Suy ra theo
+  hình học code: d=27 → hở cổ hạ **+7,0 mm** (không phải +2,0), hở mặt miệng ống −(L−5)
+  **+2,0 mm** (hai số trong nghiên cứu bị hoán đổi); d=22 (đệm 10 mm) → hở cổ hạ +2,0 mm.
+  Kết luận: **xây theo đúng lệnh (đệm 15 mm, d=27)** — an toàn theo cả hai cách ánh xạ
+  (≥1,5 mm), không tự ý đổi sang 10 mm. Ghi rõ mâu thuẫn để hội đồng quyết; nếu hội đồng
+  xác nhận ánh xạ code là đúng thì spacer có thể rút về 10 mm ở vòng sau (kéo theo toàn bộ
+  bảng L +5 mm).
+- **13.5.2. Tiếp xúc cam–tấm cổng trượt chưa khớp hình học**: cam ở TRÁI tấm nên KHÔNG tì trực
+  tiếp lên mép tấm được (cần tay đòn follower ngang từ cam qua tấm); đáy cam quét Z 76..121,
+  không tì trực tiếp được lên mép tấm (Z=88 khi đóng → 133 khi mở) — tiếp xúc trực tiếp chỉ
+  khớp nếu trục ở Z≈145. Chi tiết truyền động cam→tấm CHƯA CHỐT, phải quyết ở bench T2
+  (tay đòn follower hoặc dời trục). Dự phòng thanh răng–pinion (module 1,0, 30 răng, S4 quay
+  172°) CHỈ khi cam không qua bench — không làm song song; pinion phải đặt ở trục trái mới
+  (trục phải cũ cũng va puli). Gá S4 thực tế kẹp thân servo (tai bắt vít dọc X 131..133 không
+  bắt được vào tấm ngang) — quyết ở bench T2.
+- **⚠️ Cảnh báo giá S3 (kiểm lại ở bench / CAD review):** tấm giá phải S3 (X 21..41,7) sau khi
+  dời +15X **không còn chồng lên thành ống Đoạn 3** (X ±16) — kiểm lại mép vít ≥3 mm ở bench
+  V-C4 / CAD review trước khi chốt in.
+
+### 13.6. Kiểm tra đã chạy (02/12/2026)
+- `npx tsc --noEmit`: **0 lỗi** (chạy lại sau mỗi đợt sửa lớn, lần cuối sau khi sửa PETG list).
+- `npx vite build`: **pass** (built ~1,7 s; chỉ cảnh báo chunk >500 kB có sẵn).
+- Probe tsx `/tmp/bot3-l06-probe.ts` (import từ `thingbotSpecs.ts`): R01 live khớp mesh — R1 386,1 /
+  R2 373,8 / R3 415,0 / cờ 493,5 (worst 496,5) / khóa 494,8 (worst 497,8) / FIRE 383,6 (worst 386,6);
+  cất 278/281 **KHÔNG đổi** (con lăn −7 vẫn là điểm trước nhất ở θ=0°); (432,−15°) worst 499,7 PASS,
+  không bị kẹp; (435,−15°) bị kẹp về maxL 432,2 (liên động cũ cho qua → worst 502,6 FAIL — lỗi an
+  toàn đã sửa); `checkFlagReleaseInterlock(416,10,3)` allowed, (414,10,3) blocked; roller
+  (283,−31,ball) = false, (339,7,−26,3,ball) = true, (339,7,−28,ball) = false;
+  `flagMaxLengthForHoleMm(204,5/206/210)` = 416/414,5/410,5; `lockMaxLengthForHoleMm(204,5)` = 418.
+- Probe Lmax/limitingFactor + live R01 + mô-men (`/tmp/bot3-l06-lmax.ts`, `/tmp/bot3-l06-torque.ts`,
+  `/tmp/bot3-l06-verify.ts` — chạy trong repo bằng import tuyệt đối; probe đầu ở `/tmp` lỗi
+  `MODULE_NOT_FOUND` do import tương đối, đã sửa): bảng Lmax §13.2, live R01 cờ/khóa/R1/pickup/FIRE,
+  mô-men §13.3, kiểm chứng không-khóa (L=460 ở +11°: 536,0/539,0; ở −35°: tip Z=−53,9).
+- Script SAT Python `sat_lenh06_bot3.py`: **exit 0** (136 dòng output tại `/tmp/bot3-l06-sat.txt`).
+- `npx tsx scripts/audit_cad.ts` — 4 vòng, output tại `/tmp/bot3-l06-audit.txt` (vòng 1),
+  `/tmp/bot3-l06-audit2.txt` (vòng 2), `/tmp/bot3-l06-audit3.txt` (vòng 3),
+  `/tmp/bot3-l06-audit4.txt` (vòng 4, mới nhất):
+  - **Vòng 4 (02/12/2026): §1** — C11 đo 200×32×43 khớp spec err=0,0; **C06 đo 52×111×110**
+    (spec mới {52,111,110} khớp); **C12 đo 48×68×62** (spec mới {48,68,62} khớp); các module
+    khác err ≤0,5. **§2** explode 25/50/75/100% minZ=0,0 PASS. **§3 R01: 7/7 tư thế PASS, live
+    khớp mesh** (stowed 292×278×259; flag 292×493,5×320; pickup 292×278×246; fire 292×383,6×246;
+    R1 292×386,1×246; R2 292×373,8×246; R3 292×415,0×249,5 vs live 248 — lệch 1,5 mm, trong
+    ghi chú cũ "R3 lệch do chi tiết chưa mô hình"); flag planting X=170,0, Y=−205,3 (lệch 0,8 mm
+    tâm lỗ CAD — đã biết), Z=179,6. **§4 collision: 62 va chạm ở cấu hình vận hành + 12 ở
+    EXTREME-MECH** (không tính verdict). Audit là triangle-test thật, ngưỡng 0,45 mm — mọi cặp
+    báo đều xuyên thật >0,45 mm, chỉ in cặp mesh đầu tiên mỗi cặp module.
+  - **Tiến trình va chạm vận hành: 81 (Lệnh 05 baseline / audit vòng 1) → 75 (vòng 2, sau dời
+    cam sang trái + tấm Y 81..84) → 71 (vòng 3, sau hạ đỉnh tấm 88 + trụ ray X 145,5..147,5/
+    192,5..194,5 + chân bắt sàn thay thanh ngang) → 62 (vòng 4, sau dời cam Y→66 + tường phải
+    +1,5 mm + trụ phải 194..196 + dải tấm 6 mm).** Vòng 4 còn **0 cặp liên quan cổng mới**
+    (c06↔c09/c10/c11/c12 và c05↔c06 đều biến mất).
+  - **62 va chạm còn lại đều là cặp CÓ SẴN từ trước** (đội kiểm chứng độc lập phán xét, không tự
+    sửa): c01↔c03 10x, c04↔c05 8x, c04↔c06 8x (đế trạm trái vs tường dốc C04), c07↔c08 9x,
+    c09↔c10 5x, c11↔c12 8x, c12↔c13 3x, **c05↔c09 1x** (vách ngăn Làn 1/2 X 146..148,5 vs ống
+    Đoạn 1 X 148..192 — graze 0,5 mm ở Pickup, ĐÃ CÓ trong audit Lệnh 05, do ống rộng 44 mm
+    vừa khít khe 44 mm giữa vách ngăn 148,5 và vách phải 192,5, lệch tâm 0,5 mm), và các
+    artifact explode (c01↔c04/c05/c06/c07/c14, c03↔c04, c05↔c07). EXTREME-MECH 12 gồm
+    c06↔c10/c11 (tấm vs Đoạn 2/3 ở (283,−35°)) — tư thế không tới được (L=283 > Lmax 268,5
+    ở −35°, bị kẹp; liên động con lăn cấm khi kẹp bóng) — chỉ ghi nhận.
+  - **E1 (SAT lại với cổng trượt mới):** pin/boss + gá dưới pin đi qua notch X 186..192 ×
+    Z 81..100 ở pickup — 0 va chạm cổng mới ở cấu hình vận hành (vòng 4).
+
+### 13.7. Xuất lại STL — XONG 02/12/2026
+Script `docs/che-tao/stl/gen_stl_bot3.py` (322 dòng): thêm helper `cylinder_x` (trục X, cho đĩa
+cam) + 3 hàm Lệnh 06 + nhánh `l06`; giữ nguyên hàm Lệnh 05 làm lịch sử (KHÔNG in file cũ).
+Chạy `python3 gen_stl_bot3.py l06` trong `docs/che-tao/stl/`:
+- `c11-1_ong-doan-3_l06.stl`: **180 facets**, bbox **X −110..90 (200,0) × Y 32,0 × Z 26,0**,
+  thể tích có dấu **+48512,7 mm³** (ống Lệnh 05 180 mm + tấm đệm C11-3 32×26×15, lỗ 20×14,
+  ở X −110..−95, cách đầu ống 5 mm — đúng vị trí cổ hạ C11-2 không có trong file này;
+  L05: 132 facets, 180,0×32,0×26,0).
+- `c12-1_cum-kep_l06.stl`: **264 facets**, bbox **X −26,7..41,7 (68,4) × Y 36,0 × Z 43,0**,
+  thể tích **+11520,3 mm³** (Phương án D + S3 +15X → X tới 41,7; gờ 4,25 mm; má đỡ cờ
+  z −16,09; L05: 264 facets, 53,7×36×43).
+- `c06-3_bo-cong-truot-s4_l06.stl`: **224 facets**, bbox **X 0..106,5 × Y −15,5..29,5 (45,0)
+  × Z 0..110,0**, thể tích **+16842,7 mm³** (tấm notch + 2 trụ ray + 2 chân bắt sàn + đĩa
+  cam Ø45×3 + gá servo trái; hệ STL: X = spec X−90, Y = spec Y−59, Z = spec Z−56; đĩa cam ở
+  vị trí ĐÓNG, tâm lệch +22,5 mm theo +Z so với trục S4; đĩa đặc, KHÔNG khoan lỗ trục —
+  khoan lỗ Ø5 tại điểm lệch tâm 22,5 mm (trên mép đĩa) khi lắp).
+- Kiểm tra bằng script `/tmp/verify_stl.py` (tự viết 02/12/2026, đọc vertices tính bbox) —
+  số trên là đo thật từ file STL.
+- **Lỗi winding phát hiện khi viết `cylinder_x` (02/12/2026):** `cylinder_y` cũ có winding
+  NGƯỢC (thể tích có dấu −1539,1 so với lý thuyết +1570,8 cho trụ r=5 h=20) — boss trong file
+  `c12-1_cum-kep.stl` Lệnh 05 trên đĩa bị ngược hướng (đa số slicer tự sửa, nhưng là lỗi thật).
+  **Đã sửa cả `cylinder_y` và `cylinder_x` mới** (đảo thứ tự tam giác; kiểm lại: cylinder_y
+  +1539,1, cylinder_x +1560,7, box +1000,0 đúng lý thuyết). File Lệnh 05 trên đĩa KHÔNG xuất
+  lại trong nhiệm vụ này — nếu xuất lại Lệnh 05 thì file mới sẽ đúng; ghi chú trong code +
+  `DANH-MUC-PETG.md` §1.
+
+### 13.8. Việc còn lại / còn tắc (ghi rõ, không bịa số)
+- Các gate đo thật giữ nguyên "chưa đo — phải đo thật": V-29 (lỗ cờ 4 núi, ngưỡng toàn hệ
+  204,7 mm), V-1, V-C1, V-C2, V-C4 (bench T1..T5 + gắp 10/10 + giữ cờ 5/5 + đường thả
+  W0→W3 10 lần + khe stFront ở W0 ≥1,5 mm), V-9/V-C8 (quyết S2 4:1/5:1). P0-01: ông chủ
+  deploy lại Vercel (app "Untitled") — không phải việc của đội xây.
+- S2 chưa quyết (chờ V-9 + V-C8); nếu stall < 7,76 kg·cm → đổi 5:1 (để Lệnh 07). Quy tắc
+  `0,4·stall ≥ 4,90·m_tay + 0,87`, tay 456 g → stall ≥ 7,76 kg·cm (số 8,05 cũ là sai số học).
+- Biên mỏng cần đo thật, không làm tròn lên: pickup W0 +1,52 mm; FIRE ống +2,97 mm; R1 góc
+  con lăn biên 0,7°; FIRE góc con lăn biên 0,8°; (432,−15°) R01 biên 0,3 mm.
+- Tiếp xúc cam–tấm CHƯA CHỐT (cần tay đòn follower, bench T2); gá S4 thực tế kẹp thân servo
+  (tai bắt vít dọc không bắt được vào tấm ngang, bench T2); độ cứng 2 trụ ray công-xôn 62 mm
+  (bench T2, cân nhắc trụ dày 4 mm); tấm trượt có độ rơ ngang 1,5 mm trái + 2 mm phải.
+- Câu "lỗ 214 mm → cờ VƯỢT 7,8/9,1 mm worst" trong `che-tao/README.md` §8 mục 5 là số theo
+  L=431 Lệnh 05 — chưa tính lại theo L=416 trong đợt này.
+- Bản master `research_notes/.../concepts_3_mau.md` các hàng §C.3 khác (cờ 442, R3 347…)
+  vẫn là số trước Lệnh 05 — chỉ hàng FIRE được sửa ở Lệnh 06; đồng bộ toàn master thuộc
+  vòng sau nếu hội đồng yêu cầu.
+- Sửa nhỏ đã đóng/kiểm tra lại khi tiện, không chặn: N-P1-18 (giũa góc mép vát C01 ~1 mm,
+  sliver thật <1 mm); N-P1-20 / N-P2-10 / N-P2-11 (đã đóng ở Lệnh 05); N-P2-16 (ghi nhận
+  c07↔c08 khe 0,10 mm).
+
+**Kiểm chứng grep cuối phiên (02/12/2026, toàn `docs/` — chỉ file .md/.csv, không tính tọa độ
+đỉnh trong file .stl):** 0 số cũ còn dùng live trong `docs/che-tao/` và `docs/concepts_3_mau.md`
+— `431`/`433`/`354,7`/`319,8`/`356,4`/`204,6` chỉ còn trong lịch sử có chú thích (lệnh cũ, đoạn
+"Lệnh 05" trong `R01-moi-tu-the.md`/`README.md`/`concepts_3_mau.md`/`BOM-gia-that.md`, và câu
+"lỗ 214 mm" chưa tính lại nêu trên); `446,7` chỉ còn trong lịch sử có chú thích; `56 mảnh` chỉ
+còn trong lịch sử Lệnh 02/03/05 (`BUILD_NOTES §2/§3/§9`, `README.md` dòng 7/11/20) và tên
+export `SUB_PARTS_56` (giữ nguyên có chú thích); `185–250` (tầm FIRE cũ) 0 hit trong `docs/`
+sau đồng bộ (trừ chính câu này và `lenh-cai-tien-06.md` dòng 73 ghi "tầm FIRE cũ … không còn
+đúng"). **Trong đợt đồng bộ này phát hiện thêm 3 chỗ sót ngoài danh sách ban đầu và đã sửa:**
+`che-tao/laser/README-laser.md` (R1 354,7→339,7 + đính chính ống Đoạn 3 38→32 mm N-P1-26),
+`che-tao/lap-trinh-tu-lap.md` (R1 354,7→339,7 ×2 + 2 vấn đề cổng S4 ĐÃ XỬ LÝ Lệnh 06),
+`che-tao/bom/BOM.csv` + `BOM-gia-that.md` (b12 "Đủ 56 mảnh"→"Đủ 57 mảnh" + dòng đồng bộ
+Lệnh 06, PETG +~26,5 cm³ thể tích đặc, tổng 1.337.000₫ không đổi), `che-tao/bom/KHOI-LUONG.md`
+(ghi chú Lệnh 06 ở C06/C11/C12, tổng 2.384 g giữ nguyên chờ cân V-C8).

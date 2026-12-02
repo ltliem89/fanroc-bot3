@@ -287,7 +287,7 @@ export default function App() {
                     // LỆNH 04 (N-P2-05): "unknown" hiện xám "không rõ", không gộp vào cam.
                     backgroundColor: c === "orange" ? "#f97316" : c === "green" ? "#10b981" : "#94a3b8",
                   }}
-                  title={c === "orange" ? "Bóng cam (Chữa cháy)" : c === "green" ? "Bóng xanh (Rãnh núi)" : "Bóng không rõ (TCS đọc 2 lần khác nhau — về Chữa cháy, không tính điểm)"}
+                  title={c === "orange" ? "Bóng cam (Chữa cháy)" : c === "green" ? "Bóng xanh (Rãnh núi)" : "Bóng chưa rõ — lái xác minh bằng mắt (tính điểm theo màu thật + vị trí thật)"}
                 />
               ))}
             </div>

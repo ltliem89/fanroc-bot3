@@ -11,6 +11,19 @@
   **1.337.000₫** (không đổi). N-P2-08 là **báo động giả**: số "11" trong README hồ sơ §5.1
   là số *mảnh mua sẵn* trong bảng 56, không phải tổng số món BOM (BOM có 12 món).
   2 món chưa có giá (b03 cắt laser, b08 mạch ThingBot) giữ nguyên "chưa có giá".
+- **Đồng bộ Lệnh 05 (02/12/2026, agent hồ sơ):** kiểm lại 12/12 món với `BOM_ITEMS` —
+  tổng phần đã có giá không đổi **1.337.000₫**; b03 + b08 vẫn chưa có giá, tổng tuyệt đối
+  vẫn chưa chốt. Hình học Lệnh 05 không đổi món nào: b12 đã có trục thép Ø4 (pin hàm động
+  Phương án D Ø4×24 nằm trong "trục Ø4 (4 đoạn)"); b04 PETG "~480 g dùng thực" vẫn đủ
+  (2 STL mới nhẹ hơn ~11 g vật liệu so với file cũ); b11 đai vòng kín ~946 mm (ước tính,
+  chờ V-C3) không đổi; b07 SG90 ×3 (S3/S4/S5) không đổi.
+- **Đồng bộ Lệnh 06 (02/12/2026, agent xây dựng):** kiểm lại 12/12 món với `BOM_ITEMS` —
+  tổng phần đã có giá không đổi **1.337.000₫**; b03 + b08 vẫn chưa có giá, tổng tuyệt đối
+  vẫn chưa chốt. b12 nay ghi "Đủ 57 mảnh" (thêm tấm đệm C11-3 + 4 vít M3 — vít nằm trong
+  bộ ốc M3 b12); b04 PETG "~480 g dùng thực" vẫn đủ (cuộn 1 kg): thể tích đặc in thêm
+  ~26,5 cm³ (đệm C11-3 8,28 cm³ + c12-1 +1,38 cm³ + cổng trượt c06-3 16,84 cm³ — khối
+  bao cũ 16,90 cm³ KHÔNG in nên không tính; chưa tính infill/wall — cân thật V-C8);
+  b07 SG90 ×3 (S3/S4/S5) không đổi; b11 đai ~946 mm không đổi.
 - **DXF đã đủ 7 tấm** (Lệnh 03): b03 ghi "7 tấm DXF" — nay đã có đủ 7 file DXF trong
   [laser/](../laser/) (`sheet_c01_1`, `sheet_c01_4`, `sheet_c01_3`, `sheet_c04_1`,
   `sheet_c05_u`, `sheet_c07_1`, `sheet_c14_1`), sinh từ đúng số `LASER_SHEETS`.
@@ -33,7 +46,7 @@
 | b09 | C04-TCS | Cảm biến màu TCS3200 (module GY-31) | Điện tử & Pin | GY-31 | 31×31 mm | 1 | cái | 65.000 | 65.000 | Đọc ngang 15±2 mm |
 | b10 | C14-BAT | Pin Li-ion 18650 (2 cell 2S 7,4V/8,4V) + hộp pin + công tắc + còi | Điện tử & Pin | 18650 + phụ kiện | 2 cell + đế 2S | 1 | bộ | 155.000 | 155.000 | Đúng luật 2 cell 18650 |
 | b11 | C03-RUB | Ống/tấm cao su bọc con lăn dày 5 mm + dây đai PVC băng tải + dây đai M3 | Vật tư cơ khí & Ốc M3 | Cao su + PVC + PTFE | Bọc Ø34→Ø44 + đai vòng kín ~946 mm (ước tính, chờ V-C3) | 1 | bộ | 95.000 | 95.000 | Gồm băng trượt PTFE 0,3 mm cho tay — Lệnh 04: đai ~946 mm = 2×441,71 + π×20 (2 nửa vòng puli Ø20); số cũ "đai 450 mm" không rõ là đại lượng nào nên BỎ — 441,71 mm là đường bóng, không phải chu vi đai |
-| b12 | HW-M3 | Trục thép Ø6 (2 đoạn), trục Ø4 (4 đoạn), bạc đạn 606ZZ ×4, bộ ốc vít M3×10/12/16/20/30 + ecu cài (60 bộ) + bi đỡ sau ×2 | Vật tư cơ khí & Ốc M3 | Inox 304 / Thép | Đủ 56 mảnh | 1 | bộ | 120.000 | 120.000 | Bổ sung đủ ốc M3 theo tọa độ DXF |
+| b12 | HW-M3 | Trục thép Ø6 (2 đoạn), trục Ø4 (4 đoạn), bạc đạn 606ZZ ×4, bộ ốc vít M3×10/12/16/20/30 + ecu cài (60 bộ) + bi đỡ sau ×2 | Vật tư cơ khí & Ốc M3 | Inox 304 / Thép | Đủ 57 mảnh | 1 | bộ | 120.000 | 120.000 | Bổ sung đủ ốc M3 theo tọa độ DXF |
 
 ## 2. Tổng phần đã có giá (TẠM TÍNH — không phải tổng tuyệt đối)
 
