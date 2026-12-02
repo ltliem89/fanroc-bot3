@@ -22,6 +22,20 @@ import {
 import { buildModelCRobot } from "../src/three/geometryBuilders";
 import { RobotMaterialLibrary } from "../src/three/materials";
 
+/**
+ * LỆNH 04 (N-P2-04): visibility HIỆU DỤNG — duyệt cả chuỗi parent. Box3.expandByObject
+ * và o.visible đơn lẻ KHÔNG kiểm visibility của parent: cờ ẩn (flagGroup.visible=false)
+ * vẫn bị đo ở pickup/R1/R2/R3 (R1 đo thừa thành 338,3 thay vì 322,5 mm).
+ */
+function isEffectivelyVisible(o: THREE.Object3D): boolean {
+  let c: THREE.Object3D | null = o;
+  while (c) {
+    if (!c.visible) return false;
+    c = c.parent;
+  }
+  return true;
+}
+
 function createDummyMaterials(): RobotMaterialLibrary {
   const mat = new THREE.MeshStandardMaterial();
   const phys = new THREE.MeshPhysicalMaterial();
@@ -94,7 +108,7 @@ function measureModuleGeometry(group: THREE.Group) {
   const meshBoxes: Array<{ mesh: THREE.Mesh; box: THREE.Box3 }> = [];
 
   group.traverse((obj) => {
-    if ((obj as THREE.Mesh).isMesh && obj.visible) {
+    if ((obj as THREE.Mesh).isMesh && isEffectivelyVisible(obj)) {
       const m = obj as THREE.Mesh;
       if (m.name === "gripperBallMesh") return;
       const mb = new THREE.Box3().setFromObject(m);
@@ -210,10 +224,10 @@ function applyRobotState(
   );
   model.animated.flagGroup.visible = hasFlag;
 
-  // Khép/mở hàm kẹp
-  const jawAngle = gripperOpen * 0.42;
-  model.animated.jawLeft.rotation.y = -jawAngle;
-  model.animated.jawRight.rotation.y = jawAngle;
+  // Khép/mở hàm kẹp — LỆNH 04 (N-P0-06): ĐẢO DẤU như CadViewport + đồng bộ hệ số 0,42 → 0,48.
+  const jawAngle = gripperOpen * 0.48;
+  model.animated.jawLeft.rotation.y = jawAngle;
+  model.animated.jawRight.rotation.y = -jawAngle;
 
   // Áp dụng explodeOffset (đảm bảo không đẩy chi tiết xuống dưới Z=0!)
   model.moduleGroups.forEach((group, id) => {
@@ -248,7 +262,7 @@ function scanCollisions(
     const list: THREE.Mesh[] = [];
     if (g.visible) {
       g.traverse((o) => {
-        if ((o as THREE.Mesh).isMesh && o.visible) {
+        if ((o as THREE.Mesh).isMesh && isEffectivelyVisible(o)) {
           if (o === model.animated.gripperBallMesh) return;
           list.push(o as THREE.Mesh);
         }
@@ -351,7 +365,7 @@ function main() {
     const robotBox = new THREE.Box3();
     model.moduleGroups.forEach((g) => {
       g.traverse((o) => {
-        if ((o as THREE.Mesh).isMesh && o.visible && o !== model.animated.gripperBallMesh) {
+        if ((o as THREE.Mesh).isMesh && isEffectivelyVisible(o) && o !== model.animated.gripperBallMesh) {
           robotBox.expandByObject(o);
         }
       });
@@ -394,8 +408,9 @@ function main() {
     { label: "Explode 25%", ef: 0.25, L: 185, tilt: 0, grip: 0, flag: true },
     { label: "Explode 50%", ef: 0.5, L: 185, tilt: 0, grip: 0, flag: true },
     { label: "Explode 75%", ef: 0.75, L: 185, tilt: 0, grip: 0, flag: true },
-    { label: "Pose Pickup (L=204, -31°)", ef: 0, L: 204, tilt: -31, grip: 0.3, flag: false },
-    { label: "Pose R3 (L=349.4, -9.1°)", ef: 0, L: 349.4, tilt: -9.1, grip: 0.75, flag: false },
+    { label: "Pose Pickup (L=204,6, -30,0°)", ef: 0, L: 204.6, tilt: -30, grip: 0, flag: false }, // LỆNH 04: grip=0 (cũ 0,3) — kẹp PHẢI ĐÓNG trong khe trạm 44 mm (mở ra va vách, xem BUILD_NOTES §11); sim tiếp cận trạm ở open=0.
+    { label: "Pose R1 (L=308,2, -30,7°)", ef: 0, L: 308.2, tilt: -30.7, grip: 0.75, flag: false },
+    { label: "Pose R3 (L=356,4, -8,6°)", ef: 0, L: 356.4, tilt: -8.6, grip: 0.75, flag: false },
     { label: "Pose Flag (L=431, +10.3°)", ef: 0, L: 431, tilt: 10.3, grip: 0, flag: true },
   ];
 

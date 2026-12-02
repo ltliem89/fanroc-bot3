@@ -30,6 +30,8 @@ export default function App() {
 
   const [simPlaying, setSimPlaying] = useState(false);
   const [simStatus, setSimStatus] = useState<SimulationStatus | null>(null);
+  // LỆNH 03 (F): lệnh PS2 cho mô phỏng theo sự kiện — bộ đếm tăng mỗi lần bấm nút ở BottomControlDock.
+  const [simCommand, setSimCommand] = useState({ resyncQueue: 0, releaseFlag: 0 });
 
   const [showArena, setShowArena] = useState(true);
   const [showR01Box, setShowR01Box] = useState(false);
@@ -144,6 +146,7 @@ export default function App() {
           cameraTrigger={cameraTrigger}
           kinematics={kinematics}
           simPlaying={simPlaying}
+          simCommand={simCommand}
           showArena={showArena}
           showR01Box={showR01Box}
           showDimensions={showDimensions}
@@ -251,7 +254,7 @@ export default function App() {
         </nav>
       </header>
 
-      {/* Compact Top-Left Simulation Phase Strip (only visible while running 24s demo cycle) */}
+      {/* Compact Top-Left Simulation Phase Strip (only visible while event-driven sim is running) */}
       {simPlaying && simStatus && (
         <div className="fixed top-[72px] left-5 z-20 max-w-md bg-white/95 border border-slate-300 rounded-xl px-3.5 py-2.5 shadow-sm text-xs space-y-1.5">
           <div className="flex items-center justify-between gap-3">
@@ -271,7 +274,7 @@ export default function App() {
                 {String(simStatus.matchClockS % 60).padStart(2, "0")} / 03:00
               </span>
             </span>
-            <span className="text-slate-400">vòng demo 24 s (lặp)</span>
+            <span className="text-slate-400">mô phỏng theo sự kiện · băng 35 mm/s</span>
           </div>
           <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200 text-[11px]">
             <span className="text-slate-500">Hàng đợi FIFO (TCS3200):</span>
@@ -281,12 +284,26 @@ export default function App() {
                   key={idx}
                   className="inline-block w-3 h-3 rounded-full border border-slate-300"
                   style={{
-                    backgroundColor: c === "orange" ? "#f97316" : "#10b981",
+                    // LỆNH 04 (N-P2-05): "unknown" hiện xám "không rõ", không gộp vào cam.
+                    backgroundColor: c === "orange" ? "#f97316" : c === "green" ? "#10b981" : "#94a3b8",
                   }}
-                  title={c === "orange" ? "Bóng cam (Chữa cháy)" : "Bóng xanh (Rãnh núi)"}
+                  title={c === "orange" ? "Bóng cam (Chữa cháy)" : c === "green" ? "Bóng xanh (Rãnh núi)" : "Bóng không rõ (TCS đọc 2 lần khác nhau — về Chữa cháy, không tính điểm)"}
                 />
               ))}
             </div>
+          </div>
+          <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200 text-[11px]">
+            <span className="text-slate-500">
+              Đã đặt thật:{" "}
+              <span className="font-semibold text-slate-900">{simStatus.placedGreen ?? 0} xanh</span>
+              {" · "}
+              <span className="font-semibold text-slate-900">{simStatus.placedOrange ?? 0} cam</span>
+              {simStatus.flagPlanted ? " · Cờ đã cắm" : " · Cờ chưa cắm"}
+              {simStatus.jammed ? " · ⚠ KẸT ở cửa S4" : ""}
+            </span>
+            <span className="font-mono-tabular font-semibold text-slate-900">
+              {simStatus.scorePts ?? 0}đ / 95đ
+            </span>
           </div>
         </div>
       )}
@@ -306,6 +323,8 @@ export default function App() {
         onSelectPose={handleSelectPose}
         simPlaying={simPlaying}
         onToggleSim={handleToggleSim}
+        onResyncQueue={() => setSimCommand((c) => ({ ...c, resyncQueue: c.resyncQueue + 1 }))}
+        onReleaseFlag={() => setSimCommand((c) => ({ ...c, releaseFlag: c.releaseFlag + 1 }))}
         showArena={showArena}
         onToggleArena={() => setShowArena((v) => !v)}
         showR01Box={showR01Box}

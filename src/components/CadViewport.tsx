@@ -9,12 +9,18 @@ import {
   clampSafeArmLength,
   KinematicsState,
   MODEL_C_MODULES,
+  POSE_PRESETS,
   SPEC_C,
 } from "../data/thingbotSpecs";
 import {
   buildModelCRobot,
+  BALL_PATH_PILE_S,
   MM,
-  sampleBallPathWorld,
+  RACETRACK_TOTAL_BELT_MM,
+  sampleBallTrackWorld,
+  toWorldX,
+  toWorldY,
+  toWorldZ,
 } from "../three/geometryBuilders";
 import { createRobotMaterials } from "../three/materials";
 import { createProceduralTextures } from "../three/textures";
@@ -23,11 +29,19 @@ export interface SimulationStatus {
   phaseLabel: string;
   phaseDetail: string;
   progressPct: number;
-  /** Đồng hồ trận 180 s (§C.5, P1-10): đếm thời gian mô phỏng đang chạy, vòng lặp 0..180 s. */
+  /** Đồng hồ trận 180 s (§C.5, P1-10): đếm thời gian mô phỏng đang chạy, dừng ở 180 s (không lặp). */
   matchClockS: number;
-  fifoQueue: Array<"orange" | "green">;
+  fifoQueue: Array<"orange" | "green" | "unknown">;
   liveL: number;
   liveTilt: number;
+  /** LỆNH 03 (F): số bóng đã đặt thật (theo vị trí, không theo mốc thời gian). */
+  placedGreen?: number;
+  placedOrange?: number;
+  flagPlanted?: boolean;
+  /** Bóng đang chờ ở cửa S4 quá 3 s (kẹt/chờ — không đi xuyên). */
+  jammed?: boolean;
+  /** Điểm trực tiếp: cờ (20, 40 khi đủ 3 rãnh xanh) + rãnh xanh + bóng cam. */
+  scorePts?: number;
 }
 
 interface CadViewportProps {
@@ -36,6 +50,8 @@ interface CadViewportProps {
   cameraTrigger: number;
   kinematics: KinematicsState;
   simPlaying: boolean;
+  /** LỆNH 03 (F): lệnh PS2 từ BottomControlDock — bộ đếm tăng mỗi lần bấm nút. */
+  simCommand: { resyncQueue: number; releaseFlag: number };
   showArena: boolean;
   showR01Box: boolean;
   showDimensions: boolean;
@@ -61,7 +77,6 @@ const CAMERA_PRESETS: Record<
 };
 
 // Scratch math objects at module scope (Zero GC inside render loop)
-const _vec3 = new THREE.Vector3();
 const _targetCamPos = new THREE.Vector3();
 const _targetControlsLook = new THREE.Vector3();
 const _rayMouse = new THREE.Vector2();
@@ -87,6 +102,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
   cameraTrigger,
   kinematics,
   simPlaying,
+  simCommand,
   showArena,
   showR01Box,
   showDimensions,
@@ -106,6 +122,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
     explodeFactor,
     kinematics,
     simPlaying,
+    simCommand,
     showArena,
     showR01Box,
     showDimensions,
@@ -119,6 +136,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
     explodeFactor,
     kinematics,
     simPlaying,
+    simCommand,
     showArena,
     showR01Box,
     showDimensions,
@@ -353,10 +371,111 @@ export const CadViewport: React.FC<CadViewportProps> = ({
     let curArmTilt = 0;
     let curGripperOpen = 0;
     let curGateOpen = 0;
-    let simTime = 0;
-    let matchClockS = 0; // Đồng hồ trận 180 s (§C.5) — đếm riêng với vòng demo cơ cấu 24 s
+    // --- LỆNH 03 (F): TRẠNG THÁI MÔ PHỎNG THEO SỰ KIỆN (không theo mốc thời gian) ---
+    // Nhịp băng THẬT: 35 mm/s (~12,6 s/vòng cho đường bóng 441,71 mm con lăn→trạm với cua U R=25).
+    let matchClockS = 0; // Đồng hồ trận 180 s (§C.5) — chỉ đếm thời gian, dừng ở 180 s, không lặp
     let lastSimReportTime = 0;
     let wasSimPlaying = false;
+    let simStarted = false;
+    type SimPhase = "flag" | "intake" | "pickup" | "place" | "done";
+    type SimBallState = "pile" | "fetch" | "intake" | "belt" | "waiting" | "station" | "inGripper" | "placed";
+    interface SimBallRt {
+      ballId: number;
+      color: "orange" | "green";
+      sMm: number; // vị trí dọc tuyến: -203,17 (đống) .. 308,54 (trạm chờ) — tham số hóa theo độ dài cung (LỆNH 04)
+      state: SimBallState;
+      reads: number; // số lần TCS3200 đã đọc (0/1/2)
+      readAtS: number; // sMm lúc đọc lần 1 (đọc lần 2 khi bóng đi thêm 6 mm)
+      readColor: "orange" | "green" | "unknown" | null;
+      fifoSeq: number; // thứ tự qua cảm biến (để đồng bộ lại FIFO)
+      /** LỆNH 04 (N-P1-09): bóng "mờ màu" — 2 lần đọc TCS không khớp -> "không rõ". */
+      ambiguous: boolean;
+      /** LỆNH 04 (N-P2-07): bóng đang lăn từ đống tới đầu khe — điểm xuất phát + tiến độ 0..1. */
+      fetchFrom: [number, number];
+      fetchT: number;
+      /** LỆNH 04 (N-P1-11): bóng có di chuyển trong tick vừa rồi không (để phát hiện kẹt thật). */
+      movedThisTick: boolean;
+    }
+    const BELT_SPEED_MM_S = 35; // ~12,6 s/vòng cho đường bóng 441,71 mm — nhịp thật, không ép 1,5–2,5 s
+    const BALL_SPACING_MM = 60; // khoảng cách tối thiểu giữa 2 bóng trên tuyến (Ø40 + 20 mm hở)
+    const SENSOR_S_MIN = -2; // cửa sổ đọc TCS3200: s ∈ [-2, 26] (progress 0..0,085)
+    const SENSOR_S_MAX = 26;
+    const GATE_OPEN_S = 295; // S4 chỉ mở khi bóng tới đây VÀ trạm trống VÀ tay không ở trạm
+    const STATION_S = RACETRACK_TOTAL_BELT_MM; // 308,54 — trạm chờ
+    // Đống bóng lượt 1: sàn trống bên trái núi (X<40, ngoài bậc núi) — vị trí tĩnh cũ
+    // (X 90..166, Y -55..-99) CHÌM TRONG bậc núi R2, đã dời ra đây. Bóng vào khe hút bằng
+    // bước nhảy trừu tượng (mô phỏng không mô hình xe chạy tới đống — xem TIMELINE_180S bước 4).
+    const PILE_SPOTS: Array<[number, number]> = [
+      [-95, -35], [-50, -35], [-5, -35],
+      [-95, -80], [-50, -80], [-5, -80],
+      [-95, -125], [-50, -125],
+    ];
+    let simPhase: SimPhase = "flag";
+    let flagFallT = -1; // -1 = chưa rơi; 0..1 = đang rơi (0,9 s cho 49,6 mm)
+    let flagHeld = true;
+    let flagPlantedSim = false;
+    let fifo: Array<{ ballId: number; color: "orange" | "green" | "unknown" }> = [];
+    let fifoSeqCounter = 0;
+    let greenPlaced = 0;
+    let orangePlaced = 0;
+    let fireCount = 0; // số bóng đang nằm trong Khu Chữa Cháy (kể cả bóng đọc không rõ — không tính điểm)
+    let nextGrooveIdx = 0; // 0=R1, 1=R2, 2=R3
+    let ballInGripperId = -1;
+    let placeTargetId: "r1" | "r2" | "r3" | "fire_zone" = "r1";
+    let jamSeconds = 0;
+    let simNote = "";
+    let buzzerNote = "";
+    let lastCmdResync = 0;
+    let lastCmdRelease = 0;
+    let ballRt: SimBallRt[] = [];
+    const resetSim = () => {
+      matchClockS = 0;
+      simPhase = "flag";
+      flagFallT = -1;
+      flagHeld = true;
+      flagPlantedSim = false;
+      fifo = [];
+      fifoSeqCounter = 0;
+      greenPlaced = 0;
+      orangePlaced = 0;
+      fireCount = 0;
+      nextGrooveIdx = 0;
+      ballInGripperId = -1;
+      placeTargetId = "r1";
+      jamSeconds = 0;
+      simNote = "";
+      buzzerNote = "";
+      // Trạng thái khởi tạo = đúng cảnh 3D đã dựng: 4 bóng đầu ĐÃ qua cảm biến (s=35..290,
+      // đều nằm sau cửa sổ đọc) nên vào thẳng FIFO theo thứ tự qua cảm biến (s giảm dần);
+      // 4 bóng còn lại ở đống, vào khe từng quả một khi cửa vào trống.
+      const initS = [290, 240, 190, 35];
+      ballRt = built.animated.simBalls.map((b, i) => {
+        if (i < 4) {
+          fifoSeqCounter += 1;
+          fifo.push({ ballId: i, color: b.color });
+          return { ballId: i, color: b.color, sMm: initS[i], state: "belt" as SimBallState, reads: 2, readAtS: 0, readColor: b.color, fifoSeq: fifoSeqCounter, ambiguous: false, fetchFrom: PILE_SPOTS[i], fetchT: 0, movedThisTick: true };
+        }
+        // LỆNH 04 (N-P1-09): ballId 5 (cam) là bóng "mờ màu" — mô hình lỗi cảm biến xác định
+        // (1/8 bóng): 2 lần đọc TCS không khớp -> "không rõ" + còi, đưa về Chữa Cháy, −5đ.
+        return { ballId: i, color: b.color, sMm: BALL_PATH_PILE_S, state: "pile" as SimBallState, reads: 0, readAtS: 0, readColor: null, fifoSeq: 0, ambiguous: i === 5, fetchFrom: PILE_SPOTS[i], fetchT: 0, movedThisTick: true };
+      });
+      built.animated.simBalls.forEach((b, i) => {
+        b.mesh.visible = true;
+        if (i < 4) {
+          sampleBallTrackWorld(initS[i], b.mesh.position);
+          b.progress = initS[i] / RACETRACK_TOTAL_BELT_MM;
+        } else {
+          const [px, py] = PILE_SPOTS[i];
+          b.mesh.position.set(toWorldX(px), toWorldY(20), toWorldZ(py));
+          b.progress = -1;
+        }
+      });
+      built.animated.scoredBalls.r1.visible = false;
+      built.animated.scoredBalls.r2.visible = false;
+      built.animated.scoredBalls.r3.visible = false;
+      built.animated.scoredBalls.fire.forEach((fb) => { fb.visible = false; });
+      built.animated.plantedFlag.visible = false;
+    };
 
     // Cloned per-module material cache for clean highlight/dim/X-ray
     // Each mesh gets its own material clone only once so we can highlight/dim cleanly
@@ -516,128 +635,295 @@ export const CadViewport: React.FC<CadViewportProps> = ({
 
       if (st.simPlaying) {
         wasSimPlaying = true;
-        simTime = (simTime + dt) % 24.0; // Vòng demo cơ cấu 24 s (lặp) — KHÔNG phải timeline trận 180 s (§C.5); đồng hồ trận đếm riêng ở matchClockS
-        matchClockS = (matchClockS + dt) % 180; // Đồng hồ trận 180 s (§C.5, P1-10)
 
-        let phaseLabel = "";
-        let phaseDetail = "";
-        let showR1 = false;
-        let showR2 = false;
-        let showR3 = false;
-        let showFireCount = 0;
+        // =====================================================================
+        // LỆNH 03 (F) — MÔ PHỎNG THEO SỰ KIỆN (event-driven), KHÔNG theo mốc thời gian.
+        // Bỏ vòng demo 24 s lặp cũ: mọi chuyển động xảy ra khi điều kiện sự kiện đủ —
+        // tay tới tư thế -> kẹp đóng/mở -> bóng đi -> TCS3200 đọc 2 lần -> FIFO ->
+        // S4 mở -> gắp -> đặt đúng rãnh. Đồng hồ trận 180 s (§C.5) chỉ đếm thời gian,
+        // dừng ở 180 s, không lái pha. Nhịp băng THẬT 35 mm/s (~12,6 s/vòng cho đường
+        // bóng 441,71 mm con lăn→trạm với cua U R=25) — KHÔNG ép về 1,5–2,5 s. Lượt 1 đầy 8 bóng
+        // (3 xanh + 5 cam, theo §C.5). Bóng kẹt hiện trạng thái chờ, không đi xuyên.
+        // =====================================================================
+        if (!simStarted) {
+          resetSim();
+          simStarted = true;
+        }
+        flagPlanted = flagPlantedSim;
+        flagInGripper = flagHeld;
+        ballInGripper = ballInGripperId >= 0 ? ballRt[ballInGripperId].color : "none";
 
-        if (simTime < 4.5) {
-          // PHASE 1: Cắm cờ đỉnh núi — tư thế CAD hiệu chỉnh §4.6 (L_gốc=431, S2=+10,3°, lỗ CAD -204,5 CHỜ V-29)
-          phaseLabel = "Pha 1/5 · Cắm cờ đỉnh núi (L=431, +10,3°)";
-          phaseDetail =
-            "Liên động: S2 nâng +10,3° trước khi S1 duỗi 3 đoạn (chồng lấn ≥40 mm/khớp); S3 CHỈ mở khi L≥430 và S2 ∈ +11°±3° (liên động nhả cờ R-C6), thả cờ vào lỗ Ø45.";
-          targetTilt = 10.3;
-          targetL = simTime < 1.2 ? 185 : 431;
-          // Liên động nhả cờ thực thi trong code (P0-15): kẹp KHÔNG mở khi chưa đủ L/góc
-          targetGrip =
-            simTime > 3.2 && checkFlagReleaseInterlock(curArmL, curArmTilt).allowed ? 0.9 : 0.0;
-          flagInGripper = simTime <= 3.3;
-          flagPlanted = simTime > 3.3;
-          ballInGripper = "none";
-        } else if (simTime < 9.5) {
-          // PHASE 2: Hút gầm + Dốc 30° + Đọc màu TCS3200 FIFO + Băng Racetrack M4
-          phaseLabel = "Pha 2/5 · Hút gầm M3 → Đọc màu FIFO → Racetrack M4";
-          phaseDetail =
-            "Con lăn Ø44 cuốn bóng qua khe gầm 46 mm → dốc 30° → TCS3200 đọc ngang 15±2 mm 2 lần/bóng → Làn 1 → cua U (R=25 đề xuất — CHỜ DUYỆT) → Làn 2 → Trạm chờ.";
-          targetTilt = 0;
-          targetL = 185;
-          targetGrip = 0.5;
-          targetGate = simTime > 8.6 ? 1 : 0;
-          flagInGripper = false;
-          flagPlanted = true;
-          ballInGripper = "none";
-          rollerSpinSpeed = 9.5;
-          beltSpeed = 0.22;
-        } else if (simTime < 13.5) {
-          // PHASE 3: Gắp bóng xanh Trạm chờ (204, -31°) -> Đặt R1 CAD (295,1, -32,8°)
-          phaseLabel = "Pha 3/5 · Gắp bóng Trạm chờ → Đặt Rãnh R1 (+5đ)";
-          phaseDetail =
-            "S4 ĐÓNG suốt lúc tay ở trong trạm (P1-09 — không bao giờ mở khi tay đang gắp); tay gắp tại L=204, −31° rồi duỗi ra R1 (L=295,1, −32,8°, tâm bóng Z=25 theo đáy rãnh CAD).";
-          flagInGripper = false;
-          flagPlanted = true;
-          if (simTime < 11.2) {
-            targetTilt = -31;
-            targetL = 204;
-            targetGrip = simTime < 10.4 ? 0.85 : 0.05;
-            targetGate = 0; // S4 KHÔNG bao giờ mở khi tay đang ở trong trạm (§C.2(e), P1-09)
-            ballInGripper = simTime >= 10.4 ? "green" : "none";
-          } else {
-            targetTilt = -32.8;
-            targetL = 295.1;
-            targetGrip = simTime > 12.7 ? 0.85 : 0.05;
-            ballInGripper = simTime <= 12.7 ? "green" : "none";
-            showR1 = simTime > 12.7;
-          }
-        } else if (simTime < 17.2) {
-          // PHASE 4: Đặt bóng xanh R2 CAD (326,3, -15,1°) -> R3 CAD (349,4, -9,1°) mở khóa cờ 40đ!
-          phaseLabel = "Pha 4/5 · Đặt Rãnh R2 (+10đ) & Rãnh R3 (+15đ → Cờ 40đ)";
-          phaseDetail =
-            "Tay vươn L=326,3 (−15,1°) đặt R2 và L=349,4 (−9,1°) đặt R3 (đáy rãnh CAD Z=80/110, độ võng ≤5 mm), mở khóa nhân đôi điểm cờ 20đ → 40đ.";
-          flagInGripper = false;
-          flagPlanted = true;
-          showR1 = true;
-          if (simTime < 15.3) {
-            targetTilt = -15.1;
-            targetL = 326.3;
-            targetGrip = simTime > 14.7 ? 0.85 : 0.05;
-            ballInGripper = simTime <= 14.7 ? "green" : "none";
-            showR2 = simTime > 14.7;
-          } else {
-            targetTilt = -9.1;
-            targetL = 349.4;
-            targetGrip = simTime > 16.5 ? 0.85 : 0.05;
-            ballInGripper = simTime <= 16.5 ? "green" : "none";
-            showR2 = true;
-            showR3 = simTime > 16.5;
-          }
-        } else {
-          // PHASE 5: Thả bóng cam vào Khu Chữa Cháy (L=230, -28°) & thu về Cất
-          phaseLabel = "Pha 5/5 · Thả bóng cam Khu Chữa Cháy (+5đ/bóng)";
-          phaseDetail =
-            "Tay thụt ngắn L=230, góc −28° mở kẹp ở Z thấp thả bóng cam vào ô sàn Chữa Cháy, sau đó thu gọn về L=185 mm.";
-          flagInGripper = false;
-          flagPlanted = true;
-          showR1 = true;
-          showR2 = true;
-          showR3 = true;
-          beltSpeed = 0.14;
-          if (simTime < 21.5) {
-            targetTilt = -28;
-            targetL = 230;
-            targetGrip = simTime > 19.6 ? 0.9 : 0.05;
-            ballInGripper = simTime <= 19.6 ? "orange" : "none";
-            showFireCount = simTime > 19.6 ? 3 : 2;
-          } else {
-            targetTilt = 0;
-            targetL = 185;
-            targetGrip = 0.1;
-            ballInGripper = "none";
-            showFireCount = 3;
+        // Lệnh PS2 từ BottomControlDock (App chuyển qua prop simCommand).
+        if (st.simCommand.resyncQueue !== lastCmdResync) {
+          lastCmdResync = st.simCommand.resyncQueue;
+          fifo = ballRt
+            .filter((b) => b.reads === 2 && (b.state === "belt" || b.state === "waiting" || b.state === "station"))
+            .sort((a, b) => a.fifoSeq - b.fifoSeq)
+            .map((b) => ({ ballId: b.ballId, color: b.readColor as "orange" | "green" | "unknown" }));
+          simNote = `Đã đồng bộ lại FIFO từ bóng đang trên băng: ${fifo.length} bóng chờ gắp.`;
+        }
+        if (st.simCommand.releaseFlag !== lastCmdRelease) {
+          lastCmdRelease = st.simCommand.releaseFlag;
+          if (!flagHeld) {
+            simNote = "Cờ đã cắm — nút “nhả cờ riêng” không còn tác dụng.";
+          } else if (simPhase !== "flag") {
+            simPhase = "flag";
+            simNote = "PS2: nhả cờ riêng — tay quay về tư thế cắm cờ để nhả.";
           }
         }
 
-        built.animated.scoredBalls.r1.visible = showR1;
-        built.animated.scoredBalls.r2.visible = showR2;
-        built.animated.scoredBalls.r3.visible = showR3;
-        built.animated.scoredBalls.fire.forEach((fb, i) => {
-          fb.visible = i < showFireCount;
-        });
+        matchClockS += dt;
+
+        const flagPose = POSE_PRESETS.find((p) => p.id === "flag")!;
+        const pickupPose = POSE_PRESETS.find((p) => p.id === "pickup")!;
+        const groovePoses = [
+          POSE_PRESETS.find((p) => p.id === "r1")!,
+          POSE_PRESETS.find((p) => p.id === "r2")!,
+          POSE_PRESETS.find((p) => p.id === "r3")!,
+        ];
+        const firePose = POSE_PRESETS.find((p) => p.id === "fire_zone")!;
+        const armArrived = (L: number, tilt: number) =>
+          Math.abs(curArmL - L) < 3 && Math.abs(curArmTilt - tilt) < 1.5;
+        const stationBall = ballRt.find((b) => b.state === "station");
+
+        let phaseLabel = "";
+        let phaseDetail = "";
+
+        if (matchClockS >= 180 && simPhase !== "done") simPhase = "done";
+
+        if (simPhase === "flag") {
+          phaseLabel = "Pha 1/5 · Cắm cờ đỉnh núi (L=431, +10,3°)";
+          targetTilt = flagPose.armTiltDeg;
+          targetL = flagPose.armLengthMm;
+          if (flagFallT >= 0) {
+            // Cờ đang rơi có chuyển động (P2-11): 49,6 mm trong 0,9 s.
+            flagFallT = Math.min(1, flagFallT + dt / 0.9);
+            targetGrip = 0.9;
+            if (flagFallT >= 1) {
+              flagHeld = false;
+              flagPlantedSim = true;
+              flagPlanted = true;
+              flagInGripper = false;
+              simPhase = "intake";
+            }
+            phaseDetail = "Cờ đang RƠI vào lỗ Ø45: 49,6 mm (19,6 mm trên miệng lỗ Z=160 + 30 mm trong lỗ sâu 30 mm).";
+          } else if (armArrived(flagPose.armLengthMm, flagPose.armTiltDeg)) {
+            const inter = checkFlagReleaseInterlock(curArmL, curArmTilt);
+            if (inter.allowed) {
+              targetGrip = 0.9;
+              if (curGripperOpen > 0.7) flagFallT = 0;
+              phaseDetail = "Đủ điều kiện nhả cờ — S3 đang mở, cờ sắp rơi vào lỗ (lệch tâm 0,8 mm — chờ V-29).";
+            } else {
+              targetGrip = 0;
+              phaseDetail = inter.reason;
+            }
+          } else {
+            targetGrip = 0;
+            phaseDetail = "Liên động: S2 nâng +10,3° trước khi S1 duỗi; S3 CHỈ mở khi L≥430 và S2 ∈ +11°±3°.";
+          }
+        } else if (simPhase === "intake") {
+          phaseLabel = "Pha 2/5 · Hút gầm M3 → Đọc màu TCS3200 FIFO → Racetrack M4";
+          targetTilt = 0;
+          targetL = SPEC_C.armStowedLength;
+          targetGrip = 0;
+          if (stationBall && fifo.length > 0) simPhase = "pickup";
+          const jamTxt = jamSeconds > 3
+            ? "KẸT THẬT: bóng dẫn đầu không di chuyển trong lúc băng chạy và cửa S4 đang mở — kiểm tra trạm/cửa, bóng KHÔNG đi xuyên. "
+            : "";
+          phaseDetail = `${jamTxt}Băng chạy 35 mm/s (~12,6 s/vòng, đường bóng 441,71 mm) · FIFO ${fifo.length} bóng chờ gắp · Đã đặt: ${greenPlaced} xanh / ${orangePlaced} cam · S4 chỉ mở ~1 bóng/lần khi trạm trống và tay không ở trạm.`;
+        } else if (simPhase === "pickup") {
+          phaseLabel = "Pha 3/5 · Gắp bóng Trạm chờ";
+          targetTilt = pickupPose.armTiltDeg;
+          targetL = pickupPose.armLengthMm;
+          if (!stationBall) {
+            simPhase = "intake";
+          } else if (armArrived(pickupPose.armLengthMm, pickupPose.armTiltDeg)) {
+            targetGrip = 0; // LỆNH 04: giữ bóng ở open=0,0 — má bóng tiếp tuyến Ø40 (cũ 0,05 không giữ được với dấu quay đúng)
+            if (curGripperOpen < 0.15) {
+              // Kẹp đã đóng khít: gắn bóng vào kẹp, lấy khỏi FIFO, chọn đích đặt.
+              ballInGripperId = stationBall.ballId;
+              stationBall.state = "inGripper";
+              const fi = fifo.findIndex((f) => f.ballId === stationBall.ballId);
+              const picked = fi >= 0 ? fifo.splice(fi, 1)[0] : fifo.shift();
+              placeTargetId =
+                picked && picked.color === "green" && nextGrooveIdx < 3
+                  ? (["r1", "r2", "r3"] as const)[nextGrooveIdx]
+                  : "fire_zone";
+              simNote = "";
+              simPhase = "place";
+            }
+          } else {
+            // LỆNH 04: TIẾP CẬN TRẠM Ở OPEN=0 (ĐÓNG) — má bóng tiếp tuyến bóng Ø40 ở open=0
+            // nên kẹp trượt qua bóng mà không cần mở; mở kẹp trong khe trạm 44 mm làm góc
+            // má/thân ngón văng ra ngoài, va vách trạm (xem BUILD_NOTES §11). Không mở 0,85 như trước.
+            targetGrip = 0;
+          }
+          phaseDetail = "S4 ĐÓNG suốt lúc tay ở trong trạm (P1-09 — không bao giờ mở khi tay đang gắp); gắp tại L=204,6, −30,0° — điểm kẹp đúng tâm bóng trạm (60, 80).";
+        } else if (simPhase === "place") {
+          const tp = placeTargetId === "fire_zone" ? firePose : groovePoses[nextGrooveIdx];
+          phaseLabel =
+            placeTargetId === "fire_zone"
+              ? "Pha 5/5 · Thả bóng cam Khu Chữa Cháy (+5đ/bóng)"
+              : `Pha 4/5 · Đặt bóng xanh Rãnh ${placeTargetId.toUpperCase()} (điểm kẹp = tâm bóng)`;
+          targetTilt = tp.armTiltDeg;
+          targetL = tp.armLengthMm;
+          if (armArrived(tp.armLengthMm, tp.armTiltDeg)) {
+            targetGrip = 0.85;
+            if (curGripperOpen > 0.7 && ballInGripperId >= 0) {
+              // Kẹp đã mở: bóng đặt xuống đúng vị trí thật — đếm theo vị trí, không theo thời gian.
+              const b = ballRt[ballInGripperId];
+              b.state = "placed";
+              if (placeTargetId === "fire_zone") {
+                fireCount += 1;
+                if (b.color === "orange") orangePlaced += 1;
+                if (b.readColor === "unknown") buzzerNote = "";
+              } else {
+                greenPlaced += 1;
+                nextGrooveIdx += 1;
+              }
+              ballInGripperId = -1;
+              simNote = "";
+              simPhase = "intake";
+            }
+          } else {
+            targetGrip = 0; // LỆNH 04: giữ bóng ở open=0,0 — má bóng tiếp tuyến Ø40 (cũ 0,05 không giữ được với dấu quay đúng)
+          }
+          phaseDetail =
+            placeTargetId === "fire_zone"
+              ? "Thả bóng cam sát sàn Khu Chữa Cháy (tư thế cũ L=225, −28° — cao độ thả 56 mm, xem BUILD_NOTES)."
+              : "Đặt đúng tâm rãnh — bóng không chìm dưới đáy rãnh, không nhô khỏi mép rãnh (gờ R2/R3 đã dời, hở 0,6 mm).";
+        } else {
+          // done — hết 180 s: tay thu về, băng dừng, tổng kết theo vị trí thật.
+          phaseLabel = "Hết giờ 180 s · Tổng kết lượt 1";
+          targetTilt = 0;
+          targetL = SPEC_C.armStowedLength;
+          targetGrip = 0.1;
+          const flagPts = flagPlantedSim ? (greenPlaced >= 3 ? 40 : 20) : 0;
+          const greenPts = (greenPlaced >= 1 ? 5 : 0) + (greenPlaced >= 2 ? 10 : 0) + (greenPlaced >= 3 ? 15 : 0);
+          const orangePts = orangePlaced * 5;
+          phaseDetail = `Cờ: ${flagPts}đ · Rãnh xanh: ${greenPlaced}/3 (${greenPts}đ) · Bóng cam: ${orangePlaced}/5 (${orangePts}đ) · TỔNG: ${flagPts + greenPts + orangePts}đ / 95đ · Bấm Dừng rồi Chạy lại để mô phỏng lại từ đầu.`;
+        }
+
+        // --- Băng tải + hàng đợi: bóng chỉ đi khi cơ cấu chạy, tôn trọng S4 và khoảng cách ---
+        const beltRunning = simPhase === "intake" || simPhase === "pickup" || simPhase === "place";
+        rollerSpinSpeed = beltRunning ? 9.5 : 0;
+        beltSpeed = beltRunning ? BELT_SPEED_MM_S / RACETRACK_TOTAL_BELT_MM : 0; // progress/s — khớp tốc độ bóng thật 35 mm/s
+        // LỆNH 04 (N-P2-07): bóng từ đống LĂN tới đầu khe (không nhảy tức thời) — 35 mm/s
+        // trên sàn, đường thẳng từ điểm đống tới đầu khe (120, −55). Chưa mô hình xe chạy
+        // tới đống — vẫn là trừu tượng đã ghi chú (xem BUILD_NOTES §11).
+        if (beltRunning) {
+          for (const b of ballRt) {
+            if (b.state !== "fetch") continue;
+            const [fx, fy] = b.fetchFrom;
+            const dist = Math.hypot(120 - fx, -55 - fy);
+            b.fetchT += (BELT_SPEED_MM_S * dt) / dist;
+            if (b.fetchT >= 1) {
+              b.state = "intake";
+              b.sMm = BALL_PATH_PILE_S;
+            }
+          }
+          // Cho bóng ở đống vào khe khi cửa vào trống (không có bóng nào trong s ∈ [−203,17, −143,17]
+          // = đống + 60 mm khoảng cách tối thiểu).
+          const entryBlocked = ballRt.some(
+            (b) =>
+              (b.state === "fetch" || b.state === "intake" || b.state === "belt" || b.state === "waiting" || b.state === "station") &&
+              b.sMm < BALL_PATH_PILE_S + BALL_SPACING_MM
+          );
+          const nextPile = ballRt.find((b) => b.state === "pile");
+          if (nextPile && !entryBlocked) {
+            nextPile.state = "fetch";
+            nextPile.fetchT = 0;
+          }
+        }
+        // S4 mở ~1 bóng/lần: chỉ khi trạm trống, tay không ở trạm (pha intake) và có bóng tới gần cửa.
+        const gateOpenNow =
+          !stationBall &&
+          simPhase === "intake" &&
+          ballRt.some((b) => (b.state === "belt" || b.state === "waiting") && b.sMm >= GATE_OPEN_S - 20);
+        targetGate = gateOpenNow ? 1 : 0;
+        const blockers = ballRt
+          .filter((b) => b.state === "intake" || b.state === "belt" || b.state === "waiting" || b.state === "station")
+          .sort((a, b) => b.sMm - a.sMm);
+        for (const b of blockers) {
+          if (b.state === "station" || !beltRunning) continue;
+          const idx = blockers.indexOf(b);
+          const ahead = blockers[idx - 1];
+          let adv = BELT_SPEED_MM_S * dt;
+          if (ahead) adv = Math.min(adv, Math.max(0, ahead.sMm - b.sMm - BALL_SPACING_MM));
+          if (b.sMm + adv >= GATE_OPEN_S && b.sMm < STATION_S && !gateOpenNow) {
+            adv = Math.min(adv, Math.max(0, GATE_OPEN_S - b.sMm));
+          }
+          b.movedThisTick = adv > 0.0001;
+          b.sMm += adv;
+          if (b.sMm >= STATION_S) {
+            b.sMm = STATION_S;
+            b.state = "station";
+          } else if (b.sMm >= GATE_OPEN_S && !gateOpenNow) {
+            b.state = "waiting";
+          } else if (b.state === "waiting" && gateOpenNow) {
+            b.state = "belt";
+          }
+          if (b.sMm >= 0 && b.state === "intake") b.state = "belt";
+          // TCS3200 đọc 2 lần trong cửa sổ s ∈ [-2, 26] — LỆNH 04 (N-P1-09): MÔ HÌNH CẢM BIẾN
+          // THẬT, mỗi lần đọc là một mẫu tần số độc lập (bóng lăn 6 mm giữa 2 lần đọc).
+          // Lần 1 lưu mẫu 1; lần 2 lấy mẫu 2 độc lập (KHÔNG sao chép lần 1); 2 mẫu khác nhau
+          // -> "không rõ" + còi dài, đưa về Chữa Cháy, không tính điểm. Bóng bình thường 2 mẫu
+          // đều đúng màu nên vào FIFO; bóng "mờ màu" (ballId 5) mẫu 2 sai -> nhánh "không rõ"
+          // chạy thật mỗi lượt (xem BUILD_NOTES §11 + kiểm chứng đơn vị /tmp/bot3-l04/tcs_check.ts).
+          if ((b.state === "intake" || b.state === "belt") && b.sMm >= SENSOR_S_MIN && b.sMm <= SENSOR_S_MAX) {
+            if (b.reads === 0) {
+              b.reads = 1;
+              b.readAtS = b.sMm;
+              b.readColor = b.color; // mẫu 1: bóng mờ màu vẫn đọc đúng lần 1
+            } else if (b.reads === 1 && b.sMm >= b.readAtS + 6) {
+              b.reads = 2;
+              const secondSample: "orange" | "green" = b.ambiguous
+                ? b.color === "orange" ? "green" : "orange" // mẫu 2 độc lập: bóng mờ màu đọc sai
+                : b.color; // bóng bình thường: mẫu 2 đúng màu
+              if (secondSample === b.readColor) {
+                b.fifoSeq = ++fifoSeqCounter;
+                fifo.push({ ballId: b.ballId, color: b.color });
+              } else {
+                b.readColor = "unknown";
+                b.fifoSeq = ++fifoSeqCounter;
+                fifo.push({ ballId: b.ballId, color: "unknown" });
+                buzzerNote = "CÒI: TCS3200 đọc 2 lần khác nhau — bóng “không rõ”, đưa về Chữa Cháy, không tính điểm.";
+              }
+            }
+          }
+        }
+        // KẸT THẬT (LỆNH 04, N-P1-11): chỉ tích lũy khi bóng DẪN ĐẦU không di chuyển trong lúc
+        // băng chạy VÀ cửa S4 đang mở (bóng phải đi mà không đi). Bóng chờ ở cửa S4 trong lúc
+        // tay đang gắp (S4 đóng, trạm bận) là CHỜ BÌNH THƯỜNG — không kêu. Trong mô hình hiện
+        // tại bóng luôn đi khi băng chạy nên còi là bộ phát hiện bất thường, không phải trạng
+        // thái thường xuyên (kẹt vật lý thật chưa được mô hình — xem BUILD_NOTES §11).
+        const leader = blockers[0];
+        const genuineJam =
+          beltRunning &&
+          gateOpenNow &&
+          leader !== undefined &&
+          (leader.state === "belt" || leader.state === "waiting") &&
+          !leader.movedThisTick &&
+          leader.sMm < STATION_S;
+        jamSeconds = genuineJam ? jamSeconds + dt : 0;
 
         if (now - lastSimReportTime > 140) {
           lastSimReportTime = now;
+          const flagPts = flagPlantedSim ? (greenPlaced >= 3 ? 40 : 20) : 0;
+          const greenPts = (greenPlaced >= 1 ? 5 : 0) + (greenPlaced >= 2 ? 10 : 0) + (greenPlaced >= 3 ? 15 : 0);
           callbacksRef.current.onSimStatusChange({
             phaseLabel,
-            phaseDetail,
-            progressPct: Math.round((simTime / 24.0) * 100),
+            phaseDetail: [buzzerNote, simNote, phaseDetail].filter(Boolean).join(" "),
+            progressPct: Math.round(Math.min(100, (matchClockS / 180) * 100)),
             matchClockS: Math.floor(matchClockS),
-            fifoQueue: built.animated.queueBalls.slice(0, 6).map((b) => b.color),
+            fifoQueue: fifo.map((f) => f.color), // LỆNH 04 (N-P2-05): giữ "unknown" nguyên (cũ map sai thành "orange")
             liveL: Math.round(curArmL),
             liveTilt: Math.round(curArmTilt),
+            placedGreen: greenPlaced,
+            placedOrange: orangePlaced,
+            flagPlanted: flagPlantedSim,
+            jammed: jamSeconds > 3,
+            scorePts: flagPts + greenPts + orangePlaced * 5,
           });
         }
       } else {
@@ -645,6 +931,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
           wasSimPlaying = false;
           callbacksRef.current.onSimStatusChange(null);
         }
+        if (simPhase === "done") simStarted = false; // bấm Chạy lại sau khi hết giờ -> mô phỏng lại từ đầu
         // Reset arena scored preview based on active manual pose
         built.animated.scoredBalls.r1.visible = st.kinematics.activePose === "r1";
         built.animated.scoredBalls.r2.visible = st.kinematics.activePose === "r2";
@@ -654,6 +941,7 @@ export const CadViewport: React.FC<CadViewportProps> = ({
         });
         flagPlanted = false;
       }
+
 
       // Liên động cứng L-theo-góc (§4.2, P0-09): KHÔNG pha mô phỏng nào (kể cả tay chỉnh tay)
       // được ra lệnh L vượt bảng L_max theo góc — kẹp cứng tại đây trước khi đưa vào damping.
@@ -716,16 +1004,29 @@ export const CadViewport: React.FC<CadViewportProps> = ({
         -SPEC_C.gripperBallDropZ * MM + 1.45 * curExplode,
         -curArmL * MM - 1.9 * curExplode
       );
+      // LỆNH 03 (C): gốc cờ runtime = ĐÚNG điểm kẹp (0,-25,-(L+12)), không phải (-80,-(L+32)) cũ.
+      // Khi thả, cờ rơi có chuyển động: nội suy từ điểm kẹp tới vị trí planted (arm-local (0,-73,7,-433,3)
+      // ứng với lỗ CAD Y=-204,5, Z=215) trong 0,9 s — tổng 49,6 mm (19,6 mm trên miệng lỗ + 30 mm trong lỗ).
+      const flagFallEase = flagFallT < 0 ? 0 : flagFallT * flagFallT; // tăng tốc rơi (trọng lực)
+      const flagLocalY =
+        -SPEC_C.gripperBallDropZ + (-73.7 + SPEC_C.gripperBallDropZ) * flagFallEase;
+      const flagLocalZ =
+        -(curArmL + SPEC_C.gripperPoleCenterAheadMm) +
+        (-433.3 + (curArmL + SPEC_C.gripperPoleCenterAheadMm)) * flagFallEase;
       built.animated.flagGroup.position.set(
         0.5 * curExplode,
-        -SPEC_C.gripperBallDropZ * MM - 55 * MM + 2.15 * curExplode,
-        -curArmL * MM - 32 * MM - 2.0 * curExplode
+        flagLocalY * MM + 2.15 * curExplode,
+        flagLocalZ * MM - 2.0 * curExplode
       );
 
-      // Gripper S3 jaws open/close
+      // Gripper S3 jaws open/close — LỆNH 04 (N-P0-06): ĐẢO DẤU (cũ quay NGƯỢC CHIỀU:
+      // ngón vươn theo −Z nên jawLeft=−jawAngle / jawRight=+jawAngle đều KHÉP vào khi "mở",
+      // chứng minh bằng ma trận R_y, xem BUILD_NOTES §11). Dấu đúng: trái + / phải −.
+      // Ở open=0 má bóng tiếp tuyến bóng Ø40 (điểm gần nhất 20,02 mm); open càng lớn
+      // má càng mở ra. Sim giữ bóng ở open=0,0 (tiếp tuyến), KHÔNG dùng 0,05 như trước.
       const jawAngle = curGripperOpen * 0.48;
-      built.animated.jawLeft.rotation.y = -jawAngle;
-      built.animated.jawRight.rotation.y = jawAngle;
+      built.animated.jawLeft.rotation.y = jawAngle;
+      built.animated.jawRight.rotation.y = -jawAngle;
 
       // Gate S4 pivot open/close
       built.animated.gatePivot.rotation.z = curGateOpen * 0.95;
@@ -742,7 +1043,9 @@ export const CadViewport: React.FC<CadViewportProps> = ({
         built.animated.gripperBallMesh.material = mats.ballGreen;
       }
 
-      // 7. Animate intake roller, belt UV, pulleys & FIFO balls flowing through racetrack!
+      // 7. Animate intake roller, belt UV, pulleys & bóng theo trạng thái sự kiện (LỆNH 03, F).
+      // Vị trí bóng do máy trạng thái sim lái (ballRt.sMm), KHÔNG chạy theo progress lặp cũ.
+      // Khi mô phỏng chưa chạy (simStarted=false), bóng ở đúng vị trí dựng tĩnh trong buildModelCRobot.
       if (rollerSpinSpeed > 0) {
         built.animated.intakeRollerMesh.rotation.x += rollerSpinSpeed * dt;
         for (const w of built.animated.wheels) {
@@ -754,28 +1057,44 @@ export const CadViewport: React.FC<CadViewportProps> = ({
         for (const p of built.animated.drivePulleys) {
           p.rotation.x += 5.5 * dt;
         }
-        // Advance queue balls along exact racetrack path
-        for (const qb of built.animated.queueBalls) {
-          qb.progress = (qb.progress + beltSpeed * 0.35 * dt) % 1.0;
-          sampleBallPathWorld(qb.progress, _vec3);
-          qb.mesh.position.copy(_vec3);
-          qb.mesh.visible = curExplode < 0.2;
-          // Flash TCS3200 LED when ball passes the as-built sensor window on lane 1.
-          // Cảm biến as-built ở Y=142 (cửa sổ vách Y 128–156 → s ∈ [-2..26] → progress ∈ [0..0,084],
-          // tâm s=12 → progress ≈ 0,039) — xem ghi chú kiểm chứng ở sampleBallPathWorld.
-          // KHÔNG dùng cửa sổ cũ 0,21–0,29 (đó là Y≈200, cuối làn 1 — không phải vị trí cảm biến).
-          if (qb.progress >= 0.0 && qb.progress < 0.085) {
-            mats.sensorLed.emissive.setHex(qb.color === "orange" ? 0xf97316 : 0x10b981);
+      }
+      if (simStarted && st.simPlaying) {
+        for (const b of ballRt) {
+          const vis = built.animated.simBalls[b.ballId];
+          if (b.state === "inGripper" || b.state === "placed") {
+            vis.mesh.visible = false;
+          } else if (b.state === "fetch") {
+            // LỆNH 04 (N-P2-07): bóng đang lăn từ đống tới đầu khe — nội suy thẳng trên sàn.
+            const [fx, fy] = b.fetchFrom;
+            const t = Math.min(1, b.fetchT);
+            vis.mesh.position.set(toWorldX(fx + (120 - fx) * t), toWorldY(20), toWorldZ(fy + (-55 - fy) * t));
+            vis.mesh.visible = curExplode < 0.2;
+          } else if (b.state === "pile") {
+            const [px, py] = PILE_SPOTS[b.ballId];
+            vis.mesh.position.set(toWorldX(px), toWorldY(20), toWorldZ(py));
+            vis.mesh.visible = curExplode < 0.2;
+          } else {
+            sampleBallTrackWorld(b.sMm, vis.mesh.position);
+            vis.progress = b.sMm / RACETRACK_TOTAL_BELT_MM;
+            vis.mesh.visible = curExplode < 0.2;
           }
         }
-      } else {
-        mats.sensorLed.emissive.setHex(0x38bdf8);
-        for (const qb of built.animated.queueBalls) {
-          sampleBallPathWorld(qb.progress, _vec3);
-          qb.mesh.position.copy(_vec3);
-          qb.mesh.visible =
-            curExplode < 0.25 &&
-            (st.activeAssemblyStage === null || st.activeAssemblyStage >= 3);
+        // Bóng đã đặt xong hiện theo vị trí thật (đếm khi đặt, không theo mốc thời gian).
+        built.animated.scoredBalls.r1.visible = greenPlaced >= 1;
+        built.animated.scoredBalls.r2.visible = greenPlaced >= 2;
+        built.animated.scoredBalls.r3.visible = greenPlaced >= 3;
+        built.animated.scoredBalls.fire.forEach((fb, i) => {
+          fb.visible = i < fireCount;
+        });
+        // Đèn LED TCS3200 sáng màu bóng đang trong cửa sổ đọc s ∈ [-2, 26] (Y=142 as-built).
+        // KHÔNG dùng cửa sổ cũ 0,21–0,29 (đó là Y≈200, cuối làn 1 — không phải vị trí cảm biến).
+        const sensed = ballRt.find(
+          (b) => (b.state === "intake" || b.state === "belt") && b.sMm >= -2 && b.sMm <= 26
+        );
+        if (sensed) {
+          mats.sensorLed.emissive.setHex(sensed.color === "orange" ? 0xf97316 : 0x10b981);
+        } else {
+          mats.sensorLed.emissive.setHex(0x38bdf8);
         }
       }
 

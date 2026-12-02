@@ -4,11 +4,13 @@ import {
   ChevronUp,
   Eye,
   FileSpreadsheet,
+  Flag,
   Focus,
   Layers,
   Mountain,
   Pause,
   Play,
+  RefreshCw,
   RotateCcw,
   X,
 } from "lucide-react";
@@ -30,6 +32,9 @@ interface BottomControlDockProps {
   onSelectPose: (pose: PosePresetId) => void;
   simPlaying: boolean;
   onToggleSim: () => void;
+  /** LỆNH 03 (F): 2 nút PS2 cho mô phỏng theo sự kiện — chỉ hiện khi đang chạy mô phỏng. */
+  onResyncQueue: () => void;
+  onReleaseFlag: () => void;
   showArena: boolean;
   onToggleArena: () => void;
   showR01Box: boolean;
@@ -67,6 +72,8 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
   onSelectPose,
   simPlaying,
   onToggleSim,
+  onResyncQueue,
+  onReleaseFlag,
   showArena,
   onToggleArena,
   showR01Box,
@@ -255,6 +262,30 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
               </>
             )}
           </button>
+
+          {/* LỆNH 03 (F): 2 nút PS2 cho mô phỏng theo sự kiện — chỉ hiện khi đang chạy */}
+          {simPlaying && (
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={onResyncQueue}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                title="PS2: dựng lại hàng đợi FIFO từ các bóng đang trên băng (theo thứ tự qua cảm biến)"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>Đồng bộ lại hàng đợi</span>
+              </button>
+              <button
+                type="button"
+                onClick={onReleaseFlag}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                title="PS2: nhả cờ riêng — tay quay về tư thế cắm cờ (L=431, +10,3°) rồi nhả khi đủ liên động; không tác dụng nếu cờ đã cắm"
+              >
+                <Flag className="w-3.5 h-3.5" />
+                <span>Nhả cờ riêng</span>
+              </button>
+            </div>
+          )}
 
           {/* Camera Viewpoint Segmented Control */}
           <div

@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Cpu,
+  Download,
   Focus,
   Layers,
   ShieldCheck,
@@ -10,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  BOM_ITEMS,
   KinematicsState,
   LiveR01Report,
   MODEL_C_MODULES,
@@ -58,6 +60,68 @@ export const SpecsAndCalibrationDrawer: React.FC<SpecsAndCalibrationDrawerProps>
   const [tab, setTab] = useState<DrawerTab>("modules");
 
   if (!open) return null;
+
+  // LỆNH 03 (J, P0-04 + P2-10): xuất BOM thật từ BOM_ITEMS (12 món; 2 món chưa có giá
+  // ghi rõ "chưa có giá", không chốt tổng tuyệt đối). Tải file về máy qua Blob — không gửi đi đâu.
+  const downloadTextFile = (filename: string, content: string, mime: string) => {
+    const blob = new Blob([content], { type: `${mime};charset=utf-8` });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+  const exportBomCsv = () => {
+    const header = "Mã,Món,Vật liệu,Kích thước,Số lượng,Đơn vị,Đơn giá (VND),Ghi chú";
+    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const rows = BOM_ITEMS.map((it) =>
+      [
+        it.code,
+        it.name,
+        it.material,
+        it.dimensions,
+        String(it.qty),
+        it.unit,
+        it.unitPriceVnd === null ? "chưa có giá" : String(it.unitPriceVnd * it.qty),
+        it.priceNote,
+      ]
+        .map(esc)
+        .join(",")
+    );
+    const pricedTotal = BOM_ITEMS.reduce(
+      (sum, it) => sum + (it.unitPriceVnd === null ? 0 : it.unitPriceVnd * it.qty),
+      0
+    );
+    const totalNote = "Tổng phần đã có giá (VND),,,,,,," + String(pricedTotal);
+    downloadTextFile(
+      "BOM_Bot3_MauC.csv",
+      [header, ...rows, totalNote].join("\n"),
+      "text/csv"
+    );
+  };
+  const exportBomJson = () => {
+    downloadTextFile(
+      "BOM_Bot3_MauC.json",
+      JSON.stringify(
+        {
+          robot: "Bot 3 — Mẫu C",
+          exportedFrom: "BOM_ITEMS (thingbotSpecs.ts)",
+          pricedTotalVnd: BOM_ITEMS.reduce(
+            (sum, it) => sum + (it.unitPriceVnd === null ? 0 : it.unitPriceVnd * it.qty),
+            0
+          ),
+          unpricedItems: BOM_ITEMS.filter((it) => it.unitPriceVnd === null).map((it) => it.code),
+          items: BOM_ITEMS,
+        },
+        null,
+        2
+      ),
+      "application/json"
+    );
+  };
 
   const selectedMod =
     MODEL_C_MODULES.find((m) => m.id === selectedModuleId) ?? null;
@@ -119,7 +183,7 @@ export const SpecsAndCalibrationDrawer: React.FC<SpecsAndCalibrationDrawerProps>
 
       {/* Scrollable Body */}
       <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 text-xs">
-        {/* TAB 1: 14 MODULES & BOM */}
+        {/* TAB 1: 14 MẢNH + XUẤT BOM (LỆNH 03, J — tab đã là "14 Mảnh", không còn nhãn "Modules & BOM" gây hiểu nhầm) */}
         {tab === "modules" && (
           <>
             {selectedMod && (
@@ -195,10 +259,36 @@ export const SpecsAndCalibrationDrawer: React.FC<SpecsAndCalibrationDrawerProps>
             )}
 
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 pb-1 border-b border-slate-200">
-                <span>Danh mục 14 mảnh phân rã (bấm để chọn trên 3D)</span>
-                <span className="font-mono-tabular">
+              <div className="flex items-center justify-between gap-2 pb-1 border-b border-slate-200">
+                <span className="text-[11px] font-semibold text-slate-500">
+                  Danh mục 14 mảnh phân rã (bấm để chọn trên 3D)
+                </span>
+                <span className="font-mono-tabular text-[11px] font-semibold text-slate-500">
                   Tay+Kẹp: {r01Report.armAndGripperMassG}/700 g
+                </span>
+              </div>
+              {/* LỆNH 03 (J, P0-04): xuất BOM CSV/JSON thật từ BOM_ITEMS — 12 món, 2 món chưa có giá (b03, b08) ghi rõ, không chốt tổng tuyệt đối. */}
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={exportBomCsv}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-emerald-700 text-white hover:bg-emerald-800 text-xs font-semibold cursor-pointer"
+                  title="Tải BOM_Bot3_MauC.csv — 12 món, 2 món chưa có giá ghi rõ 'chưa có giá'"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Xuất BOM CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={exportBomJson}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold cursor-pointer"
+                  title="Tải BOM_Bot3_MauC.json — đủ 12 món kèm danh sách món chưa có giá"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Xuất BOM JSON</span>
+                </button>
+                <span className="text-[11px] text-slate-500">
+                  12 món · 2 món chưa có giá (cắt laser, mạch ThingBot) · Tổng phần có giá 1.337.000₫
                 </span>
               </div>
 
@@ -297,7 +387,7 @@ export const SpecsAndCalibrationDrawer: React.FC<SpecsAndCalibrationDrawerProps>
                     {r01Report.overlapPerJointMm} mm (≥40)
                   </div>
                   <div className="text-[11px] text-slate-600">
-                    S2: {r01Report.s2TorqueAfter4to1KgCm}/3,8 kg·cm
+                    S2: {r01Report.s2TorqueWithFlag80KgCm}/3,8 kg·cm
                   </div>
                 </div>
               </div>

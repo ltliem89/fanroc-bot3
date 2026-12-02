@@ -243,25 +243,46 @@ export const SPEC_C = {
   rampZStart: 0, // ngang đúng mặt sàn Z=0
   rampZEnd: 60,
   rampWidth: 44,
-  sensorReadDistanceMm: 15, // 15 ±2 mm, mắt nhìn NGANG theo +X tại Y=146, Z=80
-  sensorY: 146,
+  sensorReadDistanceMm: 15, // 15 ±2 mm, mắt nhìn NGANG theo +X tại Y=142, Z=80
+  sensorY: 142, // LỆNH 03 (N-P2-01): vị trí dựng thật Y=142 (cụm sensorGroup + cửa sổ vách Y 128–156); giá trị cũ 146 chỉ xuất hiện trong ghi chú, không dùng trong code.
   sensorZ: 80,
 
-  // Băng tải Racetrack Z=60 — CUA U CHỜ QUYẾT (đề xuất chờ duyệt: R=25, tâm Y=210)
+  // Băng tải Racetrack Z=60 — CUA U ĐÃ CHỐT R=25, tâm Y=210 (LỆNH 04, quyết định
+  // của ông chủ 02/12/2026 — bỏ "CHỜ QUYẾT"). Đường bóng đo thật theo hình học
+  // (xem BUILD_NOTES §11): sàn phẳng 25 mm (Y 15→40) + dốc √(90²+60²)=108,17 mm
+  // (dốc thực 33,7°, KHÔNG phải 30° danh nghĩa) + làn 1 80 mm + cua U π×25=78,54 mm
+  // + làn 2 150 mm = 441,71 mm con lăn→trạm; đống→trạm = 511,71 mm.
   beltZ: 60,
   channelWidth: 44,
   lane1CenterX: 120, // X 98..142
   lane2CenterX: 170, // X 148..192
-  uTurnProposedRadius: 25, // ĐỀ XUẤT CHỜ DUYỆT (chưa chốt; chờ ông chủ quyết R=25 vs R~40)
-  uTurnProposedCenterY: 210, // ĐỀ XUẤT CHỜ DUYỆT (Y=210..213 -> mép ngoài Y=257..260 vừa khung!)
-  uTurnProposedPathLengthMm: 419.5, // ~10,5 chỗ bóng ở tốc độ 200 mm/s (~2,1 s/vòng)
-  beltSpeedMmPerSec: 200,
+  uTurnProposedRadius: 25, // ĐÃ CHỐT R=25 (02/12/2026, ông chủ quyết — bỏ "CHỜ QUYẾT")
+  uTurnProposedCenterY: 210, // ĐÃ CHỐT Y=210 (mép ngoài Y=257 vừa khung 260)
+  uTurnProposedPathLengthMm: 441.71, // ĐƯỜNG BÓNG con lăn→trạm (441,71 mm); đống→trạm 511,71 mm — xem §11. Số cũ 419,5 sai do giả định dốc 30°.
+  beltPathRollerToStationMm: 441.71, // Đường bóng con lăn→trạm (đo thật hình học)
+  beltPathPileToStationMm: 511.71, // Đường bóng đống→trạm (đo thật hình học)
+  beltClosedLoopLengthMm: 946.3, // ƯỚC TÍNH vòng đai kín để đặt mua: 2×441,71 + π×20 (2 nửa vòng puli Ø20) — CHỜ V-C3 xác nhận đường về + puli.
+  beltSpeedMmPerSec: 35, // ĐÃ CHỐT 35 mm/s (LỆNH 04): 441,71 mm / 35 = ~12,6 s/vòng — khớp nhịp sim ~13 s/vòng. Số cũ 200 mâu thuẫn sim (35) và brief R-C8.
   uTurnWallHeight: 48, // ≥45 mm
   stationX: 170,
   stationY: 60,
   stationBallCenterZ: 80,
   ballDiameter: 40,
   operationalCapacity: 8,
+
+  // RÃNH THÔNG R1 — GATE, CHƯA CHỐT, CHƯA CẮT (LỆNH 04, N-P0-05): tham số chuẩn bị
+  // cho rãnh thẳng hàng qua stFront + dầm trước theo đúng đường quét tư thế R1
+  // (L=308,2, S2=−30,7°): ống Đoạn 2 đáy Z=74,7 và Đoạn 3 đáy Z=78,2 tại Y=38,5
+  // xuyên đỉnh stFront Z=92; Đoạn 3 xuyên dầm trước Y 4..24, Z 72..82.
+  // CHỜ V-C1 (tường thấp stFront còn giữ được bóng chờ không) + V-C4 (vai trò kết cấu
+  // dầm trước) — CHƯA ĐO nên CHƯA áp dụng vào mesh (không có CSG trong codebase).
+  // Phần sửa được không cần số đo ở Lệnh 04: vát lõm mặt dưới ống Đoạn 3 (C11).
+  r1ClearanceSlot: {
+    status: "CHỜ V-C1/V-C4 — chưa chốt, chưa cắt",
+    stFrontSlot: { xMin: 149, xMax: 191, zMin: 73, zMax: 92 },
+    frontBeamSlot: { xMin: 152, xMax: 188, zMin: 72, zMax: 82 },
+    note: "CHỈ áp dụng sau khi đo V-C1/V-C4. Xem BUILD_NOTES §11.",
+  },
 
   // Đế tay & Hộp giảm tốc S2 4:1 THẬT (Z48 / Z12, mô-đun 1,25)
   armPivotX: 170,
@@ -272,8 +293,13 @@ export const SPEC_C = {
   s2DrivenTeeth: 48, // pitch R = 30.0 mm -> tỉ số THỰC = 48/12 = 4.0:1
   s2GearRatioActual: 48 / 12,
   s2CenterDistanceMm: 37.5, // 7.5 + 30.0 mm
-  mg996rStallNominalKgCm: 9.4, // CHƯA ĐO V-9 (giới hạn làm việc 40% = 3.76 kg.cm)
+  mg996rStallNominalKgCm: 9.4, // CHƯA ĐO V-9 (giới hạn làm việc 40% = 3.76 kg.cm). LỆNH 03 (quyết định ông chủ 02/12): S2 GIỮ 4:1; NẾU stall thật <9,4 kg·cm thì S2 BẮT BUỘC lên 5:1 (3,43 kg·cm với cờ 80 g) — KHÔNG tự chốt 5:1 khi chưa đo V-9.
   s2WorkingLimitKgCm: 3.76,
+  // Mép sau nhất thật của robot (đo mesh, LỆNH 04 — N-P1-08): thân/bích servo S2 tới
+  // Y=271 sau khi dời tuyến +6 mm (vượt khung Y≤260 đúng 11 mm). Mọi công thức R01
+  // phải dùng max(chassisYMax, s2RearmostY), KHÔNG hardcode 260. Nắp hộp số S2 về
+  // Y≤258 là việc của đội ý tưởng (xem BUILD_NOTES §11) — không tự đổi hình học hộp số ở đây.
+  s2RearmostY: 271,
 
   // Tay thò thụt 3 đoạn × 180 mm — khe trượt ĐÚNG 0,50 mm/bên (≤ 0,5 mm/bên)
   armSegmentCount: 3,
@@ -296,8 +322,11 @@ export const SPEC_C = {
   armMassBudgetG: 700, // ≤ 0,70 kg (chờ cân thật V-C8)
   gripperBallDropZ: 25,
 
-  // Kẹp S3 ngón ngắn ≤30 mm & rộng <44 mm
-  gripperWidthMm: 40, // < 44 mm lọt rãnh trạm chờ!
+  // Kẹp S3 ngón ngắn ≤30 mm — LỆNH 04 (N-P0-06): má kẹp dời ra để mặt trong cách
+  // tâm bóng 18,35 mm (má mỏng 2,5 mm, mép ngoài ±20,85 mm) → rộng kẹp đóng 41,7 mm,
+  // vừa khe trạm 44 mm (hở 0,65 mm bên trái / 1,65 mm bên phải — khe trạm lệch tâm +0,5 mm
+  // so với tay). RÀNG BUỘC: kẹp phải đóng (open=0) khi ở trong khe trạm (mở ra va vách).
+  gripperWidthMm: 41.7,
   gripperFingerLengthMm: 28, // ≤ 30 mm khuyến nghị, ≤ 36 mm giới hạn cứng (Lf)
   gripperTipAheadOfWristMm: 28, // Mũi ngón vươn trước gốc cổ tay đúng 28 mm (thay vì 60 mm cũ!)
   gripperPoleCenterAheadMm: 12, // Tâm cột cờ Ø10 & bóng Ø40 kẹp ở rãnh V (12 mm trước gốc)
@@ -318,36 +347,60 @@ export const SPEC_C = {
 } as const;
 
 /**
- * LIÊN ĐỘNG CỨNG L-THEO-GÓC (§4.2, P0-09)
+ * LIÊN ĐỘNG CỨNG L-THEO-GÓC (§4.2, P0-09) — LỆNH 04 (N-P0-03, N-P0-04) sửa theo
+ * kiểm chứng độc lập 02/12/2026 (đo mesh thật, xem BUILD_NOTES §11):
+ * - Mép sau nhất = max(260, 271) = 271 mm (thân/bích servo S2 tới Y=271, N-P1-08) —
+ *   KHÔNG hardcode 260 như trước.
+ * - Mặt trước nhất ở góc dương = góc má kẹp arm-local (y=−33, z=−(L+30)):
+ *   frontY = 235 − 33·sinθ − (L+30)·cosθ. Ở góc âm, mũi ngón (L+28) vươn xa hơn
+ *   nên lấy min của cả hai. Công thức cũ chỉ tính mũi ngón → đo thiếu ~8,3 mm ở cờ/khóa.
+ * - Giới hạn sàn theo điểm THẤP NHẤT của kẹp (góc má kẹp), KHÔNG phải cổ tay:
+ *   tay không L ≤ (33·cosθ − 210)/sinθ − 30; cầm bóng Ø40 L ≤ (25·cosθ − 190)/sinθ − 12
+ *   (bóng là ràng buộc chặt hơn). Công thức cũ 210/|sinθ| chỉ bảo vệ cổ tay → ở −35°
+ *   cho L≤366 làm bóng kẹp chìm tới Z=−47,3 mm.
  * Quy tắc:
- * 1) S2 >= +11° -> khóa cứng L <= 440 mm
- * 2) S2 <= -35° -> khóa cứng L <= 366 mm (tránh đầu tay chạm sàn Z < 0)
- * 3) Mọi góc S2: mặt trước nhất (gốc kẹp + Lf = 28 mm) không vượt R01 500 mm (worst 497 mm nominal)
- *    và đầu kẹp Z >= 0.
+ * 1) S2 >= +11° -> khóa cứng L <= 433 mm (L_max thật ở +11° là 433,2 mm)
+ * 2) S2 <= -35° -> khóa cứng L <= 283 mm (cầm bóng Ø40; tay không 288,9 mm)
+ * 3) Mọi góc S2: dài worst (mép sau 271 − mặt trước nhất + 3 mm) ≤ 500 mm
+ *    và điểm thấp nhất của kẹp/bóng Z >= 0.
  */
 export function getMaxSafeArmLengthMm(tiltDeg: number): number {
   const rad = (tiltDeg * Math.PI) / 180;
   const cosT = Math.max(0.2, Math.cos(rad));
+  const sinT = Math.sin(rad);
 
-  // R01 giới hạn: tổng dài (260 - frontY) + 3 mm worst <= 500 -> frontY >= -237
-  // frontY = 235 - (L + Lf_ahead) * cos(tilt) >= -237 -> L <= (472 / cosT) - Lf_ahead
-  const r01Limit = 472 / cosT - SPEC_C.gripperTipAheadOfWristMm;
+  // R01 giới hạn: dài worst = (271 − frontY) + 3 ≤ 500 → frontY ≥ −226.
+  // - Góc má kẹp (y=−33, z=−(L+30)): frontY = 235 − 33·sinθ − (L+30)·cosθ
+  //   → L ≤ (461 − 33·sinθ)/cosθ − 30.
+  // - Góc thân servo S3 (y=0, z=−(L+25)): frontY = 235 − (L+25)·cosθ
+  //   → L ≤ 461/cosθ − 25. (Mũi ngón thật ở y=−32 nên không bao giờ vươn xa nhất.)
+  // Lấy min (điểm nào vươn xa hơn thì điểm đó giới hạn).
+  const r01LimitJaw = (461 - 33 * sinT) / cosT - 30;
+  const r01LimitServo = 461 / cosT - 25;
+  const r01Limit = Math.min(r01LimitJaw, r01LimitServo);
 
-  // Giới hạn sàn: tipZ = 210 + L * sin(tilt) >= 0 (với S2 < 0)
+  // Giới hạn sàn (chỉ khi S2 < 0): điểm thấp nhất của kẹp/bóng Z ≥ 0.
+  // - Góc má kẹp (y=−33, z=−(L+30)): Z = 210 − 33·cosθ + (L+30)·sinθ ≥ 0
+  //   → L ≤ (33·cosθ − 210)/sinθ − 30.
+  // - Bóng Ø40 đang kẹp (tâm y=−25, z=−(L+12), đáy bóng = tâm − 20):
+  //   Z = 210 − 25·cosθ + (L+12)·sinθ − 20 ≥ 0 → L ≤ (25·cosθ − 190)/sinθ − 12.
+  // - Mũi ngón (y=0, z=−(L+28)): Z = 210 + (L+28)·sinθ ≥ 0 → L ≤ 210/|sinθ| − 28.
   let floorLimit = 460;
   if (tiltDeg < -1) {
-    const sinNeg = Math.abs(Math.sin(rad));
-    floorLimit = 210 / sinNeg;
+    const floorGripper = (33 * cosT - 210) / sinT - 30;
+    const floorBall = (25 * cosT - 190) / sinT - 12;
+    const floorTip = 210 / Math.abs(sinT) - SPEC_C.gripperTipAheadOfWristMm;
+    floorLimit = Math.min(floorGripper, floorBall, floorTip);
   }
 
   let limit = Math.min(SPEC_C.armMaxLength, r01Limit, floorLimit);
 
-  // Khóa cứng tường minh theo §4.2 Lệnh 02
+  // Khóa cứng tường minh theo §4.2 (Lệnh 04 — đo mesh thật, xem BUILD_NOTES §11)
   if (tiltDeg >= 11) {
-    limit = Math.min(limit, 440);
+    limit = Math.min(limit, 433);
   }
   if (tiltDeg <= -35) {
-    limit = Math.min(limit, 366);
+    limit = Math.min(limit, 283);
   }
 
   return Math.max(SPEC_C.armStowedLength, Math.floor(limit * 10) / 10);
@@ -375,10 +428,10 @@ export const L_MAX_INTERLOCK_TABLE: Array<{
 }> = [-35, -30, -25, -20, -15, -10, -5, 0, 5, 10, 11, 15].map((deg) => {
   const maxL = getMaxSafeArmLengthMm(deg);
   let limitingFactor = "Giới hạn hành trình 3 đoạn (460 mm)";
-  if (deg <= -35) limitingFactor = "Khóa cứng chống chạm sàn (L ≤ 366 mm)";
-  else if (deg < -25 && maxL < 460) limitingFactor = "Giới hạn tránh chạm sàn Z ≥ 0";
-  else if (deg >= 11) limitingFactor = "Khóa cứng R01 góc dương (L ≤ 440 mm)";
-  else if (maxL < 460) limitingFactor = "Giới hạn R01 ≤ 500 mm (gồm ngón kẹp 28 mm)";
+  if (deg <= -35) limitingFactor = "Khóa cứng chống chạm sàn (L ≤ 283 mm — cầm bóng Ø40)";
+  else if (deg < -25 && maxL < 460) limitingFactor = "Giới hạn tránh chạm sàn Z ≥ 0 (điểm thấp nhất kẹp/bóng)";
+  else if (deg >= 11) limitingFactor = "Khóa cứng R01 góc dương (L ≤ 433 mm)";
+  else if (maxL < 460) limitingFactor = "Giới hạn R01 ≤ 500 mm (góc má kẹp / mũi ngón)";
   return { tiltDeg: deg, maxLMm: maxL, limitingFactor };
 });
 
@@ -408,8 +461,12 @@ export function checkFlagReleaseInterlock(
 }
 
 /**
- * BẢNG TƯ THẾ HIỆU CHỈNH THEO ĐÁY RÃNH CAD TiFa (§4.6 Lệnh 02)
- * Đáy rãnh CAD thật: R1=5, R2=80, R3=110 -> tâm bóng 25 / 100 / 130 mm -> đầu tay (+25 mm) = 50 / 125 / 155 mm
+ * BẢNG TƯ THẾ HIỆU CHỈNH THEO ĐÁY RÃNH CAD TiFa (§4.6 Lệnh 02) + ĐIỂM KẸP (Lệnh 03, N-P1-03)
+ * Đáy rãnh CAD thật: R1=5, R2=80, R3=110 -> tâm bóng 25 / 100 / 130 mm.
+ * QUY ƯỚC LỆNH 03: tipTargetMm = GỐC CỔ TAY (đầu tay); ĐIỂM KẸP = gốc cổ tay + (0,-25,-12) theo arm-local
+ * (12 mm trước / 25 mm hạ) — điểm kẹp mới là mục tiêu thật khi gắp/đặt bóng. Các L/góc cũ tính theo
+ * quy ước "đầu tay = tâm bóng + 25 mm Z" (R1 295,1/-32,8°; R2 326,3/-15,1°; R3 349,4/-9,1°) đã SAI
+ * và được thay bằng nghiệm điểm kẹp (R1 308,2/-30,7°; R2 319,8/-15,0°; R3 356,4/-8,6°).
  * Lỗ cờ CAD: Y=-204,5 mm -> L_gốc=431 mm (+12 mm tâm cờ = 443 mm), S2=+10,3° (CÓ ĐIỀU KIỆN theo V-29!)
  */
 export const POSE_PRESETS: PosePreset[] = [
@@ -424,7 +481,7 @@ export const POSE_PRESETS: PosePreset[] = [
     hasFlagInGripper: true,
     hasBallInGripper: "none",
     tipTargetMm: { y: 50, z: 210 },
-    briefComparison: "Dài thực ~267 mm (gồm ngón 28 mm & con lăn), cao thực ~260 mm (đỉnh cờ)",
+    briefComparison: "LỆNH 04 (đo mesh): dài thực 278,0 mm (worst 281,0 ≤ 300), cao thực 258,9 mm (đỉnh pinion S1)",
     description:
       "Tay thụt hết L=185 mm, kẹp S3 đóng khít ôm cột cờ Ø10, lá cờ quay vào trong khung (X≤240). Đạt R01 ≤300×300×850 mm với biên đo thật từ 3D.",
     scoreNote: "Xuất phát hợp lệ R01 (đo bounding box thật)",
@@ -442,23 +499,23 @@ export const POSE_PRESETS: PosePreset[] = [
     tipTargetMm: { y: -189.1, z: 287 }, // Đầu tay (gốc kẹp) ở L=431, +10,3°: Y=235-431·cos10,3°=-189,1; Z=210+431·sin10,3°=287,1. Tâm cờ (-205,3 / 264,6) là điểm suy ra, không phải tipTarget.
     briefComparison: "Hiệu chỉnh §4.6 CAD: L_gốc=431 (+12 tâm cờ=443), S2=+10,3° (chờ V-29)",
     description:
-      "Mặt trước xe căn vuông góc chân núi (gap=0). Gốc kẹp L=431 mm + 12 mm tâm rãnh V đưa ĐẾ CỜ Ø30 đúng tâm lỗ (Y=−205,3 vs −204,5, Z_đế=180 thả rơi vào lỗ Z=160). Mũi ngón 28 mm cho tổng dài 481,1 mm (worst 484,1 ≤ 500 mm)!",
+      "Mặt trước xe căn vuông góc chân núi (gap=0). Gốc kẹp L=431 mm + 12 mm tâm rãnh V đưa ĐẾ CỜ Ø30 đúng tâm lỗ (Y=−205,3 vs −204,5, Z_đế=180 thả rơi vào lỗ Z=160). Góc má kẹp cho tổng dài thực 495,5 mm (worst 498,5 ≤ 500 mm, biên worst 1,5 mm) — đo mesh Lệnh 04!",
     scoreNote: "20đ → 40đ khi cả R1+R2+R3 có bóng xanh (CÓ ĐIỀU KIỆN V-29)",
   },
   {
     id: "pickup",
     label: "Gắp Bóng Trạm Chờ",
     shortLabel: "Trạm chờ",
-    armLengthMm: 204,
-    armTiltDeg: -31,
-    gripperOpen: 0.12,
+    armLengthMm: 204.6,
+    armTiltDeg: -30,
+    gripperOpen: 0, // LỆNH 04: tư thế này ĐANG giữ bóng (hasBallInGripper "green") -> kẹp ở open giữ 0,0 (tiếp tuyến bóng Ø40); cũ 0,12 là giá trị hiển thị không khớp sim.
     gateOpen: 0, // S4 KHÔNG BAO GIỜ mở khi tay đang ở trạm (P1-09)!
     hasFlagInGripper: false,
     hasBallInGripper: "green",
-    tipTargetMm: { y: 60, z: 105 },
-    briefComparison: "Khớp §C.3: L=204 mm, S2=−31°, S4 ĐÓNG giữ hàng đợi sau",
+    tipTargetMm: { y: 58, z: 108 }, // Gốc cổ tay tại L=204,6, -30°: Y=57,9, Z=107,7. Điểm kẹp (tâm bóng) = (60, 80).
+    briefComparison: "LỆNH 03 (N-P1-03): L=204,6, S2=−30,0° — điểm kẹp đúng tâm bóng trạm (60, 80); S4 ĐÓNG giữ hàng đợi sau",
     description:
-      "S4 đã đóng giữ hàng đợi phía sau. Kẹp rộng 40 mm (<44 mm) với ngón 28 mm hạ vào trạm chờ (170, 60, tâm bóng Z=80) gắp quả đầu tiên.",
+      "S4 đã đóng giữ hàng đợi phía sau. Kẹp rộng 41,7 mm (vừa khe trạm 44 mm, hở 0,65/1,65 mm — LỆNH 04) với ngón 28 mm hạ vào trạm chờ (170, 60, tâm bóng Z=80) gắp quả đầu tiên.",
     scoreNote: "Cần đạt thử V-C4: gắp 10/10 lần với ngón ≤30 mm",
   },
   {
@@ -481,48 +538,48 @@ export const POSE_PRESETS: PosePreset[] = [
     id: "r1",
     label: "Đặt Bóng Xanh Rãnh R1 (CAD)",
     shortLabel: "Rãnh R1",
-    armLengthMm: 295.1,
-    armTiltDeg: -32.8,
+    armLengthMm: 308.2,
+    armTiltDeg: -30.7,
     gripperOpen: 0.75,
     gateOpen: 0,
     hasFlagInGripper: false,
     hasBallInGripper: "green",
-    tipTargetMm: { y: -13, z: 50 },
-    briefComparison: "Hiệu chỉnh §4.6 đáy rãnh CAD Z=5 (brief 15): L=295,1, S2=−32,8° (biên 2,2° tới −35°)",
+    tipTargetMm: { y: -30, z: 53 }, // Gốc cổ tay tại L=308,2, -30,7°: Y=-30,0, Z=52,6. Điểm kẹp (tâm bóng) = (-27,5, 25).
+    briefComparison: "LỆNH 03 (N-P1-03): L=308,2, S2=−30,7° — điểm kẹp đúng tâm bóng R1 (-27,5, 25); biên 4,3° tới −35°",
     description:
-      "Đặt sát đáy rãnh R1 (Z=5 → tâm bóng 25, cao độ thả ≤13,8 mm để không vượt gờ 10 mm). Chỉ còn biên 2,2° tới giới hạn −35°.",
+      "Đặt sát đáy rãnh R1 (Z=5 → tâm bóng 25, thả đúng tâm rãnh, gờ R1 hở bóng 3,7 mm). Biên 4,3° tới giới hạn −35°.",
     scoreNote: "5đ / bóng xanh rãnh thấp R1",
   },
   {
     id: "r2",
     label: "Đặt Bóng Xanh Rãnh R2 (CAD)",
     shortLabel: "Rãnh R2",
-    armLengthMm: 326.3,
-    armTiltDeg: -15.1,
+    armLengthMm: 319.8,
+    armTiltDeg: -15,
     gripperOpen: 0.75,
     gateOpen: 0,
     hasFlagInGripper: false,
     hasBallInGripper: "green",
-    tipTargetMm: { y: -80, z: 125 },
-    briefComparison: "Hiệu chỉnh §4.6 đáy rãnh CAD Z=80 (brief 95): L=326,3, S2=−15,1°",
+    tipTargetMm: { y: -74, z: 127 }, // Gốc cổ tay tại L=319,8, -15,0°: Y=-73,9, Z=127,3. Điểm kẹp (tâm bóng) = (-79, 100).
+    briefComparison: "LỆNH 03 (N-P1-03): L=319,8, S2=−15,0° — điểm kẹp đúng tâm bóng R2 (-79, 100); gờ R2 đã dời +2 mm, hở bóng 0,6 mm",
     description:
-      "Đặt sát đáy rãnh R2 (Z=80 → tâm bóng 100, cao độ thả ≤20,8 mm) trước khi mở kẹp S3.",
+      "Đặt sát đáy rãnh R2 (Z=80 → tâm bóng 100, thả đúng tâm rãnh) trước khi mở kẹp S3.",
     scoreNote: "10đ / bóng xanh rãnh trung R2",
   },
   {
     id: "r3",
     label: "Đặt Bóng Xanh Rãnh R3 (CAD)",
     shortLabel: "Rãnh R3",
-    armLengthMm: 349.4,
-    armTiltDeg: -9.1,
+    armLengthMm: 356.4,
+    armTiltDeg: -8.6,
     gripperOpen: 0.75,
     gateOpen: 0,
     hasFlagInGripper: false,
     hasBallInGripper: "green",
-    tipTargetMm: { y: -110, z: 155 },
-    briefComparison: "Hiệu chỉnh §4.6 đáy rãnh CAD Z=110 (brief 130): L=349,4, S2=−9,1°",
+    tipTargetMm: { y: -117, z: 157 }, // Gốc cổ tay tại L=356,4, -8,6°: Y=-117,4, Z=156,5. Điểm kẹp (tâm bóng) = (-125,5, 130).
+    briefComparison: "LỆNH 03 (N-P1-03): L=356,4, S2=−8,6° — điểm kẹp đúng tâm bóng R3 (-125,5, 130); gờ R3 đã dời +3,5 mm, hở bóng 0,6 mm",
     description:
-      "Đặt sát đáy rãnh R3 (Z=110 → tâm bóng 130, yêu cầu võng ≤5 mm đo tại V-C6), mở khóa nhân đôi điểm cờ 20đ → 40đ.",
+      "Đặt sát đáy rãnh R3 (Z=110 → tâm bóng 130, thả đúng tâm rãnh, yêu cầu võng ≤5 mm đo tại V-C6), mở khóa nhân đôi điểm cờ 20đ → 40đ.",
     scoreNote: "15đ / bóng xanh rãnh cao R3",
   },
 ];
@@ -531,6 +588,13 @@ export const POSE_PRESETS: PosePreset[] = [
  * 14 MÔ-ĐUN CHÍNH C01–C14
  * dimensionsMm & massG được đồng bộ trực tiếp từ kiểm đo hình học 3D (cadAudit.ts — sai số ≤ 1 mm,
  * massG = thể tích hình học × khối lượng riêng vật liệu: Formex 0.55, Mica 1.19, PETG 1.27*infill).
+ * LỆNH 03 (I, P1-13): dimensionsMm đồng bộ theo audit_cad.ts §1 đo từ mesh (module-level, ngày 02/12/2026):
+ * C02 dài 152->150; C06 rộng 77->75; C07 73×133->72×125; C08 57×94×93->67×93×83 (sau dời tuyến S2 +6Y
+ * và cắt bích servo 52->40 mm); C09 rộng 53->65 (dời S1); C12 36×39->31×38; C13 30×78×140->45×78×141
+ * (45 = lá cờ, spec cũ chỉ tính đế Ø30); C14 rộng 76->73. C01/C03/C05/C10/C11 giữ nguyên (lệch ≤0,5 mm).
+ * C04 KHÔNG đổi (đo module lệch 0,3 mm; số "dài lệch 2" vòng trước là đo mảnh con, không phải module).
+ * P2-13: tổng khối lượng khai 2 384 g vs vòng 1 ghi 2 367 g (lệch 17 g) CHƯA giải thích được — audit tính
+ * theo thể tích×density cho 1 911 g nên KHÔNG dùng để đối chiếu; massG KHÔNG sửa theo audit.
  */
 export const MODEL_C_MODULES: RobotModuleSpec[] = [
   {
@@ -566,7 +630,7 @@ export const MODEL_C_MODULES: RobotModuleSpec[] = [
     material: "2× TT 1:48 + 2× bánh cao su Ø65×26 + gá rãnh PETG + bi đỡ sau",
     thicknessMm: "Bánh Ø65×26 mm; gá chữ U PETG 4 mm (rãnh chờ V-3)",
     fabrication: "Linh kiện TT + gá chữ U in 3D PETG (không khoan lỗ cố định trước V-3)",
-    dimensionsMm: { length: 152, width: 292, height: 65 },
+    dimensionsMm: { length: 150, width: 292, height: 65 },
     massG: 198,
     massNote: "2× TT (64 g) + 2× bánh Ø65 (72 g) + gá PETG & trục bi (62 g) — chờ cân thật V-3",
     portRef: "M1 (Trái) / M2 (Phải)",
@@ -635,27 +699,27 @@ export const MODEL_C_MODULES: RobotModuleSpec[] = [
   {
     id: "c05_racetrack_belt",
     code: "C05",
-    name: "Băng tải Racetrack Z=60 & Cua U [CHỜ QUYẾT] (C05-1..7)",
+    name: "Băng tải Racetrack Z=60 & Cua U R=25 ĐÃ CHỐT (C05-1..7)",
     shortName: "Băng Racetrack M4",
     category: "mica5",
     material: "Formex 10 mm / Mica 5 mm (vách ≥45 mm) + đai PVC + 4 puli Ø20 + TT M4",
     thicknessMm: "Vách cua cao 48 mm (≥45 mm); nắp Mica 5 mm; 4 puli PETG Ø20",
-    fabrication: "Cắt laser Formex/Mica + in 3D 4 puli Ø20 (cua U CHỜ ÔNG CHỦ DUYỆT)",
+    fabrication: "Cắt laser Formex/Mica + in 3D 4 puli Ø20 (cua U ĐÃ CHỐT R=25, 02/12/2026)",
     dimensionsMm: { length: 204, width: 135, height: 73 },
     massG: 288,
     massNote: "Vách/sàn/nắp Mica & Formex (186 g) + 4 puli + đai + TT M4 (102 g)",
-    portRef: "M4 (Tốc độ băng ~0,2 m/s)",
+    portRef: "M4 (Tốc độ băng 35 mm/s — ~12,6 s/vòng cho đường bóng 441,71 mm)",
     joint: {
       name: "Sàn cua và vách cua cùng chiều về sau (Y≤260), không chắn làn, cách C14 6 mm",
-      tolerance: "ĐỀ XUẤT CHỜ DUYỆT: R=25, tâm Y=210 (~419,5 mm, ~2,1 s/vòng) — CHƯA CHỐT",
+      tolerance: "ĐÃ CHỐT (02/12/2026): R=25, tâm Y=210 — đường bóng con lăn→trạm 441,71 mm, ~12,6 s/vòng ở 35 mm/s",
       fasteners: "10× M3×16 + 4× trục inox Ø4 cho puli",
     },
     assemblyStage: 3,
     explodeOffset: [210, 55, 0],
-    specRef: "§C.3, §5 — Cua U R=25 vs R~40 CHỜ QUYẾT (đề xuất R=25, Y=210); C05-1..7",
+    specRef: "§C.3, §5 — Cua U R=25 ĐÃ CHỐT (02/12/2026); C05-1..7",
     verificationDeps: ["V-C3", "V-18", "V-3"],
     notes:
-      "Đã sửa lỗi đảo dấu xoay của tường cua (không còn chắn ngang làn) và không vượt Y=260; dời M4 ra trước trụ phải C07; chừa 1 ô trống ở cua U trong bố cục hàng đợi. Bán kính R=25 (tâm Y=210) chỉ là ĐỀ XUẤT CHỜ DUYỆT — bắt buộc thử V-C3 (20 bóng, 0 kẹt).",
+      "Đã sửa lỗi đảo dấu xoay của tường cua (không còn chắn ngang làn) và không vượt Y=260; dời M4 ra trước trụ phải C07; chừa 1 ô trống ở cua U trong bố cục hàng đợi. Bán kính R=25 (tâm Y=210) ĐÃ CHỐT 02/12/2026 — bắt buộc thử V-C3 (20 bóng, 0 kẹt).",
   },
   {
     id: "c06_waiting_station",
@@ -666,7 +730,7 @@ export const MODEL_C_MODULES: RobotModuleSpec[] = [
     material: "Formex 10 mm (đế có lỗ puli) + vách 5 mm + ngón chặn PETG + SG90",
     thicknessMm: "Đế 10 mm; rãnh 44 mm; cần chặn PETG 4 mm",
     fabrication: "Cắt laser đế/vách + in 3D ngón chặn & gá S4 (đo SG90 thật V-9)",
-    dimensionsMm: { length: 70, width: 77, height: 36 },
+    dimensionsMm: { length: 70, width: 75, height: 36 },
     massG: 64,
     massNote: "Đế/vách Formex (38 g) + ngón chặn PETG (12 g) + SG90 (14 g)",
     portRef: "S4 (SG90 180° — Khóa khi tay trong trạm)",
@@ -691,7 +755,7 @@ export const MODEL_C_MODULES: RobotModuleSpec[] = [
     material: "Formex 10 mm (2 trụ khe 58 mm + dầm bắc cầu + giằng chéo)",
     thicknessMm: "10 mm; khe giữa 2 trụ đúng 58 mm (X 141–199)",
     fabrication: "Cắt laser Formex 10 mm (không xuyên tường sau C01, không cắt nắp Mica)",
-    dimensionsMm: { length: 73, width: 133, height: 189 },
+    dimensionsMm: { length: 72, width: 125, height: 189 },
     massG: 176,
     massNote: "Tính từ thể tích Formex 10 mm (ρ=0,55 g/cm³) + 2 bạc đạn 606ZZ",
     joint: {
@@ -715,7 +779,7 @@ export const MODEL_C_MODULES: RobotModuleSpec[] = [
     material: "1× MG996R + bánh bị động PETG Z48 + pinion Z12 (m=1,25) + trục Ø6",
     thicknessMm: "Bánh răng dày 8 mm (mô-đun 1,25, r₁=7,5 / r₂=30,0 mm, tâm cách 37,5 mm)",
     fabrication: "In 3D PETG infill 60% (độ rơ ≤0,3 mm chờ đo mẫu in thật; gá chờ V-9)",
-    dimensionsMm: { length: 57, width: 94, height: 93 },
+    dimensionsMm: { length: 67, width: 93, height: 83 },
     massG: 138,
     massNote: "MG996R (55 g) + Z48/Z12 PETG (44 g) + trục Ø6 & vỏ hộp (39 g) — chờ cân V-9",
     portRef: "S2 (MG996R 180° — Tỉ số thực 4,0:1)",
@@ -740,7 +804,7 @@ export const MODEL_C_MODULES: RobotModuleSpec[] = [
     material: "Ống hộp PETG 44×38 thành 2,5 mm (lòng 39×33) + MG996R S1 + pinion r=14",
     thicknessMm: "Chốt 1 bộ số duy nhất: 44×38 mm, thành 2,5 mm, dài 180 mm",
     fabrication: "In 3D PETG nằm dọc thớ (khổ máy tối thiểu ≥200×200 mm); rãnh khoét rack & cáp",
-    dimensionsMm: { length: 180, width: 53, height: 68 },
+    dimensionsMm: { length: 180, width: 65, height: 68 },
     massG: 204,
     massNote: "Ống PETG (105 g) + MG996R S1 (55 g) + pinion r=14 & puli cáp 2:1 (44 g)",
     portRef: "S1 (MG996R 180° — Pinion r=14 mm)",
@@ -807,13 +871,13 @@ export const MODEL_C_MODULES: RobotModuleSpec[] = [
   {
     id: "c12_gripper_s3",
     code: "C12",
-    name: "Kẹp 2 ngón rãnh V kép S3 (Ngón 28 mm, Rộng 40 mm) (C12-1..4)",
+    name: "Kẹp 2 ngón rãnh V kép S3 (Ngón 28 mm, Rộng 41,7 mm) (C12-1..4)",
     shortName: "Kẹp V kép S3 (28 mm)",
     category: "actuator",
     material: "1× SG90 + 2 ngón PETG dài 28 mm (≤30 mm) + đệm cao su bám bóng",
-    thicknessMm: "Dài ngón Lf=28 mm (≤30 mm khuyến nghị, ≤36 mm cứng); rộng phủ bì 40 mm (<44 mm)",
+    thicknessMm: "Dài ngón Lf=28 mm (≤30 mm khuyến nghị, ≤36 mm cứng); rộng phủ bì 41,7 mm (vừa khe trạm 44 mm, hở 0,65/1,65 mm — LỆNH 04)",
     fabrication: "In 3D PETG (độ sâu rãnh V chờ thử V-C4; gá SG90 chờ đo V-9)",
-    dimensionsMm: { length: 36, width: 39, height: 37 },
+    dimensionsMm: { length: 31, width: 42, height: 37 },
     massG: 54,
     massNote: "SG90 (14 g) + 2 ngón rãnh V PETG & bánh răng đồng bộ (40 g) — CHƯA CÂN THẬT V-C8",
     portRef: "S3 (SG90 180° — Lực ~12 N trực tiếp)",
@@ -838,7 +902,7 @@ export const MODEL_C_MODULES: RobotModuleSpec[] = [
     material: "Cột nhựa/gỗ Ø10×140 + đế Ø30×12 (lọt lỗ Ø45) + lá cờ xoay vào trong",
     thicknessMm: "Cột Ø10×140 mm; đế Ø30 mm; lá cờ 58×38 mm (nằm gọn X≤170<240)",
     fabrication: "Đạo cụ chuẩn luật FANROC V4 (cắm lỗ Ø45 sâu 30 mm CAD / 45 mm luật)",
-    dimensionsMm: { length: 30, width: 78, height: 140 },
+    dimensionsMm: { length: 45, width: 78, height: 141 },
     massG: 65,
     massNote: "50–80 g theo §C.6 (dùng 65 g trung bình; kiểm mô-men S2 ở cả mức 80 g)",
     joint: {
@@ -862,7 +926,7 @@ export const MODEL_C_MODULES: RobotModuleSpec[] = [
     material: "Mạch ThingBot + khay Mica 5 mm có 4 rãnh trượt 30 mm (±15) + 2× 18650 + Còi",
     thicknessMm: "Khay Mica 5 mm; 4 rãnh trượt cắt xuyên 30×3,4 mm (không khoan lỗ cố định)",
     fabrication: "Cắt laser khay rãnh trượt ±15 mm chờ đo thật mạch ThingBot (V-1)",
-    dimensionsMm: { length: 108, width: 76, height: 79 },
+    dimensionsMm: { length: 108, width: 73, height: 79 },
     massG: 196,
     massNote: "2 cell 18650 + khay (108 g) + ThingBot ước tính (52 g) + khay Mica & trụ (36 g)",
     portRef: "M1–M4, S1–S4, S5 (Dự phòng), IO0/IO1+IO4, Buzzer, PS2",
@@ -882,7 +946,7 @@ export const MODEL_C_MODULES: RobotModuleSpec[] = [
 
 /**
  * BẢNG ĐẦY ĐỦ 56 MẢNH GHÉP (C01-1 .. C14-3) THEO ĐÚNG §3 LỆNH CẢI TIẾN 02
- * 39 CHỐT · 14 CHƯA ĐO · 3 CHỜ QUYẾT (Cua U)
+ * 42 CHỐT · 14 CHƯA ĐO · 0 CHỜ QUYẾT (LỆNH 04: 3 mục Cua U C05-1..3 đã CHỐT R=25 ngày 02/12/2026)
  */
 export const SUB_PARTS_56: SubPartSpec[] = [
   // C01 (5)
@@ -910,9 +974,9 @@ export const SUB_PARTS_56: SubPartSpec[] = [
   { code: "C04-5", moduleId: "c04_ramp_sensor", name: "Cụm TCS3200 + gá", shape: "Module GY-31 nhìn ngang", material: "GY-31 + gá PETG", dimensionsText: "Mắt tại X=85, Y=146, Z=80 → cách mặt bóng đúng 15,0 mm", changeNote: "Cũ: khe ~4 mm nhìn xuống → Đúng: nhìn NGANG 15±2 mm qua rãnh 44", status: "CHỐT", unmetGates: ["CG-6", "CG-7"], fabricationType: "stl" },
   { code: "C04-6", moduleId: "c04_ramp_sensor", name: "Chụp che sáng cảm biến", shape: "Hộp chắn sáng PETG đen", material: "PETG đen in 3D", dimensionsText: "Bao quanh GY-31, không chạm bóng (đo GY-31 thật V-10)", changeNote: "Bổ sung mới theo §3; chốt kích thước sau đo GY-31 thật (V-10)", status: "CHƯA ĐO", unmetGates: ["CG-2", "CG-4"], fabricationType: "stl" },
   // C05 (7)
-  { code: "C05-1", moduleId: "c05_racetrack_belt", name: "Băng tải racetrack", shape: "Dây đai vòng kín 2 làn", material: "Dây đai PVC gân", dimensionsText: "Z=60, rãnh 44; Đề xuất chờ duyệt R=25, tâm Y=210 (~419,5 mm)", changeNote: "R=25 hay R≈40 ĐANG CHỜ ÔNG CHỦ — KHÔNG tự chốt", status: "CHỜ QUYẾT", unmetGates: ["CG-1", "CG-2"], fabricationType: "purchased" },
-  { code: "C05-2", moduleId: "c05_racetrack_belt", name: "Sàn cua U", shape: "Tấm phẳng cong hình chữ U", material: "Formex 10 mm", dimensionsText: "Đề xuất chờ duyệt: R_tâm=25, R_ngoài=47, tâm Y=210 (Y≤257)", changeNote: "Cũ: chìa Y=278 xuyên tường → Đúng: nằm trong Y≤260, chờ duyệt R", status: "CHỜ QUYẾT", unmetGates: ["CG-1", "CG-3"], fabricationType: "laser" },
-  { code: "C05-3", moduleId: "c05_racetrack_belt", name: "Vách cua U", shape: "Tấm cong đứng cao 48 mm", material: "Formex 10 mm / PETG", dimensionsText: "Cao 48 mm (≥45 mm), R_ngoài=47–50, cùng chiều về sau", changeNote: "Cũ: xoay ngược dấu chắn ngang 2 làn → Đúng: cùng chiều, chờ duyệt R & V-C3", status: "CHỜ QUYẾT", unmetGates: ["CG-1", "CG-3", "CG-7"], fabricationType: "laser" },
+  { code: "C05-1", moduleId: "c05_racetrack_belt", name: "Băng tải racetrack", shape: "Dây đai vòng kín 2 làn", material: "Dây đai PVC gân", dimensionsText: "Z=60, rãnh 44; Cua U ĐÃ CHỐT R=25, tâm Y=210 (02/12/2026) — đường bóng con lăn→trạm 441,71 mm, vòng đai kín ~946 mm (chờ V-C3)", changeNote: "LỆNH 04: R=25 ĐÃ CHỐT (ông chủ quyết 02/12/2026); đường bóng 441,71 mm đo thật hình học (dốc 33,7°); tốc độ 35 mm/s (~12,6 s/vòng)", status: "CHỐT", unmetGates: ["CG-1", "CG-2"], fabricationType: "purchased" },
+  { code: "C05-2", moduleId: "c05_racetrack_belt", name: "Sàn cua U", shape: "Tấm phẳng cong hình chữ U", material: "Formex 10 mm", dimensionsText: "ĐÃ CHỐT R=25 (02/12/2026): R_tâm=25, R_ngoài=47, tâm Y=210 (Y≤257)", changeNote: "LỆNH 04: R=25 ĐÃ CHỐT — Cũ: chìa Y=278 xuyên tường → Đúng: nằm trong Y≤260", status: "CHỐT", unmetGates: ["CG-1", "CG-3"], fabricationType: "laser" },
+  { code: "C05-3", moduleId: "c05_racetrack_belt", name: "Vách cua U", shape: "Tấm cong đứng cao 48 mm", material: "Formex 10 mm / PETG", dimensionsText: "Cao 48 mm (≥45 mm), R_ngoài=47–50, cùng chiều về sau — R=25 ĐÃ CHỐT (02/12/2026)", changeNote: "LỆNH 04: R=25 ĐÃ CHỐT — Cũ: xoay ngược dấu chắn ngang 2 làn → Đúng: cùng chiều; còn chờ V-C3", status: "CHỐT", unmetGates: ["CG-1", "CG-3", "CG-7"], fabricationType: "laser" },
   { code: "C05-4", moduleId: "c05_racetrack_belt", name: "Vách rãnh làn 1/2", shape: "Tấm phẳng đứng dẫn hướng", material: "Formex 5 mm / Mica 5 mm", dimensionsText: "Rãnh rộng 44 mm liên tục; vách cao 48 mm (≥45 mm)", changeNote: "Đủ chiều cao ≥45 mm ngăn bóng văng khỏi rãnh", status: "CHỐT", unmetGates: ["CG-3"], fabricationType: "laser" },
   { code: "C05-5", moduleId: "c05_racetrack_belt", name: "Puli dẫn động ×4", shape: "4 bánh puli trụ Ø20", material: "PETG in 3D", dimensionsText: "Ø20×40, tâm Z=50 tại (120,132)/(120,208)/(170,208)/(170,66)", changeNote: "Cũ: xuyên sàn/dốc/trạm → Đúng: lọt 4 ô khoét thật trên sàn C01-1", status: "CHỐT", unmetGates: ["CG-3", "CG-4", "CG-6"], fabricationType: "stl" },
   { code: "C05-6", moduleId: "c05_racetrack_belt", name: "Nắp khay mica trong", shape: "Tấm phẳng trong suốt soi màu", material: "Mica 5 mm", dimensionsText: "X 96–196, Y 96–210, Z 109–114 (cách C14 6 mm)", changeNote: "Cũ: chạm C14 1 mm → Đúng: hở 6 mm, lái nhìn màu thật kiểm FIFO", status: "CHỐT", unmetGates: ["CG-3"], fabricationType: "laser" },
@@ -945,7 +1009,7 @@ export const SUB_PARTS_56: SubPartSpec[] = [
   // C12 (4)
   { code: "C12-1", moduleId: "c12_gripper_s3", name: "Ngón kẹp trái/phải ×2", shape: "2 ngón cong ngắn ≤30 mm", material: "PETG in 3D + đệm cao su", dimensionsText: "Dài Lf=28 mm (≤30 khuyến nghị, ≤36 cứng)", changeNote: "Cũ: dài 60 mm làm R01 cờ 517,8 mm → Đúng: 28 mm, bắt buộc thử V-C4 10/10", status: "CHỐT", unmetGates: ["CG-7", "CG-8"], fabricationType: "stl" },
   { code: "C12-2", moduleId: "c12_gripper_s3", name: "Rãnh V kép (Ø40 / Ø10)", shape: "Rãnh V lớn bóng + rãnh V nhỏ cờ", material: "PETG (trên ngón kẹp)", dimensionsText: "Ôm dưới xích đạo bóng Ø40 & kẹp khít Ø10 (độ sâu chờ V-C4)", changeNote: "Đo độ sâu rãnh V & chứng minh gắp 10/10 qua thử thật V-C4", status: "CHƯA ĐO", unmetGates: ["CG-2", "CG-7"], fabricationType: "stl" },
-  { code: "C12-3", moduleId: "c12_gripper_s3", name: "Chiều rộng toàn cụm kẹp", shape: "Yoke kẹp đồng bộ", material: "PETG in 3D", dimensionsText: "Rộng phủ bì 40 mm (<44 mm lọt rãnh trạm chờ)", changeNote: "Cũ: chưa chốt rộng <44 → Đúng: 40 mm lọt rãnh 44 mm", status: "CHỐT", unmetGates: ["CG-6", "CG-7"], fabricationType: "stl" },
+  { code: "C12-3", moduleId: "c12_gripper_s3", name: "Chiều rộng toàn cụm kẹp", shape: "Yoke kẹp đồng bộ", material: "PETG in 3D", dimensionsText: "Rộng phủ bì 41,7 mm (vừa khe trạm 44 mm, hở 0,65/1,65 mm — má bóng mỏng 2,5 mm, Lệnh 04)", changeNote: "LỆNH 04: 40 mm cũ → 41,7 mm (má bóng dời ra để tiếp tuyến bóng Ø40); vẫn vừa rãnh 44 mm nhờ má mỏng; kẹp phải đóng trong khe", status: "CHỐT", unmetGates: ["CG-6", "CG-7"], fabricationType: "stl" },
   { code: "C12-4", moduleId: "c12_gripper_s3", name: "Servo S3 (SG90) + gá", shape: "SG90 trực tiếp tay đòn 15 mm", material: "SG90 + gá PETG", dimensionsText: "Lực kẹp ~12 N trực tiếp (gá chờ đo SG90 thật V-9)", changeNote: "KHÔNG Bowden/cam thụ động; đo SG90 thật trước khi chốt STL gá", status: "CHƯA ĐO", unmetGates: ["CG-2", "CG-4"], fabricationType: "stl" },
   // C13 (3)
   { code: "C13-1", moduleId: "c13_flag_assembly", name: "Cột cờ", shape: "Trụ tròn Ø10×140", material: "Nhựa/gỗ (cờ thi đấu)", dimensionsText: "Ø10 × 140 mm, chạm khít cả 2 má kẹp S3 khi cất", changeNote: "Cũ: hở 10 mm mỗi bên má kẹp → Đúng: má kẹp ôm khít Ø10", status: "CHỐT", unmetGates: ["CG-6", "CG-7"], fabricationType: "purchased" },
@@ -1062,14 +1126,14 @@ export const LASER_SHEETS: LaserSheetSpec[] = [
   {
     id: "sheet_c05_u",
     partCode: "C05-2..4/6",
-    name: "Vách rãnh Làn 1/2, Nắp Mica trong & Sàn cua U [CHỜ DUYỆT R]",
+    name: "Vách rãnh Làn 1/2, Nắp Mica trong & Sàn cua U [R=25 ĐÃ CHỐT]",
     material: "Mica 5 mm",
     thicknessMm: 5,
     widthMm: 196,
     heightMm: 170,
     quantity: 1,
     toleranceText: "±0,5 mm",
-    kerfStatus: "CẢNH BÁO: Sàn/vách cua U dùng đề xuất R=25, Y=210 — CHỜ ÔNG CHỦ DUYỆT",
+    kerfStatus: "Sàn/vách cua U dùng R=25, Y=210 ĐÃ CHỐT (02/12/2026)",
     holes: [
       { label: "TCS-Win", xMm: 28, yMm: 54, diameterMm: 0, rectW: 28, rectH: 28 },
       { label: "M3-N1", xMm: 10, yMm: 12, diameterMm: 3.2 },
@@ -1077,8 +1141,8 @@ export const LASER_SHEETS: LaserSheetSpec[] = [
       { label: "M3-N3", xMm: 10, yMm: 155, diameterMm: 3.2 },
       { label: "M3-N4", xMm: 186, yMm: 155, diameterMm: 3.2 },
     ],
-    assemblyNote: "Cửa sổ TCS-Win tại Y=146, Z=80 để TCS3200 đọc ngang 15±2 mm. Nắp cách C14 6 mm.",
-    status: "CHỜ QUYẾT",
+    assemblyNote: "Cửa sổ TCS-Win tại Y=146, Z=80 để TCS3200 đọc ngang 15±2 mm. Nắp cách C14 6 mm. R=25 ĐÃ CHỐT (02/12/2026).",
+    status: "CHỐT",
   },
   {
     id: "sheet_c07_1",
@@ -1150,16 +1214,16 @@ export const BOM_ITEMS: BomItem[] = [
   { id: "b08", code: "C14-TB", name: "Mạch điều khiển ThingBot (Core ESP32-C3 + Shield + tay PS2)", category: "Điện tử & Pin", material: "Thing Edges", dimensions: "Đo thật tại V-1", qty: 1, unit: "bộ", unitPriceVnd: null, priceNote: "Chưa có giá — mua bắt buộc từ Thing Edges" },
   { id: "b09", code: "C04-TCS", name: "Cảm biến màu TCS3200 (module GY-31)", category: "Điện tử & Pin", material: "GY-31", dimensions: "31×31 mm", qty: 1, unit: "cái", unitPriceVnd: 65000, priceNote: "Đọc ngang 15±2 mm" },
   { id: "b10", code: "C14-BAT", name: "Pin Li-ion 18650 (2 cell 2S 7,4V/8,4V) + hộp pin + công tắc + còi", category: "Điện tử & Pin", material: "18650 + phụ kiện", dimensions: "2 cell + đế 2S", qty: 1, unit: "bộ", unitPriceVnd: 155000, priceNote: "Đúng luật 2 cell 18650" },
-  { id: "b11", code: "C03-RUB", name: "Ống/tấm cao su bọc con lăn dày 5 mm + dây đai PVC băng tải + dây đai M3", category: "Vật tư cơ khí & Ốc M3", material: "Cao su + PVC + PTFE", dimensions: "Bọc Ø34→Ø44 + đai 450 mm", qty: 1, unit: "bộ", unitPriceVnd: 95000, priceNote: "Gồm băng trượt PTFE 0,3 mm cho tay" },
+  { id: "b11", code: "C03-RUB", name: "Ống/tấm cao su bọc con lăn dày 5 mm + dây đai PVC băng tải + dây đai M3", category: "Vật tư cơ khí & Ốc M3", material: "Cao su + PVC + PTFE", dimensions: "Bọc Ø34→Ø44 + đai vòng kín ~946 mm (LỆNH 04: 2×441,71 + π×20, ước tính chờ V-C3; số cũ 'đai 450 mm' không rõ là đại lượng nào — 441,71 mm là đường bóng, không phải chu vi đai)", qty: 1, unit: "bộ", unitPriceVnd: 95000, priceNote: "Gồm băng trượt PTFE 0,3 mm cho tay" },
   { id: "b12", code: "HW-M3", name: "Trục thép Ø6 (2 đoạn), trục Ø4 (4 đoạn), bạc đạn 606ZZ ×4, bộ ốc vít M3×10/12/16/20/30 + ecu cài (60 bộ) + bi đỡ sau ×2", category: "Vật tư cơ khí & Ốc M3", material: "Inox 304 / Thép", dimensions: "Đủ 56 mảnh", qty: 1, unit: "bộ", unitPriceVnd: 120000, priceNote: "Bổ sung đủ ốc M3 theo tọa độ DXF" },
 ];
 
 export const SCORING_TABLE = [
   { task: "Cắm cờ đỉnh núi (làm đầu tiên)", method: "L_gốc=431 (+12 tâm cờ=443), +10,3° → S3 mở rơi vào lỗ Ø45", points: "20đ → 40đ" },
   { task: "5 bóng cam → Khu Chữa Cháy", method: "Tay thụt ngắn 185–250, thả Z thấp", points: "25đ (5×5đ)" },
-  { task: "1 bóng xanh → Rãnh R1 (CAD Z=5)", method: "L=295,1, S2=−32,8° (thả ≤13,8 mm)", points: "5đ" },
-  { task: "1 bóng xanh → Rãnh R2 (CAD Z=80)", method: "L=326,3, S2=−15,1° (thả ≤20,8 mm)", points: "10đ" },
-  { task: "1 bóng xanh → Rãnh R3 (CAD Z=110)", method: "L=349,4, S2=−9,1° (võng ≤5 mm)", points: "15đ" },
+  { task: "1 bóng xanh → Rãnh R1 (CAD Z=5)", method: "L=308,2, S2=−30,7° (điểm kẹp = tâm bóng, thả đúng tâm rãnh)", points: "5đ" },
+  { task: "1 bóng xanh → Rãnh R2 (CAD Z=80)", method: "L=319,8, S2=−15,0° (điểm kẹp = tâm bóng, thả đúng tâm rãnh)", points: "10đ" },
+  { task: "1 bóng xanh → Rãnh R3 (CAD Z=110)", method: "L=356,4, S2=−8,6° (điểm kẹp = tâm bóng, võng ≤5 mm)", points: "15đ" },
   { task: "Tổng Robot Mẫu C (Lượt 1 đầy)", method: "Hệ số ×1,00 (hoãn leo theo §C.6)", points: "95đ" },
   { task: "Tổng Trận (Liên minh 2 lượt × 60đ)", method: "95đ + 120đ = 215đ (Upside lượt 2: 235–255đ)", points: "215đ" },
 ];
@@ -1183,7 +1247,7 @@ export const VERIFICATION_GATES: VerificationGateItem[] = [
   { code: "V-9", priority: "P1", title: "Đo kích thước & mô-men stall thật MG996R / SG90", toolAndMethod: "Cân treo kéo tay đòn đo stall thật @6V + kiểm tra 180°/360°", criteria: "Nếu stall MG996R <9,4 kg·cm → BẮT BUỘC tăng giảm tốc S2 lên 5:1 (3,43 kg·cm).", blocksCutting: false, measuredStatus: "CHƯA ĐO THẬT" },
   { code: "V-C3", priority: "P1", title: "Thử mockup cua U băng tải (CHỜ DUYỆT R=25, Y=210)", toolAndMethod: "Cắt mockup cua U Formex rãnh 44 mm, chạy 20 bóng qua toàn tuyến", criteria: "0/20 bóng kẹt/văng ở cua (lưu ý mép trong r=3 mm); trượt → đổi băng thẳng 5–6 bóng.", blocksCutting: false, measuredStatus: "CHƯA ĐO THẬT" },
   { code: "V-C4", priority: "P1", title: "Thử gắp bóng Ø40 ở trạm chờ bằng ngón ngắn ≤30 mm", toolAndMethod: "Lắp kẹp ngón 28 mm (rộng 40 mm) gắp 10 quả liên tiếp có S4 chặn", criteria: "10/10 lần gắp chắc không làm lệch hàng đợi; KHÔNG kéo dài ngón quá 36 mm.", blocksCutting: false, measuredStatus: "CHƯA ĐO THẬT" },
-  { code: "V-C6", priority: "P1", title: "Đo độ võng đầu tay & độ trượt mẫu in PETG (0,5 mm/bên)", toolAndMethod: "Thước đo võng tại R3 (L=349,4) và cắm cờ (L=446,7) mang tải thật", criteria: "Võng ≤5 mm ở R3; lệch ngang ≤7,5 mm ở cờ; trượt êm không kẹt ở khe 0,50 mm/bên.", blocksCutting: false, measuredStatus: "CHƯA ĐO THẬT" },
+  { code: "V-C6", priority: "P1", title: "Đo độ võng đầu tay & độ trượt mẫu in PETG (0,5 mm/bên)", toolAndMethod: "Thước đo võng tại R3 (L=356,4) và cắm cờ (L=431, điểm kẹp) mang tải thật", criteria: "Võng ≤5 mm ở R3; lệch ngang ≤7,5 mm ở cờ; trượt êm không kẹt ở khe 0,50 mm/bên.", blocksCutting: false, measuredStatus: "CHƯA ĐO THẬT" },
   { code: "V-C8 / V-C9", priority: "P1", title: "Cân điện tử tay+kẹp (V-C8) & đo CoG Z + phanh êm (V-C9)", toolAndMethod: "Cân điện tử từng cụm + thử chạy cán 1 bóng & phanh êm ≥0,3 s", criteria: "Tay+kẹp ≤0,70 kg (khuyến nghị ≤0,60 kg), CoG Z ≤170 mm, không lật khi phanh ≤2 m/s².", blocksCutting: false, measuredStatus: "CHƯA ĐO THẬT" },
   { code: "V-30", priority: "P0", title: "Thử cắm cờ 5/5 trên núi thật (đế Ø30 vào lỗ Ø45)", toolAndMethod: "Căn vuông góc chân núi, chạy S2=+10,3°, duỗi tay, bấm nút nhả cờ S3 riêng", criteria: "5/5 lần đế Ø30 lọt lỗ Ø45, cột nghiêng ≤26,6° (đạt ≤45° luật).", blocksCutting: false, measuredStatus: "CHƯA ĐO THẬT" },
 ];
@@ -1315,17 +1379,26 @@ export function computeLiveR01(
   const tipYMm = SPEC_C.armPivotY - armLengthMm * cosT;
   const tipZMm = SPEC_C.armPivotZ + armLengthMm * sinT;
 
-  // Mặt trước nhất thật của NGÓN KẸP (Lf = 28 mm trước gốc cổ tay!)
+  // Mặt trước nhất thật — LỆNH 04 (N-P0-03): lấy min của 3 điểm, KHÔNG chỉ mũi ngón.
+  // - Góc má kẹp arm-local (y=−33, z=−(L+30)) — điểm trước nhất thật ở góc dương:
+  //   jawFrontY = 235 − 33·sinθ − (L+30)·cosθ (ở +11° nó vươn xa hơn mũi ngón 8,3 mm).
+  // - Góc thân servo S3 arm-local (y=0, z=−(L+25)) — điểm trước nhất thật ở góc âm
+  //   (mũi ngón thật ở y=−32 nên KHÔNG bao giờ vươn xa nhất; công thức cũ dùng mũi ngón
+  //   với y=0 đo thừa 2,6–3,0 mm ở R1/R2/R3): servoFrontY = 235 − (L+25)·cosθ.
+  // - Con lăn hút Ø44 tại Y=15 -> mặt trước con lăn Y = 15 − 22 = −7 mm.
   // Khi có vươn tới cờ theo tham số V-29 lệch khỏi 204,5 mm:
   const v29ExtraMm =
     armLengthMm >= 420 ? Math.max(0, flagHoleDistanceMm - 204.5) : 0;
-  const fingerFrontYMm =
-    SPEC_C.armPivotY - (armLengthMm + SPEC_C.gripperTipAheadOfWristMm + v29ExtraMm) * cosT;
-
-  // Con lăn hút Ø44 tại Y=15 -> mặt trước con lăn tại Y = 15 - 22 = -7 mm
+  const jawCornerFrontYMm =
+    SPEC_C.armPivotY -
+    33 * sinT -
+    (armLengthMm + 30 + v29ExtraMm) * cosT;
+  const servoCornerFrontYMm =
+    SPEC_C.armPivotY - (armLengthMm + 25 + v29ExtraMm) * cosT;
   const rollerFrontYMm = SPEC_C.rollerY - SPEC_C.rollerDiameter / 2; // -7 mm
-  const frontmostYMm = Math.min(0, rollerFrontYMm, fingerFrontYMm);
-  const rearmostYMm = SPEC_C.chassisYMax; // 260 mm (tất cả chi tiết đã đưa vào ≤260!)
+  const frontmostYMm = Math.min(0, rollerFrontYMm, jawCornerFrontYMm, servoCornerFrontYMm);
+  // Mép sau nhất thật = max(khung 260, thân/bích servo S2 271) — N-P1-08, đo mesh.
+  const rearmostYMm = Math.max(SPEC_C.chassisYMax, SPEC_C.s2RearmostY); // 271 mm
 
   const lengthNominalMm = Math.round((rearmostYMm - frontmostYMm) * 10) / 10;
   const lengthWorstMm =
@@ -1334,9 +1407,20 @@ export function computeLiveR01(
   const widthNominalMm = SPEC_C.totalWidthNominal; // 292 mm
   const widthWorstMm = widthNominalMm + SPEC_C.worstCaseToleranceMm; // 295 mm
 
-  // Chiều cao thật đo từ hình học: tháp trụ đỉnh Z=246; đỉnh cờ nếu đang kẹp = tipZ - 25 - 55 + 150 = tipZ + 70 (~280–284 mm ở tư thế cất!)
-  const flagTopZ = hasFlagInGripper ? tipZMm + 74 : tipZMm + 36;
-  const armTopZ = Math.max(246, flagTopZ);
+  // Chiều cao thật — LỆNH 04: công thức cũ tipZ+74 đo thừa 25–41 mm so với mesh
+  // (cất 284 vs mesh 258,9; cờ 361 vs mesh 319,6 — sai theo hướng an toàn nhưng sai bảng).
+  // Công thức đúng = max 3 đỉnh thật (đã đối chiếu mesh: cất 258,9; cờ 319,6; khóa ~325):
+  // - Đỉnh cột cờ khi đang kẹp: đếm từ gốc cờ (điểm kẹp) lên đỉnh cột +55 mm,
+  //   cột nghiêng −10,3° so với tay: Z = 210 + 29,1·cosθ + (L+21,8)·sinθ.
+  // - Đỉnh pinion S1 (tâm arm-local (0,34,−74), ngoài Ø30): Z = 210 + 34·cosθ + 74·sinθ + 15.
+  // - Đỉnh tháp trụ sau C07: Z = 246 mm.
+  // (Lá cờ không bao giờ cao hơn đỉnh cột; R3 còn lệch −2,2 mm do chi tiết chưa mô hình —
+  //  không ảnh hưởng verdict vì giới hạn cao là 850 mm, biên >480 mm.)
+  const flagTopZ = hasFlagInGripper
+    ? SPEC_C.armPivotZ + 29.1 * cosT + (armLengthMm + 21.8) * sinT
+    : -Infinity;
+  const pinionTopZ = SPEC_C.armPivotZ + 34 * cosT + 74 * sinT + 15;
+  const armTopZ = Math.max(246, pinionTopZ, flagTopZ);
   const heightNominalMm = Math.round(armTopZ);
   const heightWorstMm = heightNominalMm + SPEC_C.worstCaseToleranceMm;
 
@@ -1453,7 +1537,7 @@ export function buildAllPosesR01Table(flagHoleDistanceMm: number = 204.5): Measu
       lengthWorstMm: rep.lengthWorstMm,
       heightWorstMm: rep.heightWorstMm,
       frontmostYMm: rep.frontmostYMm,
-      rearmostYMm: SPEC_C.chassisYMax,
+      rearmostYMm: Math.max(SPEC_C.chassisYMax, SPEC_C.s2RearmostY), // 271 mm (N-P1-08)
       limitText: rep.isStowedPose ? "≤ 300×300×850 mm" : "Mở rộng 1 chiều ≤ 500 mm",
       marginWorstMm: `${rep.widthMarginWorstMm} / ${rep.lengthMarginWorstMm} / ${rep.heightMarginWorstMm} mm`,
       pass: rep.r01Pass,
@@ -1461,12 +1545,13 @@ export function buildAllPosesR01Table(flagHoleDistanceMm: number = 204.5): Measu
     };
   });
 
-  // Bổ sung tư thế khóa góc dương (P0-09: L=440 @ +11° thay vì L=460 vượt 500 mm)
-  const posLock = computeLiveR01(440, 11, flagHoleDistanceMm, true);
+  // Bổ sung tư thế khóa góc dương (P0-09: L=433 @ +11° — khóa cứng Lệnh 04, N-P0-03.
+  // L=440 cũ FAIL R01 thật (mesh 503,7/worst 506,7 > 500); L_max thật ở +11° là 433,2 mm.)
+  const posLock = computeLiveR01(433, 11, flagHoleDistanceMm, true);
   rows.push({
     poseId: "positive_lock_test",
-    label: "Khóa góc dương (L_max=440, S2=+11°)",
-    armLengthMm: 440,
+    label: "Khóa góc dương (L_max=433, S2=+11°)",
+    armLengthMm: 433,
     armTiltDeg: 11,
     widthNominalMm: posLock.widthNominalMm,
     lengthNominalMm: posLock.lengthNominalMm,
@@ -1475,11 +1560,11 @@ export function buildAllPosesR01Table(flagHoleDistanceMm: number = 204.5): Measu
     lengthWorstMm: posLock.lengthWorstMm,
     heightWorstMm: posLock.heightWorstMm,
     frontmostYMm: posLock.frontmostYMm,
-    rearmostYMm: SPEC_C.chassisYMax,
+    rearmostYMm: Math.max(SPEC_C.chassisYMax, SPEC_C.s2RearmostY),
     limitText: "Mở rộng 1 chiều ≤ 500 mm",
     marginWorstMm: `${posLock.widthMarginWorstMm} / ${posLock.lengthMarginWorstMm} / ${posLock.heightMarginWorstMm} mm`,
     pass: posLock.r01Pass,
-    note: "Liên động cứng khóa L≤440 khi S2≥+11°; không bao giờ cho phép L=460 vượt R01.",
+    note: "Liên động cứng khóa L≤433 khi S2≥+11° (L_max thật 433,2 mm ở +11°); L=440 cũ FAIL mesh 503,7 mm.",
   });
 
   return rows;
@@ -1493,13 +1578,14 @@ export const TOTAL_ROBOT_MASS_G = MODEL_C_MODULES.reduce(
 /**
  * BẢNG KIỂM R01 Ở 3 TƯ THẾ (SpecsAndCalibrationDrawer tab "R01 & Tay" dùng trực tiếp).
  * Nguồn số: buildAllPosesR01Table() → computeLiveR01() — đo từ ĐIỂM TRƯỚC NHẤT THẬT
- * (gốc kẹp + ngón kẹp Lf=28 mm, con lăn Ø44 tới Y=-7, bánh xe rộng 292 mm), worst-case ±3 mm.
- * 3 tư thế đúng tiêu đề bảng: (1) Cất R01, (2) Cắm cờ, (3) Khóa góc dương L=440 @ +11°
- * (tư thế khóa chứng minh liên động L-theo-góc: không khóa, L=460 @ +11° cho dài worst 507 mm > 500 mm).
- * Số đã kiểm chứng lại bằng tính tay độc lập 02/12/2026:
- * - Cất: danh nghĩa 292×267×284, worst 295×270×287, biên 5 / 30,0 / 563 mm — ĐẠT.
- * - Cắm cờ (L=431, +10,3°): danh nghĩa 292×476,6×361, worst 295×479,6×364, biên 5 / 20,4 / 486 mm — ĐẠT.
- * - Khóa góc dương (L=440, +11°): danh nghĩa 292×484,4×368, worst 295×487,4×371, biên 5 / 12,6 / 479 mm — ĐẠT.
+ * (góc má kẹp arm-local y=−33 / mũi ngón Lf=28 mm, con lăn Ø44 tới Y=−7, bánh xe rộng
+ * 292 mm; mép sau nhất max(260, 271) — thân/bích servo S2), worst-case ±3 mm.
+ * 3 tư thế đúng tiêu đề bảng: (1) Cất R01, (2) Cắm cờ, (3) Khóa góc dương L=433 @ +11°
+ * (tư thế khóa chứng minh liên động L-theo-góc: L=440 cũ FAIL mesh thật 503,7/worst 506,7).
+ * Số đã kiểm chứng lại bằng đo mesh thật độc lập 02/12/2026 (LỆNH 04, xem BUILD_NOTES §11):
+ * - Cất: danh nghĩa 292×278,0×259, worst 295×281,0×262, biên 5 / 19,0 / 588 mm — ĐẠT.
+ * - Cắm cờ (L=431, +10,3°): danh nghĩa 292×495,5×320, worst 295×498,5×323, biên 5 / 1,5 / 527 mm — ĐẠT.
+ * - Khóa góc dương (L=433, +11°): danh nghĩa 292×496,8×325, worst 295×499,8×328, biên 5 / 0,2 / 522 mm — ĐẠT.
  * Mọi kích thước cắm cờ đều CÓ ĐIỀU KIỆN theo V-29 (lỗ CAD danh nghĩa 204,5 mm, CHỜ ĐO thật).
  */
 export interface R01PoseAuditRow {

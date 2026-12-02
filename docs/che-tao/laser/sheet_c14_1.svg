@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="413" height="983" viewBox="0 0 76 181">
+<style>text{font-family:Arial,Helvetica,sans-serif;fill:#111} .t{font-size:7px;font-weight:bold}.s{font-size:4.5px}.n{font-size:4px;fill:#444} .hl{font-size:3.6px;fill:#b00}.dim{font-size:4px;fill:#005}</style>
+<text x="2" y="9" class="t">sheet_c14_1 — C14-1 — Khay mạch ThingBot, 4 rãnh trượt 30 mm (±15 mm)</text>
+<text x="2" y="16" class="s">Vật liệu: Mica 5 mm — dày 5 mm — Số lượng: 1 tấm — Dung sai cắt: ±0,5 mm</text>
+<text x="2" y="23" class="s">Ghi chú lắp: 4 rãnh trượt 30×3,4 mm cho phép xê dịch ±15 mm theo mạch thật V-1.</text>
+<text x="2" y="30" class="warn" fill="#b00">CHƯA ĐO (V-1) — KHÔNG khoan lỗ cố định, KHÔNG cắt tấm này trước khi đo thật mạch ThingBot</text>
+<text x="2" y="37" class="warn" fill="#b00">(L×W, 4 lỗ, Ø lỗ, H_stack, vị trí cổng). Rãnh vẽ theo LASER_SHEETS; khổ khay 76×110 và</text>
+<text x="2" y="44" class="warn" fill="#b00">vị trí rãnh so với mạch thật phải đo V-1 xong mới chốt cắt. Kerf: CHƯA ĐO trên máy thật.</text>
+<text x="2" y="51" class="n">Hệ tọa độ: gốc dưới-trái của tấm, X sang phải, Y lên trên — 1 đơn vị = 1 mm. Rãnh trượt:</text>
+<text x="2" y="58" class="n">tâm (x, y) + rộng × dài (dài dọc Y). Khay cách nắp Mica C05 6 mm.</text>
+<g transform="translate(0,71)">
+<rect x="0" y="0" width="76" height="110" fill="#fff" stroke="#111" stroke-width="0.8"/>
+<g stroke="#111" stroke-width="0.4">
+<line x1="4" y1="106" x2="4" y2="101"/>
+<line x1="14" y1="106" x2="14" y2="101"/>
+<line x1="24" y1="106" x2="24" y2="101"/>
+<line x1="34" y1="106" x2="34" y2="101"/>
+<line x1="44" y1="106" x2="44" y2="101"/>
+<line x1="54" y1="106" x2="54" y2="101"/>
+<line x1="4" y1="106" x2="54" y2="106"/></g>
+<text x="56" y="107" class="dim">thước 0–50 mm</text>
+<rect x="12.3" y="73" width="3.4" height="30" rx="1.7" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="10.6" y1="88" x2="17.4" y2="88" stroke="#c00" stroke-width="0.3"/>
+<line x1="14" y1="84.6" x2="14" y2="91.4" stroke="#c00" stroke-width="0.3"/>
+<text x="17.4" y="87" class="hl">Slot-FL 30×3,4</text>
+<text x="17.4" y="91.4" class="hl">(14, 22)</text>
+<rect x="60.3" y="73" width="3.4" height="30" rx="1.7" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="58.6" y1="88" x2="65.4" y2="88" stroke="#c00" stroke-width="0.3"/>
+<line x1="62" y1="84.6" x2="62" y2="91.4" stroke="#c00" stroke-width="0.3"/>
+<text x="58.6" y="87" class="hl" text-anchor="end">Slot-FR 30×3,4</text>
+<text x="58.6" y="91.4" class="hl" text-anchor="end">(62, 22)</text>
+<rect x="12.3" y="7" width="3.4" height="30" rx="1.7" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="10.6" y1="22" x2="17.4" y2="22" stroke="#c00" stroke-width="0.3"/>
+<line x1="14" y1="18.6" x2="14" y2="25.4" stroke="#c00" stroke-width="0.3"/>
+<text x="17.4" y="21" class="hl">Slot-RL 30×3,4</text>
+<text x="17.4" y="25.4" class="hl">(14, 88)</text>
+<rect x="60.3" y="7" width="3.4" height="30" rx="1.7" fill="none" stroke="#c00" stroke-width="0.6"/>
+<line x1="58.6" y1="22" x2="65.4" y2="22" stroke="#c00" stroke-width="0.3"/>
+<line x1="62" y1="18.6" x2="62" y2="25.4" stroke="#c00" stroke-width="0.3"/>
+<text x="58.6" y="21" class="hl" text-anchor="end">Slot-RR 30×3,4</text>
+<text x="58.6" y="25.4" class="hl" text-anchor="end">(62, 88)</text>
+<text x="38.0" y="110" class="dim" text-anchor="middle"></text>
+<text x="38" y="6" class="dim" text-anchor="middle">Rộng 76 mm</text>
+<text x="74" y="60" class="dim" text-anchor="end">Cao 110 mm</text>
+</g></svg>

@@ -5,6 +5,18 @@
   báo giá thật của cửa hàng**. Trước khi mua, lấy báo giá thật từng món và cập nhật lại bảng này.
 - **Món chưa có giá ghi "chưa có giá" — KHÔNG tính tổng tuyệt đối** khi còn món chưa có giá (R-C10).
 - Tổng phần đã có giá dưới đây chỉ là **tổng phần** (tạm tính), không phải tổng chi phí robot.
+- **Đồng bộ Lệnh 04 (02/12/2026):** đã đối chiếu lại từng dòng với `BOM_ITEMS` hiện tại
+  bằng script — **12/12 món khớp hoàn toàn** (b01–b12, kể cả b11 đã sửa "đai 450 mm" →
+  "đai vòng kín ~946 mm (ước tính, chờ V-C3)"); tổng phần đã có giá tính lại =
+  **1.337.000₫** (không đổi). N-P2-08 là **báo động giả**: số "11" trong README hồ sơ §5.1
+  là số *mảnh mua sẵn* trong bảng 56, không phải tổng số món BOM (BOM có 12 món).
+  2 món chưa có giá (b03 cắt laser, b08 mạch ThingBot) giữ nguyên "chưa có giá".
+- **DXF đã đủ 7 tấm** (Lệnh 03): b03 ghi "7 tấm DXF" — nay đã có đủ 7 file DXF trong
+  [laser/](../laser/) (`sheet_c01_1`, `sheet_c01_4`, `sheet_c01_3`, `sheet_c04_1`,
+  `sheet_c05_u`, `sheet_c07_1`, `sheet_c14_1`), sinh từ đúng số `LASER_SHEETS`.
+  Cần báo giá thật từ xưởng trước khi chốt tổng tuyệt đối.
+- **Khối lượng đối chiếu:** xem [KHOI-LUONG.md](KHOI-LUONG.md) (P1-07) — tổng 2.384 g
+  (khai tay, chưa cân thật), tay + kẹp 456 g, lệch 17 g với vòng 1 chưa giải thích được.
 
 ## 1. Bảng BOM — 12 món
 
@@ -20,7 +32,7 @@
 | b08 | C14-TB | Mạch điều khiển ThingBot (Core ESP32-C3 + Shield + tay PS2) | Điện tử & Pin | Thing Edges | Đo thật tại V-1 | 1 | bộ | **chưa có giá** | — | Mua bắt buộc từ Thing Edges |
 | b09 | C04-TCS | Cảm biến màu TCS3200 (module GY-31) | Điện tử & Pin | GY-31 | 31×31 mm | 1 | cái | 65.000 | 65.000 | Đọc ngang 15±2 mm |
 | b10 | C14-BAT | Pin Li-ion 18650 (2 cell 2S 7,4V/8,4V) + hộp pin + công tắc + còi | Điện tử & Pin | 18650 + phụ kiện | 2 cell + đế 2S | 1 | bộ | 155.000 | 155.000 | Đúng luật 2 cell 18650 |
-| b11 | C03-RUB | Ống/tấm cao su bọc con lăn dày 5 mm + dây đai PVC băng tải + dây đai M3 | Vật tư cơ khí & Ốc M3 | Cao su + PVC + PTFE | Bọc Ø34→Ø44 + đai 450 mm | 1 | bộ | 95.000 | 95.000 | Gồm băng trượt PTFE 0,3 mm cho tay |
+| b11 | C03-RUB | Ống/tấm cao su bọc con lăn dày 5 mm + dây đai PVC băng tải + dây đai M3 | Vật tư cơ khí & Ốc M3 | Cao su + PVC + PTFE | Bọc Ø34→Ø44 + đai vòng kín ~946 mm (ước tính, chờ V-C3) | 1 | bộ | 95.000 | 95.000 | Gồm băng trượt PTFE 0,3 mm cho tay — Lệnh 04: đai ~946 mm = 2×441,71 + π×20 (2 nửa vòng puli Ø20); số cũ "đai 450 mm" không rõ là đại lượng nào nên BỎ — 441,71 mm là đường bóng, không phải chu vi đai |
 | b12 | HW-M3 | Trục thép Ø6 (2 đoạn), trục Ø4 (4 đoạn), bạc đạn 606ZZ ×4, bộ ốc vít M3×10/12/16/20/30 + ecu cài (60 bộ) + bi đỡ sau ×2 | Vật tư cơ khí & Ốc M3 | Inox 304 / Thép | Đủ 56 mảnh | 1 | bộ | 120.000 | 120.000 | Bổ sung đủ ốc M3 theo tọa độ DXF |
 
 ## 2. Tổng phần đã có giá (TẠM TÍNH — không phải tổng tuyệt đối)

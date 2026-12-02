@@ -1,0 +1,86 @@
+solid C06-3_KHOI_BAO_THAM_CHIEU_44x24x16_CHUA_DAT_cho_V-9_KHONG_IN
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex 0.000000 24.000000 0.000000
+      vertex 44.000000 24.000000 0.000000
+      vertex 44.000000 0.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 -1.000000
+    outer loop
+      vertex 0.000000 24.000000 0.000000
+      vertex 44.000000 0.000000 0.000000
+      vertex 0.000000 0.000000 0.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex 0.000000 0.000000 16.000000
+      vertex 44.000000 0.000000 16.000000
+      vertex 44.000000 24.000000 16.000000
+    endloop
+  endfacet
+  facet normal 0.000000 0.000000 1.000000
+    outer loop
+      vertex 0.000000 0.000000 16.000000
+      vertex 44.000000 24.000000 16.000000
+      vertex 0.000000 24.000000 16.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex 0.000000 0.000000 0.000000
+      vertex 44.000000 0.000000 0.000000
+      vertex 44.000000 0.000000 16.000000
+    endloop
+  endfacet
+  facet normal 0.000000 -1.000000 0.000000
+    outer loop
+      vertex 0.000000 0.000000 0.000000
+      vertex 44.000000 0.000000 16.000000
+      vertex 0.000000 0.000000 16.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex 44.000000 24.000000 0.000000
+      vertex 0.000000 24.000000 0.000000
+      vertex 0.000000 24.000000 16.000000
+    endloop
+  endfacet
+  facet normal 0.000000 1.000000 0.000000
+    outer loop
+      vertex 44.000000 24.000000 0.000000
+      vertex 0.000000 24.000000 16.000000
+      vertex 44.000000 24.000000 16.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 44.000000 0.000000 0.000000
+      vertex 44.000000 24.000000 0.000000
+      vertex 44.000000 24.000000 16.000000
+    endloop
+  endfacet
+  facet normal 1.000000 0.000000 0.000000
+    outer loop
+      vertex 44.000000 0.000000 0.000000
+      vertex 44.000000 24.000000 16.000000
+      vertex 44.000000 0.000000 16.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex 0.000000 24.000000 0.000000
+      vertex 0.000000 0.000000 0.000000
+      vertex 0.000000 0.000000 16.000000
+    endloop
+  endfacet
+  facet normal -1.000000 0.000000 0.000000
+    outer loop
+      vertex 0.000000 24.000000 0.000000
+      vertex 0.000000 0.000000 16.000000
+      vertex 0.000000 24.000000 16.000000
+    endloop
+  endfacet
+endsolid C06-3_KHOI_BAO_THAM_CHIEU_44x24x16_CHUA_DAT_cho_V-9_KHONG_IN
