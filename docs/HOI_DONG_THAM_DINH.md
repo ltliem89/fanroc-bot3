@@ -21,7 +21,7 @@
   phản hồi xin phép ông chủ trước — không được cải tiến khi chưa rõ đúng bot.
 - Quy tắc này áp dụng cho cả 3 bot, mọi vòng sau.
 
-## 5 mặt thẩm định (mỗi mặt 1 chuyên viên độc lập)
+## 7 mặt thẩm định (mỗi mặt 1 chuyên viên độc lập)
 
 | # | Mặt | Chuyên viên kiểm tra gì | Căn cứ |
 |---|---|---|---|
@@ -30,6 +30,12 @@
 | 3 | **Khả thi chế tạo (học sinh tự làm)** | Tấm Formex 10 mm / mica 5 mm cắt laser, chi tiết PETG in 3D, ốc M3; lỗ bắt phải khớp nhau, dung sai đủ, thứ tự lắp được, không có chi tiết "không thể cắt/lắp" | `HUONG_DAN_GG_STUDIO.md` §3–§4, bài học v1–v3 |
 | 4 | **Vận hành (mô phỏng chạy thật)** | Chuỗi hút → truyền → tay → vào khu chạy trọn vẹn trong video mô phỏng; trong 180 s; không kẹt, không rơi bóng, không va chạm giữa các cơ cấu khi chạy | Brief từng mẫu (§A/B/C.5 timeline), luật V4 |
 | 5 | **Chất lượng mô hình 3D (tương tác + số liệu)** | Phân rã/lắp lại được, bấm từng mảnh xem đúng vật liệu + độ dày + kích thước, đúng tỉ lệ 1 unit = 1 mm, không xuyên nhau ở vị trí lắp ráp VÀ vị trí trung gian khi phân rã | `HUONG_DAN_GG_STUDIO.md` §2, bài học v2 (bbcheck báo giả) |
+| 6 | **Tối ưu vật liệu và kiến trúc** | Bot chắc chắn nhưng ít vật liệu: khung chịu lực đủ cho tải làm việc (tay vươn, leo, va chạm nhẹ) mà không thừa tấm/dầm; không dùng tấm dày nơi tấm mỏng đủ, không dùng 2 lớp nơi 1 lớp đủ; các mảnh gia cường đặt đúng chỗ chịu lực (gối tay, chân đế, khớp xoay); tổng khối lượng và chi phí vật liệu ghi rõ, so với brief | Brief từng mẫu, Lệnh 02 (bảng mảnh), thẩm định môi trường 02/12 (trọng lực/ma sát/không gian) |
+| 7 | **Hệ thống truyền động và di chuyển** | Bánh xe + động cơ TT + bánh răng/dây đai: đủ mô-men kéo tải thật (kể cả khi tay vươn xa, leo), đủ tốc độ chạy sân trong 180 s; bánh không trượt trên sân EVA, không kẹt khi quay/chuyển hướng; bố trí động cơ không va khung, dây/cáp không vướng cơ cấu; kiểm tra dừng/khóa khi cần (giữ vị trí leo, giữ tay) | Brief từng mẫu, luật V4 (R01 di chuyển, RC01), thẩm định môi trường 02/12 |
+
+- **Mặt 6–7 do ông chủ thêm ngày 02/12/2026**, áp dụng từ vòng 2 trở đi.
+  Verdict chung mỗi bot: ĐẠT chỉ khi cả 7 mặt ĐẠT hoặc ĐẠT CÓ ĐIỀU KIỆN
+  và P0 = 0.
 
 ## Thẩm định riêng cơ chế thu bóng và thả bóng (theo từng bot)
 
@@ -92,13 +98,16 @@ các chuyên viên mặt 1–3 hỗ trợ đối chiếu số liệu.
   mô-men sát giới hạn, timeline căng).
 - **P2 — nhỏ:** ghi chú, sửa khi thuận tiện (đặt tên, ghi chú thiếu, hiển thị).
 - **Verdict mỗi mặt:** ĐẠT / ĐẠT CÓ ĐIỀU KIỆN / CHƯA ĐẠT.
-  **Verdict chung mỗi bot:** ĐẠT chỉ khi cả 5 mặt ĐẠT hoặc ĐẠT CÓ ĐIỀU KIỆN
+  **Verdict chung mỗi bot:** ĐẠT chỉ khi cả 7 mặt ĐẠT hoặc ĐẠT CÓ ĐIỀU KIỆN
   và P0 = 0.
 
 ## Quy trình mỗi vòng thẩm định
 
 1. Studio push lần giao lên repo của bot → Mi na đọc commit và file giao.
-2. 5 chuyên viên làm việc độc lập, mỗi người 1 mặt, đọc trực tiếp file
+   **Vòng 2 chỉ thẩm định lại khi studio giao xong (đã áp dụng Lệnh 01 +
+   Lệnh 02 và commit + push) — ông chủ dặn 02/12/2026: đợi studio hoàn
+   thành rồi mới thẩm định lại, không thẩm định giữa chừng.**
+2. 7 chuyên viên làm việc độc lập, mỗi người 1 mặt, đọc trực tiếp file
    trong repo và tự tính/kiểm tra lại — KHÔNG tin mù con số studio tự báo
    (bài học v2: script tự kiểm chứng báo giả; v3: 59 vi phạm chỉ lộ khi
    quét độc lập, kể cả vị trí trung gian của thanh phân rã).
