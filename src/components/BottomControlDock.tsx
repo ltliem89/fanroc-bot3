@@ -191,7 +191,7 @@ export const BottomControlDock: React.FC<BottomControlDockProps> = ({
             ) : (
               <div className="flex items-center justify-between w-full">
                 <span className="text-slate-700 font-medium">
-                  Đang xem trình lắp ráp từng bước — Bước {activeAssemblyStage}/7
+                  Đang xem trình lắp ráp từng bước — Bước {activeAssemblyStage}/10
                 </span>
                 <button
                   type="button"

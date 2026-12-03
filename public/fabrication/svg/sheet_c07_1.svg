@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 280" width="196mm" height="280mm">
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <text x="28" y="14" font-family="monospace" font-size="7.5" font-weight="bold" fill="#0f172a">FANROC 2026 BOT 3 MẪU C — C07-1/3 [CHỐT] | Hai trụ tháp sau (khe 58 mm) & Thanh giằng chéo</text>
+  <text x="28" y="23" font-family="sans-serif" font-size="5.5" fill="#475569">Vật liệu: Formex 10 mm (10 mm) | Khổ: 140×192 mm | SL: ×2 | Dung sai: ±0,5 mm | Kerf laser: CHƯA ĐO trên máy thật</text>
+  <rect x="28" y="52" width="140" height="192" fill="#f8fafc" stroke="#0284c7" stroke-width="1.4" />
+  <circle cx="48" cy="90" r="8" fill="#eff6ff" stroke="#dc2626" stroke-width="0.9" />
+  <line x1="32" y1="90" x2="64" y2="90" stroke="#dc2626" stroke-width="0.35" />
+  <line x1="48" y1="74" x2="48" y2="106" stroke="#dc2626" stroke-width="0.35" />
+  <text x="57.8" y="91.5" font-family="monospace" font-size="4.2" fill="#dc2626">O-Truc-S2 Ø16</text>
+  <circle cx="38" cy="230" r="1.6" fill="#eff6ff" stroke="#2563eb" stroke-width="0.9" />
+  <line x1="34.8" y1="230" x2="41.2" y2="230" stroke="#2563eb" stroke-width="0.35" />
+  <line x1="38" y1="226.8" x2="38" y2="233.2" stroke="#2563eb" stroke-width="0.35" />
+  <text x="41.4" y="231.5" font-family="monospace" font-size="4.2" fill="#2563eb">M3-B1 Ø3.2</text>
+  <circle cx="60" cy="230" r="1.6" fill="#eff6ff" stroke="#2563eb" stroke-width="0.9" />
+  <line x1="56.8" y1="230" x2="63.2" y2="230" stroke="#2563eb" stroke-width="0.35" />
+  <line x1="60" y1="226.8" x2="60" y2="233.2" stroke="#2563eb" stroke-width="0.35" />
+  <text x="63.4" y="231.5" font-family="monospace" font-size="4.2" fill="#2563eb">M3-B2 Ø3.2</text>
+  <circle cx="123" cy="219" r="1.6" fill="#eff6ff" stroke="#2563eb" stroke-width="0.9" />
+  <line x1="119.8" y1="219" x2="126.2" y2="219" stroke="#2563eb" stroke-width="0.35" />
+  <line x1="123" y1="215.8" x2="123" y2="222.2" stroke="#2563eb" stroke-width="0.35" />
+  <text x="126.39999999999999" y="220.5" font-family="monospace" font-size="4.2" fill="#2563eb">M3-G1 Ø3.2</text>
+  <circle cx="123" cy="104" r="1.6" fill="#eff6ff" stroke="#2563eb" stroke-width="0.9" />
+  <line x1="119.8" y1="104" x2="126.2" y2="104" stroke="#2563eb" stroke-width="0.35" />
+  <line x1="123" y1="100.8" x2="123" y2="107.2" stroke="#2563eb" stroke-width="0.35" />
+  <text x="126.39999999999999" y="105.5" font-family="monospace" font-size="4.2" fill="#2563eb">M3-G2 Ø3.2</text>
+  <text x="28" y="255" font-family="sans-serif" font-size="5.2" fill="#334155">Ghi chú lắp: Lỗ Ø16 lắp bạc đạn 606ZZ tại tâm (Y=235, Z=210); toàn bộ trụ nằm trong Y≤256.</text>
+</svg>

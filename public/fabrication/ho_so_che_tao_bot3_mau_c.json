@@ -1,0 +1,1653 @@
+{
+  "project": "FANROC 2026 — Bot 3 Mẫu C (Hút gầm + Băng ngang Racetrack + Tay thò thụt 3 đoạn)",
+  "scale": "1 unit = 1 mm",
+  "compliance": "Lệnh cải tiến 01 + Lệnh cải tiến 02 + Hội đồng thẩm định 7 mặt",
+  "totalModules": 14,
+  "totalSubParts": 56,
+  "statusCounts": {
+    "CHOT": 39,
+    "CHUA_DO": 14,
+    "CHO_QUYET": 3
+  },
+  "bomPricedSubtotalVnd": 1337000,
+  "bomBudgetRangeVnd": "1.150.000 - 1.480.000 VND",
+  "r01PoseAudit": [
+    {
+      "poseId": "stowed",
+      "label": "Tư thế Cất (R01)",
+      "armLengthMm": 185,
+      "armTiltDeg": 0,
+      "widthNominalMm": 292,
+      "lengthNominalMm": 267,
+      "heightNominalMm": 284,
+      "widthWorstMm": 295,
+      "lengthWorstMm": 270,
+      "heightWorstMm": 287,
+      "frontmostYMm": -7,
+      "rearmostYMm": 260,
+      "limitText": "≤ 300×300×850 mm",
+      "marginWorstMm": "5 / 30 / 563 mm",
+      "pass": true,
+      "note": "Dài thực ~267 mm (gồm ngón 28 mm & con lăn), cao thực ~260 mm (đỉnh cờ)"
+    },
+    {
+      "poseId": "flag",
+      "label": "Cắm Cờ Đỉnh Núi (V-29)",
+      "armLengthMm": 431,
+      "armTiltDeg": 10.3,
+      "widthNominalMm": 292,
+      "lengthNominalMm": 476.6,
+      "heightNominalMm": 361,
+      "widthWorstMm": 295,
+      "lengthWorstMm": 479.6,
+      "heightWorstMm": 364,
+      "frontmostYMm": -216.6,
+      "rearmostYMm": 260,
+      "limitText": "Mở rộng 1 chiều ≤ 500 mm",
+      "marginWorstMm": "5 / 20.4 / 486 mm",
+      "pass": true,
+      "note": "Hiệu chỉnh §4.6 CAD: L_gốc=431 (+12 tâm cờ=443), S2=+10,3° (chờ V-29)"
+    },
+    {
+      "poseId": "pickup",
+      "label": "Gắp Bóng Trạm Chờ",
+      "armLengthMm": 204,
+      "armTiltDeg": -31,
+      "widthNominalMm": 292,
+      "lengthNominalMm": 267,
+      "heightNominalMm": 246,
+      "widthWorstMm": 295,
+      "lengthWorstMm": 270,
+      "heightWorstMm": 249,
+      "frontmostYMm": -7,
+      "rearmostYMm": 260,
+      "limitText": "Mở rộng 1 chiều ≤ 500 mm",
+      "marginWorstMm": "5 / 230 / 601 mm",
+      "pass": true,
+      "note": "Khớp §C.3: L=204 mm, S2=−31°, S4 ĐÓNG giữ hàng đợi sau"
+    },
+    {
+      "poseId": "fire_zone",
+      "label": "Thả Bóng Cam (Chữa Cháy)",
+      "armLengthMm": 225,
+      "armTiltDeg": -28,
+      "widthNominalMm": 292,
+      "lengthNominalMm": 267,
+      "heightNominalMm": 246,
+      "widthWorstMm": 295,
+      "lengthWorstMm": 270,
+      "heightWorstMm": 249,
+      "frontmostYMm": -7,
+      "rearmostYMm": 260,
+      "limitText": "Mở rộng 1 chiều ≤ 500 mm",
+      "marginWorstMm": "5 / 230 / 601 mm",
+      "pass": true,
+      "note": "L=185–250 mm, S2=−28°, thả sát sàn không nảy"
+    },
+    {
+      "poseId": "r1",
+      "label": "Đặt Bóng Xanh Rãnh R1 (CAD)",
+      "armLengthMm": 295.1,
+      "armTiltDeg": -32.8,
+      "widthNominalMm": 292,
+      "lengthNominalMm": 296.6,
+      "heightNominalMm": 246,
+      "widthWorstMm": 295,
+      "lengthWorstMm": 299.6,
+      "heightWorstMm": 249,
+      "frontmostYMm": -36.6,
+      "rearmostYMm": 260,
+      "limitText": "Mở rộng 1 chiều ≤ 500 mm",
+      "marginWorstMm": "5 / 200.4 / 601 mm",
+      "pass": true,
+      "note": "Hiệu chỉnh §4.6 đáy rãnh CAD Z=5 (brief 15): L=295,1, S2=−32,8° (biên 2,2° tới −35°)"
+    },
+    {
+      "poseId": "r2",
+      "label": "Đặt Bóng Xanh Rãnh R2 (CAD)",
+      "armLengthMm": 326.3,
+      "armTiltDeg": -15.1,
+      "widthNominalMm": 292,
+      "lengthNominalMm": 367.1,
+      "heightNominalMm": 246,
+      "widthWorstMm": 295,
+      "lengthWorstMm": 370.1,
+      "heightWorstMm": 249,
+      "frontmostYMm": -107.1,
+      "rearmostYMm": 260,
+      "limitText": "Mở rộng 1 chiều ≤ 500 mm",
+      "marginWorstMm": "5 / 129.9 / 601 mm",
+      "pass": true,
+      "note": "Hiệu chỉnh §4.6 đáy rãnh CAD Z=80 (brief 95): L=326,3, S2=−15,1°"
+    },
+    {
+      "poseId": "r3",
+      "label": "Đặt Bóng Xanh Rãnh R3 (CAD)",
+      "armLengthMm": 349.4,
+      "armTiltDeg": -9.1,
+      "widthNominalMm": 292,
+      "lengthNominalMm": 397.6,
+      "heightNominalMm": 246,
+      "widthWorstMm": 295,
+      "lengthWorstMm": 400.6,
+      "heightWorstMm": 249,
+      "frontmostYMm": -137.6,
+      "rearmostYMm": 260,
+      "limitText": "Mở rộng 1 chiều ≤ 500 mm",
+      "marginWorstMm": "5 / 99.4 / 601 mm",
+      "pass": true,
+      "note": "Hiệu chỉnh §4.6 đáy rãnh CAD Z=110 (brief 130): L=349,4, S2=−9,1°"
+    },
+    {
+      "poseId": "positive_lock_test",
+      "label": "Khóa góc dương (L_max=440, S2=+11°)",
+      "armLengthMm": 440,
+      "armTiltDeg": 11,
+      "widthNominalMm": 292,
+      "lengthNominalMm": 484.4,
+      "heightNominalMm": 368,
+      "widthWorstMm": 295,
+      "lengthWorstMm": 487.4,
+      "heightWorstMm": 371,
+      "frontmostYMm": -224.4,
+      "rearmostYMm": 260,
+      "limitText": "Mở rộng 1 chiều ≤ 500 mm",
+      "marginWorstMm": "5 / 12.6 / 479 mm",
+      "pass": true,
+      "note": "Liên động cứng khóa L≤440 khi S2≥+11°; không bao giờ cho phép L=460 vượt R01."
+    }
+  ],
+  "laserSheets": [
+    {
+      "id": "sheet_c01_1",
+      "partCode": "C01-1",
+      "name": "Sàn bụng chính (có 4 ô khoét puli & rãnh dốc)",
+      "material": "Formex 10 mm",
+      "thicknessMm": 10,
+      "widthMm": 240,
+      "heightMm": 222,
+      "quantity": 1,
+      "toleranceText": "±0,5 mm",
+      "kerfStatus": "Kerf laser: CHƯA ĐO trên máy thật (cắt mẫu thử 20×20 mm trước)",
+      "holes": [
+        {
+          "label": "M3-FL",
+          "xMm": 15,
+          "yMm": 15,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-FR",
+          "xMm": 225,
+          "yMm": 15,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-ML",
+          "xMm": 15,
+          "yMm": 110,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-MR",
+          "xMm": 225,
+          "yMm": 110,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-RL",
+          "xMm": 15,
+          "yMm": 205,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-RR",
+          "xMm": 225,
+          "yMm": 205,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "Puli-L1F",
+          "xMm": 120,
+          "yMm": 104,
+          "diameterMm": 0,
+          "rectW": 44,
+          "rectH": 24
+        },
+        {
+          "label": "Puli-L1R",
+          "xMm": 120,
+          "yMm": 180,
+          "diameterMm": 0,
+          "rectW": 44,
+          "rectH": 24
+        },
+        {
+          "label": "Puli-L2R",
+          "xMm": 170,
+          "yMm": 180,
+          "diameterMm": 0,
+          "rectW": 44,
+          "rectH": 24
+        },
+        {
+          "label": "Puli-L2F",
+          "xMm": 170,
+          "yMm": 38,
+          "diameterMm": 0,
+          "rectW": 44,
+          "rectH": 24
+        }
+      ],
+      "assemblyNote": "Mặt dưới sàn đặt Z=46 mm; cạnh trước vát 30° nối C01-5.",
+      "status": "CHỐT"
+    },
+    {
+      "id": "sheet_c01_4",
+      "partCode": "C01-4",
+      "name": "Hai má hông trước + lỗ ổ trục Ø6,4",
+      "material": "Formex 10 mm",
+      "thicknessMm": 10,
+      "widthMm": 260,
+      "heightMm": 62,
+      "quantity": 2,
+      "toleranceText": "±0,5 mm",
+      "kerfStatus": "Kerf laser: CHƯA ĐO trên máy thật",
+      "holes": [
+        {
+          "label": "Truc-M3",
+          "xMm": 15,
+          "yMm": 22,
+          "diameterMm": 6.4
+        },
+        {
+          "label": "M3-1",
+          "xMm": 50,
+          "yMm": 27,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-2",
+          "xMm": 128,
+          "yMm": 27,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-3",
+          "xMm": 210,
+          "yMm": 27,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-4",
+          "xMm": 248,
+          "yMm": 27,
+          "diameterMm": 3.2
+        }
+      ],
+      "assemblyNote": "Lỗ Ø6,4 tại (Y=15, Z=46) lắp trục thép con lăn Ø6×224.",
+      "status": "CHỐT"
+    },
+    {
+      "id": "sheet_c01_3",
+      "partCode": "C01-3",
+      "name": "Dầm vát trước (đặt Z=72–82) & Cánh tường sau C01-2",
+      "material": "Formex 10 mm",
+      "thicknessMm": 10,
+      "widthMm": 220,
+      "heightMm": 66,
+      "quantity": 1,
+      "toleranceText": "±0,5 mm",
+      "kerfStatus": "Kerf laser: CHƯA ĐO trên máy thật",
+      "holes": [
+        {
+          "label": "M3-L1",
+          "xMm": 12,
+          "yMm": 11,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-R1",
+          "xMm": 208,
+          "yMm": 11,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-L2",
+          "xMm": 25,
+          "yMm": 52,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-R2",
+          "xMm": 195,
+          "yMm": 52,
+          "diameterMm": 3.2
+        }
+      ],
+      "assemblyNote": "Dầm đặt Z=72–82 hở 4 mm trên đỉnh con lăn Ø44.",
+      "status": "CHỐT"
+    },
+    {
+      "id": "sheet_c04_1",
+      "partCode": "C04-1..3",
+      "name": "Tấm dốc 30°, 2 tường dốc & 2 cánh phễu gom bóng",
+      "material": "Formex 10 mm",
+      "thicknessMm": 10,
+      "widthMm": 110,
+      "heightMm": 140,
+      "quantity": 1,
+      "toleranceText": "±0,5 mm",
+      "kerfStatus": "Khía chống lăn ngược C04-4 để tham số chờ V-C1",
+      "holes": [
+        {
+          "label": "M3-D1",
+          "xMm": 12,
+          "yMm": 20,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-D2",
+          "xMm": 98,
+          "yMm": 20,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-D3",
+          "xMm": 12,
+          "yMm": 115,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-D4",
+          "xMm": 98,
+          "yMm": 115,
+          "diameterMm": 3.2
+        }
+      ],
+      "assemblyNote": "Đầu dốc ngang sàn Z=0 tại Y=40; phễu & tường lùi sau con lăn.",
+      "status": "CHỐT"
+    },
+    {
+      "id": "sheet_c05_u",
+      "partCode": "C05-2..4/6",
+      "name": "Vách rãnh Làn 1/2, Nắp Mica trong & Sàn cua U [CHỜ DUYỆT R]",
+      "material": "Mica 5 mm",
+      "thicknessMm": 5,
+      "widthMm": 196,
+      "heightMm": 170,
+      "quantity": 1,
+      "toleranceText": "±0,5 mm",
+      "kerfStatus": "CẢNH BÁO: Sàn/vách cua U dùng đề xuất R=25, Y=210 — CHỜ ÔNG CHỦ DUYỆT",
+      "holes": [
+        {
+          "label": "TCS-Win",
+          "xMm": 28,
+          "yMm": 54,
+          "diameterMm": 0,
+          "rectW": 28,
+          "rectH": 28
+        },
+        {
+          "label": "M3-N1",
+          "xMm": 10,
+          "yMm": 12,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-N2",
+          "xMm": 186,
+          "yMm": 12,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-N3",
+          "xMm": 10,
+          "yMm": 155,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-N4",
+          "xMm": 186,
+          "yMm": 155,
+          "diameterMm": 3.2
+        }
+      ],
+      "assemblyNote": "Cửa sổ TCS-Win tại Y=146, Z=80 để TCS3200 đọc ngang 15±2 mm. Nắp cách C14 6 mm.",
+      "status": "CHỜ QUYẾT"
+    },
+    {
+      "id": "sheet_c07_1",
+      "partCode": "C07-1/3",
+      "name": "Hai trụ tháp sau (khe 58 mm) & Thanh giằng chéo",
+      "material": "Formex 10 mm",
+      "thicknessMm": 10,
+      "widthMm": 140,
+      "heightMm": 192,
+      "quantity": 2,
+      "toleranceText": "±0,5 mm",
+      "kerfStatus": "Kerf laser: CHƯA ĐO trên máy thật",
+      "holes": [
+        {
+          "label": "O-Truc-S2",
+          "xMm": 20,
+          "yMm": 154,
+          "diameterMm": 16
+        },
+        {
+          "label": "M3-B1",
+          "xMm": 10,
+          "yMm": 14,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-B2",
+          "xMm": 32,
+          "yMm": 14,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-G1",
+          "xMm": 95,
+          "yMm": 25,
+          "diameterMm": 3.2
+        },
+        {
+          "label": "M3-G2",
+          "xMm": 95,
+          "yMm": 140,
+          "diameterMm": 3.2
+        }
+      ],
+      "assemblyNote": "Lỗ Ø16 lắp bạc đạn 606ZZ tại tâm (Y=235, Z=210); toàn bộ trụ nằm trong Y≤256.",
+      "status": "CHỐT"
+    },
+    {
+      "id": "sheet_c14_1",
+      "partCode": "C14-1",
+      "name": "Khay mạch ThingBot — 4 rãnh trượt 30 mm (±15 mm, chờ V-1)",
+      "material": "Mica 5 mm",
+      "thicknessMm": 5,
+      "widthMm": 76,
+      "heightMm": 110,
+      "quantity": 1,
+      "toleranceText": "±0,5 mm",
+      "kerfStatus": "KHÔNG khoan lỗ cố định trước khi đo thật mạch ThingBot (V-1)",
+      "holes": [
+        {
+          "label": "Slot-FL",
+          "xMm": 14,
+          "yMm": 22,
+          "diameterMm": 3.4,
+          "slotLengthMm": 30
+        },
+        {
+          "label": "Slot-FR",
+          "xMm": 62,
+          "yMm": 22,
+          "diameterMm": 3.4,
+          "slotLengthMm": 30
+        },
+        {
+          "label": "Slot-RL",
+          "xMm": 14,
+          "yMm": 88,
+          "diameterMm": 3.4,
+          "slotLengthMm": 30
+        },
+        {
+          "label": "Slot-RR",
+          "xMm": 62,
+          "yMm": 88,
+          "diameterMm": 3.4,
+          "slotLengthMm": 30
+        }
+      ],
+      "assemblyNote": "4 rãnh trượt dài 30 mm rộng 3,4 mm cho phép xê dịch ±15 mm theo mạch thật V-1.",
+      "status": "CHƯA ĐO"
+    }
+  ],
+  "petgStlList": [
+    {
+      "id": "stl_c03_1",
+      "partCode": "C03-1/3",
+      "moduleId": "c03_intake_roller",
+      "name": "Lõi con lăn Ø34×196 & rãnh định vị cao su",
+      "quantity": 1,
+      "dimensionsMm": "Ø34 × 196 mm",
+      "infillPct": 30,
+      "orientation": "Đứng dọc trục Z (brim 6 mm)",
+      "support": "Không cần",
+      "minBedMm": "200×200×210 mm",
+      "note": "Bọc thêm ống cao su 5 mm/bên để đạt Ø44 tổng",
+      "status": "CHỐT"
+    },
+    {
+      "id": "stl_c03_5",
+      "partCode": "C03-5",
+      "moduleId": "c03_intake_roller",
+      "name": "Gối trục con lăn X=20/220 (lắp bạc đạn 606ZZ)",
+      "quantity": 2,
+      "dimensionsMm": "10 × 28 × 28 mm",
+      "infillPct": 45,
+      "orientation": "Nằm phẳng theo lỗ trục",
+      "support": "Không cần",
+      "minBedMm": "150×150 mm",
+      "note": "Mép trong đúng X=20/220 không lấn cửa hút",
+      "status": "CHỐT"
+    },
+    {
+      "id": "stl_c04_6",
+      "partCode": "C04-5/6",
+      "moduleId": "c04_ramp_sensor",
+      "name": "Gá & chụp che sáng TCS3200 đọc ngang 15 mm",
+      "quantity": 1,
+      "dimensionsMm": "26 × 40 × 38 mm",
+      "infillPct": 30,
+      "orientation": "Miệng chụp hướng lên",
+      "support": "Không cần",
+      "minBedMm": "150×150 mm",
+      "note": "In PETG đen mờ; chốt sau khi đo GY-31 thật (V-10)",
+      "status": "CHƯA ĐO"
+    },
+    {
+      "id": "stl_c05_5",
+      "partCode": "C05-5",
+      "moduleId": "c05_racetrack_belt",
+      "name": "Puli dẫn động băng tải Ø20×40 (lỗ trục Ø4)",
+      "quantity": 4,
+      "dimensionsMm": "Ø20 × 40 mm",
+      "infillPct": 40,
+      "orientation": "Đứng dọc trục",
+      "support": "Không cần",
+      "minBedMm": "150×150 mm",
+      "note": "Đủ 4 puli lọt 4 ô khoét sàn C01-1",
+      "status": "CHỐT"
+    },
+    {
+      "id": "stl_c06_3",
+      "partCode": "C06-3/4",
+      "moduleId": "c06_waiting_station",
+      "name": "Ngón chặn S4 & gá servo SG90 trạm chờ",
+      "quantity": 1,
+      "dimensionsMm": "44 × 24 × 16 mm",
+      "infillPct": 35,
+      "orientation": "Nằm phẳng",
+      "support": "Không cần",
+      "minBedMm": "150×150 mm",
+      "note": "Gá SG90 kiểm tra lại sau đo V-9",
+      "status": "CHƯA ĐO"
+    },
+    {
+      "id": "stl_c08_1",
+      "partCode": "C08-1",
+      "moduleId": "c08_tilt_gearbox_s2",
+      "name": "Bánh răng bị động S2 Z48 (mô-đun 1,25, tỉ số 4:1)",
+      "quantity": 1,
+      "dimensionsMm": "Ø62,5 × 8 mm",
+      "infillPct": 60,
+      "orientation": "Nằm phẳng mặt răng (4 wall)",
+      "support": "Không cần",
+      "minBedMm": "150×150 mm",
+      "note": "Đo độ rơ ăn khớp ≤0,3 mm trên mẫu in thật",
+      "status": "CHỐT"
+    },
+    {
+      "id": "stl_c08_2",
+      "partCode": "C08-2",
+      "moduleId": "c08_tilt_gearbox_s2",
+      "name": "Pinion chủ động S2 Z12 (mô-đun 1,25)",
+      "quantity": 1,
+      "dimensionsMm": "Ø17,5 × 8 mm",
+      "infillPct": 80,
+      "orientation": "Nằm phẳng (4 wall)",
+      "support": "Không cần",
+      "minBedMm": "150×150 mm",
+      "note": "Ăn khớp Z48 tâm cách 37,5 mm",
+      "status": "CHỐT"
+    },
+    {
+      "id": "stl_c09_1",
+      "partCode": "C09-1/2",
+      "moduleId": "c09_arm_stage1",
+      "name": "Ống hộp tay Đoạn 1 (44×38, dài 180) + Pinion S1 r=14",
+      "quantity": 1,
+      "dimensionsMm": "180 × 44 × 38 mm",
+      "infillPct": 35,
+      "orientation": "Nằm ngang dọc thớ chống uốn (3 wall)",
+      "support": "Hỗ trợ nhẹ khe rãnh trên",
+      "minBedMm": "200×200 mm (máy 180×180 không vừa!)",
+      "note": "Chốt 1 bộ số 44×38 thành 2,5 mm (lòng 39×33)",
+      "status": "CHỐT"
+    },
+    {
+      "id": "stl_c10_1",
+      "partCode": "C10-1/2",
+      "moduleId": "c10_arm_stage2",
+      "name": "Ống hộp tay Đoạn 2 (38×32, dài 180) + Thanh răng",
+      "quantity": 1,
+      "dimensionsMm": "180 × 38 × 32 mm",
+      "infillPct": 35,
+      "orientation": "Nằm ngang dọc thớ (3 wall)",
+      "support": "Không cần",
+      "minBedMm": "200×200 mm",
+      "note": "Khe trượt 0,50 mm/bên; thử độ trượt mẫu in thật",
+      "status": "CHỐT"
+    },
+    {
+      "id": "stl_c11_1",
+      "partCode": "C11-1/2",
+      "moduleId": "c11_arm_stage3",
+      "name": "Ống hộp tay Đoạn 3 PETG (32×26, dài 180) + Cổ hạ 25",
+      "quantity": 1,
+      "dimensionsMm": "186 × 32 × 42 mm",
+      "infillPct": 35,
+      "orientation": "Nằm ngang dọc thớ (3 wall)",
+      "support": "Hỗ trợ dưới cổ hạ 25 mm",
+      "minBedMm": "200×200 mm",
+      "note": "Khe trượt 0,50 mm/bên; cân thật V-C8",
+      "status": "CHỐT"
+    },
+    {
+      "id": "stl_c12_1",
+      "partCode": "C12-1..3",
+      "moduleId": "c12_gripper_s3",
+      "name": "Cụm kẹp 2 ngón rãnh V kép S3 (ngón 28 mm, rộng 40 mm)",
+      "quantity": 1,
+      "dimensionsMm": "42 × 40 × 44 mm",
+      "infillPct": 45,
+      "orientation": "Nằm phẳng mặt bánh răng",
+      "support": "Không cần",
+      "minBedMm": "150×150 mm",
+      "note": "Bắt buộc thử V-C4 gắp bóng Ø40 10/10 lần",
+      "status": "CHỐT"
+    }
+  ],
+  "bomItems": [
+    {
+      "id": "b01",
+      "code": "C01/C04/C07",
+      "name": "Tấm Formex 10 mm khổ 600×800 mm (cắt laser khung, dốc, tháp)",
+      "category": "Khung cắt laser",
+      "material": "Formex 10 mm",
+      "dimensions": "600×800×10 mm",
+      "qty": 1,
+      "unit": "tấm",
+      "unitPriceVnd": 115000,
+      "priceNote": "Giá vật tư tham khảo VN 2026"
+    },
+    {
+      "id": "b02",
+      "code": "C05/C14",
+      "name": "Tấm Mica trong 5 mm khổ 400×600 mm (vách, nắp soi màu, khay trượt)",
+      "category": "Khung cắt laser",
+      "material": "Mica 5 mm",
+      "dimensions": "400×600×5 mm",
+      "qty": 1,
+      "unit": "tấm",
+      "unitPriceVnd": 145000,
+      "priceNote": "Giá vật tư tham khảo VN 2026"
+    },
+    {
+      "id": "b03",
+      "code": "LASER",
+      "name": "Công cắt laser CNC tấm Formex 10 mm + Mica 5 mm",
+      "category": "Khung cắt laser",
+      "material": "Dịch vụ CNC",
+      "dimensions": "7 tấm DXF",
+      "qty": 1,
+      "unit": "gói",
+      "unitPriceVnd": null,
+      "priceNote": "Chưa có giá — báo giá theo xưởng địa phương"
+    },
+    {
+      "id": "b04",
+      "code": "PETG",
+      "name": "Nhựa in 3D PETG (cuộn 1 kg — in 3 ống tay, Z48/Z12, kẹp, puli, lõi)",
+      "category": "In 3D PETG",
+      "material": "PETG 1,75 mm",
+      "dimensions": "~480 g dùng thực",
+      "qty": 1,
+      "unit": "cuộn 1 kg",
+      "unitPriceVnd": 260000,
+      "priceNote": "Giá thị trường VN 2026"
+    },
+    {
+      "id": "b05",
+      "code": "M1..M4",
+      "name": "Động cơ giảm tốc TT 1:48 (trục D đôi) + 2 bánh Ø65×26",
+      "category": "Động cơ & Servo",
+      "material": "Thing Edges / TT",
+      "dimensions": "4 động cơ + 2 bánh",
+      "qty": 4,
+      "unit": "cái",
+      "unitPriceVnd": 32000,
+      "priceNote": "Đủ ngân sách 4/4 TT"
+    },
+    {
+      "id": "b06",
+      "code": "S1/S2",
+      "name": "Servo MG996R 180° bánh răng kim loại (duỗi S1 & nghiêng S2)",
+      "category": "Động cơ & Servo",
+      "material": "MG996R",
+      "dimensions": "40,5×20×40,7 mm",
+      "qty": 2,
+      "unit": "cái",
+      "unitPriceVnd": 85000,
+      "priceNote": "Bắt buộc kiểm stall & 180° tại V-9"
+    },
+    {
+      "id": "b07",
+      "code": "S3/S4/S5",
+      "name": "Servo SG90 180° (kẹp S3, chặn S4, S5 dự phòng)",
+      "category": "Động cơ & Servo",
+      "material": "SG90",
+      "dimensions": "22,5×12,2×22,8 mm",
+      "qty": 3,
+      "unit": "cái",
+      "unitPriceVnd": 28000,
+      "priceNote": "S5 để trống dự phòng theo §C.4"
+    },
+    {
+      "id": "b08",
+      "code": "C14-TB",
+      "name": "Mạch điều khiển ThingBot (Core ESP32-C3 + Shield + tay PS2)",
+      "category": "Điện tử & Pin",
+      "material": "Thing Edges",
+      "dimensions": "Đo thật tại V-1",
+      "qty": 1,
+      "unit": "bộ",
+      "unitPriceVnd": null,
+      "priceNote": "Chưa có giá — mua bắt buộc từ Thing Edges"
+    },
+    {
+      "id": "b09",
+      "code": "C04-TCS",
+      "name": "Cảm biến màu TCS3200 (module GY-31)",
+      "category": "Điện tử & Pin",
+      "material": "GY-31",
+      "dimensions": "31×31 mm",
+      "qty": 1,
+      "unit": "cái",
+      "unitPriceVnd": 65000,
+      "priceNote": "Đọc ngang 15±2 mm"
+    },
+    {
+      "id": "b10",
+      "code": "C14-BAT",
+      "name": "Pin Li-ion 18650 (2 cell 2S 7,4V/8,4V) + hộp pin + công tắc + còi",
+      "category": "Điện tử & Pin",
+      "material": "18650 + phụ kiện",
+      "dimensions": "2 cell + đế 2S",
+      "qty": 1,
+      "unit": "bộ",
+      "unitPriceVnd": 155000,
+      "priceNote": "Đúng luật 2 cell 18650"
+    },
+    {
+      "id": "b11",
+      "code": "C03-RUB",
+      "name": "Ống/tấm cao su bọc con lăn dày 5 mm + dây đai PVC băng tải + dây đai M3",
+      "category": "Vật tư cơ khí & Ốc M3",
+      "material": "Cao su + PVC + PTFE",
+      "dimensions": "Bọc Ø34→Ø44 + đai 450 mm",
+      "qty": 1,
+      "unit": "bộ",
+      "unitPriceVnd": 95000,
+      "priceNote": "Gồm băng trượt PTFE 0,3 mm cho tay"
+    },
+    {
+      "id": "b12",
+      "code": "HW-M3",
+      "name": "Trục thép Ø6 (2 đoạn), trục Ø4 (4 đoạn), bạc đạn 606ZZ ×4, bộ ốc vít M3×10/12/16/20/30 + ecu cài (60 bộ) + bi đỡ sau ×2",
+      "category": "Vật tư cơ khí & Ốc M3",
+      "material": "Inox 304 / Thép",
+      "dimensions": "Đủ 56 mảnh",
+      "qty": 1,
+      "unit": "bộ",
+      "unitPriceVnd": 120000,
+      "priceNote": "Bổ sung đủ ốc M3 theo tọa độ DXF"
+    }
+  ],
+  "subParts56": [
+    {
+      "code": "C01-1",
+      "moduleId": "c01_chassis",
+      "name": "Sàn bụng",
+      "shape": "Tấm phẳng có 4 ô khoét puli + lỗ M3",
+      "material": "Formex 10 mm",
+      "dimensionsText": "240(X)×222(Y)×10, mặt dưới Z=46",
+      "changeNote": "Cũ: 4 puli xuyên sàn → Đúng: khoét 4 ô puli Ø20 + lỗ M3 thật",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C01-2",
+      "moduleId": "c01_chassis",
+      "name": "Tường sau",
+      "shape": "Tấm phẳng tách cánh quanh cua U",
+      "material": "Formex 10 mm",
+      "dimensionsText": "Y 250–260, Z 46–112 (2 cánh trái/phải)",
+      "changeNote": "Cũ: trụ C07 xuyên tường → Đúng: ghép mộng, không xuyên",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3",
+        "CG-6"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C01-3",
+      "moduleId": "c01_chassis",
+      "name": "Dầm vát trước",
+      "shape": "Dầm phẳng trên vùng quét con lăn",
+      "material": "Formex 10 mm",
+      "dimensionsText": "220(X)×22(Y)×10, đặt Z=72–82",
+      "changeNote": "Cũ: Z=56–66 chắn con lăn → Đúng: nâng Z=72–82 (hở 4 mm trên đỉnh Ø44)",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3",
+        "CG-6"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C01-4",
+      "moduleId": "c01_chassis",
+      "name": "Hai má trước + lỗ ổ trục",
+      "shape": "2 tấm phẳng có lỗ Ø6,4 thật",
+      "material": "Formex 10 mm",
+      "dimensionsText": "X 0–10/230–240, Y 0–36, Z 24–72, lỗ Ø6,4 (Y=15,Z=46)",
+      "changeNote": "Cũ: vách đặc không lỗ → Đúng: khoét lỗ ổ trục Ø6,4 thật trên 3D & DXF",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C01-5",
+      "moduleId": "c01_chassis",
+      "name": "Mép vát bụng trước 30°",
+      "shape": "Mép vát lưỡi ủi 30°",
+      "material": "Formex 10 mm",
+      "dimensionsText": "Vát 30° tại mép bụng Y=39–54, Z=46–56",
+      "changeNote": "Cũ: thiếu góc vát chuẩn → Đúng: vát 30° dẫn bóng lọt khe gầm 46 mm",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3",
+        "CG-7"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C02-1",
+      "moduleId": "c02_drivetrain",
+      "name": "Bánh xe Ø65 ×2",
+      "shape": "Bánh tròn mua sẵn",
+      "material": "Cao su / nhựa (KIT TT)",
+      "dimensionsText": "Ø65×26; tâm X=−13/253 → rộng 292 (tâm Y=128 tạm)",
+      "changeNote": "Vị trí trục Y CHƯA ĐO thật trên khung lắp; biên worst 5 mm không nới",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-8"
+      ],
+      "fabricationType": "purchased"
+    },
+    {
+      "code": "C02-2",
+      "moduleId": "c02_drivetrain",
+      "name": "Gá động cơ TT ×2",
+      "shape": "Gá chữ U rãnh điều chỉnh",
+      "material": "PETG / Formex 10 mm",
+      "dimensionsText": "Đặt dưới sàn Z≤45,5 mm; theo kích thước TT thật",
+      "changeNote": "Cũ: đội lên sàn Z 46–51,5 → Đúng: hạ dưới sàn, chờ đo V-3",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-3",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C02-3",
+      "moduleId": "c02_drivetrain",
+      "name": "Trục bánh + khớp nối ×2",
+      "shape": "Trục D đôi + khớp nối",
+      "material": "Thép (theo TT)",
+      "dimensionsText": "Theo trục TT thật (tham khảo Ø5,4/3,7)",
+      "changeNote": "CHƯA ĐO thật (V-3); ghi vào BOM sau khi đo động cơ thật",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-5"
+      ],
+      "fabricationType": "purchased"
+    },
+    {
+      "code": "C03-1",
+      "moduleId": "c03_intake_roller",
+      "name": "Lõi con lăn",
+      "shape": "Ống trụ tròn có lỗ trục Ø6",
+      "material": "PETG in 3D",
+      "dimensionsText": "Ø34 × dài 196 (X 22–218), trục Y=15 Z=46",
+      "changeNote": "Cũ: lõi Ø40 mâu thuẫn → Đúng: chốt 1 số duy nhất Ø34",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C03-2",
+      "moduleId": "c03_intake_roller",
+      "name": "Lớp bọc cao su con lăn",
+      "shape": "Ống cao su bọc kín mặt lăn",
+      "material": "Cao su dày 5 mm/bên",
+      "dimensionsText": "Ø34 → Ø44, dài 196",
+      "changeNote": "Cũ: chưa ghi vật liệu → Đúng: bọc cao su toàn mặt lăn (F-C4)",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4",
+        "CG-7"
+      ],
+      "fabricationType": "purchased"
+    },
+    {
+      "code": "C03-3",
+      "moduleId": "c03_intake_roller",
+      "name": "Cánh gạt con lăn ×8",
+      "shape": "8 gờ khía dọc trục",
+      "material": "Cao su / PETG",
+      "dimensionsText": "Quét tối đa Ø44 (đỉnh Z=68), dài 192",
+      "changeNote": "Cũ: quét Ø48 giao dầm → Đúng: nằm gọn trong Ø44",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C03-4",
+      "moduleId": "c03_intake_roller",
+      "name": "Trục thép con lăn",
+      "shape": "Trục tròn Ø6",
+      "material": "Thép Ø6",
+      "dimensionsText": "Ø6 × dài 224 (X 8–232)",
+      "changeNote": "Đi xuyên qua lỗ thật Ø6,4 trên má C01-4",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-5",
+        "CG-6"
+      ],
+      "fabricationType": "purchased"
+    },
+    {
+      "code": "C03-5",
+      "moduleId": "c03_intake_roller",
+      "name": "Gối trục con lăn ×2",
+      "shape": "Khối gối ổ bi 606ZZ",
+      "material": "PETG in 3D",
+      "dimensionsText": "Dày 10 mm, đặt tại X 10–20 / 220–230",
+      "changeNote": "Cũ: X=16/224 lấn cửa hút 2 mm → Đúng: mép trong đúng X=20/220",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C03-6",
+      "moduleId": "c03_intake_roller",
+      "name": "Dây đai M3",
+      "shape": "Dây đai truyền động",
+      "material": "Cao su",
+      "dimensionsText": "Chạy khe trái ngoài dầm (chiều dài CHƯA ĐO thật)",
+      "changeNote": "Cũ: xuyên dầm C01 → Đúng: ngoài dầm, đo dài thực sau lắp",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-5",
+        "CG-6"
+      ],
+      "fabricationType": "purchased"
+    },
+    {
+      "code": "C04-1",
+      "moduleId": "c04_ramp_sensor",
+      "name": "Tấm dốc",
+      "shape": "Tấm phẳng nghiêng ~33°",
+      "material": "Formex 10 mm",
+      "dimensionsText": "Y 40–132, Z 0→60, rộng rãnh 44",
+      "changeNote": "Cũ: đầu chìm Z=−3, cắt sàn sau → Đúng: đầu đúng Z=0, không cắt sàn",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C04-2",
+      "moduleId": "c04_ramp_sensor",
+      "name": "Hai tường dốc",
+      "shape": "2 tấm phẳng đứng dọc dốc",
+      "material": "Formex 10 mm",
+      "dimensionsText": "Cao 38 mm trên dốc, bắt đầu Y=42 (sau con lăn)",
+      "changeNote": "Cũ: cắt trụ con lăn → Đúng: lùi sau con lăn, quét va chạm = 0",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3",
+        "CG-6"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C04-3",
+      "moduleId": "c04_ramp_sensor",
+      "name": "Hai cánh phễu dẫn",
+      "shape": "2 tấm phẳng chéo gom bóng",
+      "material": "Formex 10 mm",
+      "dimensionsText": "Gom X 20–220 về 98–142 tại Y 40–72",
+      "changeNote": "Cũ: cắt trụ con lăn → Đúng: đặt sau con lăn Y≥40",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3",
+        "CG-6"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C04-4",
+      "moduleId": "c04_ramp_sensor",
+      "name": "Khía chống lăn ngược",
+      "shape": "Rãnh khía tham số trên dốc",
+      "material": "Formex (khía mặt dốc)",
+      "dimensionsText": "Tham số (tạm 1,5 mm) — CHƯA ĐO, chốt sau V-C1",
+      "changeNote": "Bóng lăn ngược a=3,5 m/s² khi dừng; chốt sau thử bóng thật V-C1",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-7"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C04-5",
+      "moduleId": "c04_ramp_sensor",
+      "name": "Cụm TCS3200 + gá",
+      "shape": "Module GY-31 nhìn ngang",
+      "material": "GY-31 + gá PETG",
+      "dimensionsText": "Mắt tại X=85, Y=146, Z=80 → cách mặt bóng đúng 15,0 mm",
+      "changeNote": "Cũ: khe ~4 mm nhìn xuống → Đúng: nhìn NGANG 15±2 mm qua rãnh 44",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-6",
+        "CG-7"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C04-6",
+      "moduleId": "c04_ramp_sensor",
+      "name": "Chụp che sáng cảm biến",
+      "shape": "Hộp chắn sáng PETG đen",
+      "material": "PETG đen in 3D",
+      "dimensionsText": "Bao quanh GY-31, không chạm bóng (đo GY-31 thật V-10)",
+      "changeNote": "Bổ sung mới theo §3; chốt kích thước sau đo GY-31 thật (V-10)",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-4"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C05-1",
+      "moduleId": "c05_racetrack_belt",
+      "name": "Băng tải racetrack",
+      "shape": "Dây đai vòng kín 2 làn",
+      "material": "Dây đai PVC gân",
+      "dimensionsText": "Z=60, rãnh 44; Đề xuất chờ duyệt R=25, tâm Y=210 (~419,5 mm)",
+      "changeNote": "R=25 hay R≈40 ĐANG CHỜ ÔNG CHỦ — KHÔNG tự chốt",
+      "status": "CHỜ QUYẾT",
+      "unmetGates": [
+        "CG-1",
+        "CG-2"
+      ],
+      "fabricationType": "purchased"
+    },
+    {
+      "code": "C05-2",
+      "moduleId": "c05_racetrack_belt",
+      "name": "Sàn cua U",
+      "shape": "Tấm phẳng cong hình chữ U",
+      "material": "Formex 10 mm",
+      "dimensionsText": "Đề xuất chờ duyệt: R_tâm=25, R_ngoài=47, tâm Y=210 (Y≤257)",
+      "changeNote": "Cũ: chìa Y=278 xuyên tường → Đúng: nằm trong Y≤260, chờ duyệt R",
+      "status": "CHỜ QUYẾT",
+      "unmetGates": [
+        "CG-1",
+        "CG-3"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C05-3",
+      "moduleId": "c05_racetrack_belt",
+      "name": "Vách cua U",
+      "shape": "Tấm cong đứng cao 48 mm",
+      "material": "Formex 10 mm / PETG",
+      "dimensionsText": "Cao 48 mm (≥45 mm), R_ngoài=47–50, cùng chiều về sau",
+      "changeNote": "Cũ: xoay ngược dấu chắn ngang 2 làn → Đúng: cùng chiều, chờ duyệt R & V-C3",
+      "status": "CHỜ QUYẾT",
+      "unmetGates": [
+        "CG-1",
+        "CG-3",
+        "CG-7"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C05-4",
+      "moduleId": "c05_racetrack_belt",
+      "name": "Vách rãnh làn 1/2",
+      "shape": "Tấm phẳng đứng dẫn hướng",
+      "material": "Formex 5 mm / Mica 5 mm",
+      "dimensionsText": "Rãnh rộng 44 mm liên tục; vách cao 48 mm (≥45 mm)",
+      "changeNote": "Đủ chiều cao ≥45 mm ngăn bóng văng khỏi rãnh",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C05-5",
+      "moduleId": "c05_racetrack_belt",
+      "name": "Puli dẫn động ×4",
+      "shape": "4 bánh puli trụ Ø20",
+      "material": "PETG in 3D",
+      "dimensionsText": "Ø20×40, tâm Z=50 tại (120,132)/(120,208)/(170,208)/(170,66)",
+      "changeNote": "Cũ: xuyên sàn/dốc/trạm → Đúng: lọt 4 ô khoét thật trên sàn C01-1",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3",
+        "CG-4",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C05-6",
+      "moduleId": "c05_racetrack_belt",
+      "name": "Nắp khay mica trong",
+      "shape": "Tấm phẳng trong suốt soi màu",
+      "material": "Mica 5 mm",
+      "dimensionsText": "X 96–196, Y 96–210, Z 109–114 (cách C14 6 mm)",
+      "changeNote": "Cũ: chạm C14 1 mm → Đúng: hở 6 mm, lái nhìn màu thật kiểm FIFO",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C05-7",
+      "moduleId": "c05_racetrack_belt",
+      "name": "Motor M4 + gá",
+      "shape": "Động cơ TT + gá PETG",
+      "material": "TT 1:48 + gá PETG",
+      "dimensionsText": "Dời về X=206–228, Y=114–180 (trước trụ phải C07)",
+      "changeNote": "Cũ: xuyên trụ phải C07 → Đúng: hết xuyên, kích thước TT chờ đo V-3",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-3",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C06-1",
+      "moduleId": "c06_waiting_station",
+      "name": "Đế trạm chờ",
+      "shape": "Tấm phẳng có lỗ puli",
+      "material": "Formex 10 mm",
+      "dimensionsText": "Tâm trạm (170, 60), bóng tâm Z=80, khoét lỗ puli",
+      "changeNote": "Cũ: puli xuyên đế → Đúng: khoét rãnh puli, không xuyên",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C06-2",
+      "moduleId": "c06_waiting_station",
+      "name": "Vách trạm chờ",
+      "shape": "2 tấm đứng giữ rãnh 44",
+      "material": "Formex 5 mm / Mica 5 mm",
+      "dimensionsText": "Rãnh 44 mm tại (170, 60), miệng thoáng cho kẹp 40 mm",
+      "changeNote": "Giữ bóng đầu hàng đợi ổn định cho kẹp S3 gắp",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C06-3",
+      "moduleId": "c06_waiting_station",
+      "name": "Ngón chặn S4",
+      "shape": "Cần gạt xoay trước trạm",
+      "material": "PETG in 3D",
+      "dimensionsText": "Chặn tại Y=86 trước trạm chờ (X=170)",
+      "changeNote": "Cũ: mở khi tay đang trong trạm → Đúng: khóa cứng S4 khi tay vào trạm",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-6",
+        "CG-7"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C06-4",
+      "moduleId": "c06_waiting_station",
+      "name": "Gá servo S4",
+      "shape": "Gá chữ U giữ SG90",
+      "material": "PETG in 3D",
+      "dimensionsText": "Theo kích thước SG90 thật (CHƯA ĐO V-9)",
+      "changeNote": "Đo kích thước thật SG90 + kiểm 180°/360° trước khi chốt STL",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-4"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C07-1",
+      "moduleId": "c07_rear_tower",
+      "name": "Hai trụ tháp",
+      "shape": "2 trụ đứng khe giữa 58 mm",
+      "material": "Formex 10 mm",
+      "dimensionsText": "X 131–141 / 199–209, Y 216–256 (≤260), Z 113–246",
+      "changeNote": "Cũ: chìa Y=261 xuyên tường sau → Đúng: trong khung Y≤256, không xuyên",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3",
+        "CG-6"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C07-2",
+      "moduleId": "c07_rear_tower",
+      "name": "Đế tay / gối ổ trục",
+      "shape": "Gối ổ bi 606ZZ trên đỉnh trụ",
+      "material": "Formex 10 mm / PETG",
+      "dimensionsText": "Tâm xoay (X=170, Y=235, Z=210)",
+      "changeNote": "Gốc chuẩn tính mọi tầm với §C.3 và §4.6",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C07-3",
+      "moduleId": "c07_rear_tower",
+      "name": "Thanh giằng chéo",
+      "shape": "Tấm giằng chống xoắn",
+      "material": "Formex 10 mm",
+      "dimensionsText": "Đặt bên phải X=210–220, Y=178–224 (ngoài nắp Mica)",
+      "changeNote": "Cũ: cắt nắp Mica C05 → Đúng: ngoài mép Mica X=196, quét = 0",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-3",
+        "CG-6"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C08-1",
+      "moduleId": "c08_tilt_gearbox_s2",
+      "name": "Bánh bị động Z48",
+      "shape": "Bánh răng thẳng 48 răng",
+      "material": "PETG in 3D (infill 60%)",
+      "dimensionsText": "Z48, m=1,25, pitch R=30,0 mm, dày 8 mm (tỉ số 4:1)",
+      "changeNote": "Cũ: dựng Z36 (tỉ số 3:1 sai!) → Đúng: Z48 tỉ số thực 4,0:1",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4",
+        "CG-7"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C08-2",
+      "moduleId": "c08_tilt_gearbox_s2",
+      "name": "Pinion S2 Z12",
+      "shape": "Bánh răng chủ động 12 răng",
+      "material": "PETG in 3D (infill 60%)",
+      "dimensionsText": "Z12, m=1,25, pitch R=7,5 mm, tâm cách 37,5 mm, rơ ≤0,3",
+      "changeNote": "Chốt Z12 m=1,25; đo độ rơ ăn khớp ≤0,3 mm trên mẫu in thật",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C08-3",
+      "moduleId": "c08_tilt_gearbox_s2",
+      "name": "Hộp số + nắp hộp số",
+      "shape": "Vỏ che cặp bánh Z12/Z48",
+      "material": "PETG / Mica 5 mm",
+      "dimensionsText": "X 210–228, Y 202–258 (≤260), Z 158–244",
+      "changeNote": "Cũ: nắp chìa Y=263 → Đúng: gọn trong khung Y≤258",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C08-4",
+      "moduleId": "c08_tilt_gearbox_s2",
+      "name": "Gá servo S2 (MG996R)",
+      "shape": "Gá chữ U trong khe trụ",
+      "material": "PETG in 3D",
+      "dimensionsText": "X 156–196, Y 218–256, Z 152–192 (gá chờ đo V-9)",
+      "changeNote": "Cũ: xuyên trụ phải & chìa Y=268 → Đúng: gọn trong khe trụ, chờ đo V-9",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-4",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C09-1",
+      "moduleId": "c09_arm_stage1",
+      "name": "Ống đoạn 1",
+      "shape": "Ống hộp có rãnh trên & rãnh cáp",
+      "material": "PETG in 3D",
+      "dimensionsText": "Dài 180, ngoài 44×38, thành 2,5 (lòng 39×33)",
+      "changeNote": "Cũ: 3 bộ số vênh nhau → Đúng: chốt 1 bộ số duy nhất, khe 0,50 mm/bên",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C09-2",
+      "moduleId": "c09_arm_stage1",
+      "name": "Pinion S1 + khớp thanh răng",
+      "shape": "Bánh răng r=14 mm",
+      "material": "PETG in 3D",
+      "dimensionsText": "Pinion r=14 mm (m=1,25, Z22) kéo đủ hành trình 275 mm",
+      "changeNote": "Cũ: r=10 mm thiếu hành trình → Đúng: r=14 mm (1,3 kg·cm), có rãnh khoét",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4",
+        "CG-6",
+        "CG-7"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C09-3",
+      "moduleId": "c09_arm_stage1",
+      "name": "Cáp đồng bộ 2:1 + 2 puli",
+      "shape": "Puli ngoài vách + cáp đồng bộ",
+      "material": "Cáp thép/PE + PETG",
+      "dimensionsText": "Đặt tại X=196 (ngoài vách phải Đoạn 1 X=192)",
+      "changeNote": "Cũ: xuyên vách phải Đoạn 1 → Đúng: đi ngoài vách, quét = 0",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C09-4",
+      "moduleId": "c09_arm_stage1",
+      "name": "Servo S1 (MG996R) + gá",
+      "shape": "MG996R tại tâm X=170",
+      "material": "MG996R + gá PETG",
+      "dimensionsText": "Tâm X=170 (chiếm X 160–180 trong khe 58 mm); gá chờ V-9",
+      "changeNote": "Cũ: tâm X=148 xuyên trụ trái → Đúng: tâm X=170, gá chờ đo V-9",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-4",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C10-1",
+      "moduleId": "c10_arm_stage2",
+      "name": "Ống đoạn 2",
+      "shape": "Ống hộp trượt giữa + băng PTFE",
+      "material": "PETG in 3D",
+      "dimensionsText": "Dài 180, ngoài 38×32, thành 2,5 (lòng 33×27)",
+      "changeNote": "Cũ: hở 1,8 mm/bên → Đúng: khe trượt 0,50 mm/bên (≤0,5 mm)",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C10-2",
+      "moduleId": "c10_arm_stage2",
+      "name": "Thanh răng đoạn 2",
+      "shape": "Thanh răng ăn khớp pinion S1",
+      "material": "PETG in 3D",
+      "dimensionsText": "Rộng 7 mm dọc mặt trên Đoạn 2, chạy trong rãnh 10 mm Đoạn 1",
+      "changeNote": "Cũ: xuyên tấm trên Đoạn 1 → Đúng: chạy gọn trong rãnh khoét",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C11-1",
+      "moduleId": "c11_arm_stage3",
+      "name": "Ống đoạn 3",
+      "shape": "Ống hộp đầu tay PETG",
+      "material": "PETG (không dùng Formex)",
+      "dimensionsText": "Dài 180, ngoài 32×26, thành 2,2 (lòng 27,6×21,6)",
+      "changeNote": "Cũ: vẽ Formex, hở 2,4 mm → Đúng: PETG, khe trượt 0,50 mm/bên",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C11-2",
+      "moduleId": "c11_arm_stage3",
+      "name": "Cổ tay hạ 25 mm",
+      "shape": "Cổ hạ gắn mặt đầu ống 3",
+      "material": "PETG in 3D",
+      "dimensionsText": "Hạ tâm 25 mm tại z=−180..−186 (ngoài đầu Đoạn 1/2 khi cất)",
+      "changeNote": "Cũ: xuyên đáy Đoạn 1+2 khi cất → Đúng: ngoài mặt đầu, không xuyên",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-4",
+        "CG-6"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C12-1",
+      "moduleId": "c12_gripper_s3",
+      "name": "Ngón kẹp trái/phải ×2",
+      "shape": "2 ngón cong ngắn ≤30 mm",
+      "material": "PETG in 3D + đệm cao su",
+      "dimensionsText": "Dài Lf=28 mm (≤30 khuyến nghị, ≤36 cứng)",
+      "changeNote": "Cũ: dài 60 mm làm R01 cờ 517,8 mm → Đúng: 28 mm, bắt buộc thử V-C4 10/10",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-7",
+        "CG-8"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C12-2",
+      "moduleId": "c12_gripper_s3",
+      "name": "Rãnh V kép (Ø40 / Ø10)",
+      "shape": "Rãnh V lớn bóng + rãnh V nhỏ cờ",
+      "material": "PETG (trên ngón kẹp)",
+      "dimensionsText": "Ôm dưới xích đạo bóng Ø40 & kẹp khít Ø10 (độ sâu chờ V-C4)",
+      "changeNote": "Đo độ sâu rãnh V & chứng minh gắp 10/10 qua thử thật V-C4",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-7"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C12-3",
+      "moduleId": "c12_gripper_s3",
+      "name": "Chiều rộng toàn cụm kẹp",
+      "shape": "Yoke kẹp đồng bộ",
+      "material": "PETG in 3D",
+      "dimensionsText": "Rộng phủ bì 40 mm (<44 mm lọt rãnh trạm chờ)",
+      "changeNote": "Cũ: chưa chốt rộng <44 → Đúng: 40 mm lọt rãnh 44 mm",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-6",
+        "CG-7"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C12-4",
+      "moduleId": "c12_gripper_s3",
+      "name": "Servo S3 (SG90) + gá",
+      "shape": "SG90 trực tiếp tay đòn 15 mm",
+      "material": "SG90 + gá PETG",
+      "dimensionsText": "Lực kẹp ~12 N trực tiếp (gá chờ đo SG90 thật V-9)",
+      "changeNote": "KHÔNG Bowden/cam thụ động; đo SG90 thật trước khi chốt STL gá",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-4"
+      ],
+      "fabricationType": "stl"
+    },
+    {
+      "code": "C13-1",
+      "moduleId": "c13_flag_assembly",
+      "name": "Cột cờ",
+      "shape": "Trụ tròn Ø10×140",
+      "material": "Nhựa/gỗ (cờ thi đấu)",
+      "dimensionsText": "Ø10 × 140 mm, chạm khít cả 2 má kẹp S3 khi cất",
+      "changeNote": "Cũ: hở 10 mm mỗi bên má kẹp → Đúng: má kẹp ôm khít Ø10",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-6",
+        "CG-7"
+      ],
+      "fabricationType": "purchased"
+    },
+    {
+      "code": "C13-2",
+      "moduleId": "c13_flag_assembly",
+      "name": "Đế cờ",
+      "shape": "Đĩa tròn Ø30×12",
+      "material": "Nhựa (cờ thi đấu)",
+      "dimensionsText": "Ø30 mm (lọt lỗ Ø45 sâu 30 mm → nghiêng tối đa 26,6° ≤ 45°)",
+      "changeNote": "Cũ: lệch lỗ 45,6 mm → Đúng: tâm đế trùng tâm lỗ CAD (Y=−204,5), rơi thẳng vào lỗ",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-7"
+      ],
+      "fabricationType": "purchased"
+    },
+    {
+      "code": "C13-3",
+      "moduleId": "c13_flag_assembly",
+      "name": "Lá cờ",
+      "shape": "Tấm cờ quay vào trong khung",
+      "material": "Vải/nhựa mỏng",
+      "dimensionsText": "62×42 mm hướng −X (X 108–170 ≤ 240)",
+      "changeNote": "Cũ: chìa X=244 → Đúng: nằm gọn trong khung X≤240",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-6",
+        "CG-8"
+      ],
+      "fabricationType": "purchased"
+    },
+    {
+      "code": "C14-1",
+      "moduleId": "c14_electronics",
+      "name": "Khay mạch + rãnh trượt ±15 mm",
+      "shape": "Tấm Mica có 4 rãnh 30 mm cắt xuyên",
+      "material": "Mica 5 mm",
+      "dimensionsText": "76×110×5, 4 rãnh trượt 30×3,4 mm (X 14–90, cách C05 6 mm)",
+      "changeNote": "Cũ: chạm C05 1 mm, rãnh chưa xuyên → Đúng: rãnh xuyên 30 mm thật; chờ V-1",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-3",
+        "CG-6"
+      ],
+      "fabricationType": "laser"
+    },
+    {
+      "code": "C14-2",
+      "moduleId": "c14_electronics",
+      "name": "Pin 2 cell 18650 + khay pin",
+      "shape": "Hộp pin 2S đặt thấp",
+      "material": "Khay PETG + 2× 18650",
+      "dimensionsText": "Tâm (X=52, Y=194, Z=68) giữ CoG Z ≤170 mm",
+      "changeNote": "Ghi rõ tọa độ pin/mạch; kiểm CoG Z thực tế tại V-C9",
+      "status": "CHƯA ĐO",
+      "unmetGates": [
+        "CG-2",
+        "CG-7",
+        "CG-8"
+      ],
+      "fabricationType": "purchased"
+    },
+    {
+      "code": "C14-3",
+      "moduleId": "c14_electronics",
+      "name": "Dây/cổng IO + buzzer + PS2",
+      "shape": "Cổng đấu nối + còi + nút PS2",
+      "material": "Dây + Buzzer + Tay PS2",
+      "dimensionsText": "4 TT + 5 servo (S5 trống), TCS3200, nút đồng bộ FIFO & nhả cờ riêng",
+      "changeNote": "Đã bổ sung nút PS2 đồng bộ hàng đợi & nút nhả cờ riêng trên dock",
+      "status": "CHỐT",
+      "unmetGates": [
+        "CG-8"
+      ],
+      "fabricationType": "purchased"
+    }
+  ]
+}

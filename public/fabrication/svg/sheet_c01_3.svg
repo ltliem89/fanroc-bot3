@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 276 154" width="276mm" height="154mm">
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <text x="28" y="14" font-family="monospace" font-size="7.5" font-weight="bold" fill="#0f172a">FANROC 2026 BOT 3 MẪU C — C01-3 [CHỐT] | Dầm vát trước (đặt Z=72–82) & Cánh tường sau C01-2</text>
+  <text x="28" y="23" font-family="sans-serif" font-size="5.5" fill="#475569">Vật liệu: Formex 10 mm (10 mm) | Khổ: 220×66 mm | SL: ×1 | Dung sai: ±0,5 mm | Kerf laser: CHƯA ĐO trên máy thật</text>
+  <rect x="28" y="52" width="220" height="66" fill="#f8fafc" stroke="#0284c7" stroke-width="1.4" />
+  <circle cx="40" cy="107" r="1.6" fill="#eff6ff" stroke="#2563eb" stroke-width="0.9" />
+  <line x1="36.8" y1="107" x2="43.2" y2="107" stroke="#2563eb" stroke-width="0.35" />
+  <line x1="40" y1="103.8" x2="40" y2="110.2" stroke="#2563eb" stroke-width="0.35" />
+  <text x="43.4" y="108.5" font-family="monospace" font-size="4.2" fill="#2563eb">M3-L1 Ø3.2</text>
+  <circle cx="236" cy="107" r="1.6" fill="#eff6ff" stroke="#2563eb" stroke-width="0.9" />
+  <line x1="232.8" y1="107" x2="239.2" y2="107" stroke="#2563eb" stroke-width="0.35" />
+  <line x1="236" y1="103.8" x2="236" y2="110.2" stroke="#2563eb" stroke-width="0.35" />
+  <text x="239.4" y="108.5" font-family="monospace" font-size="4.2" fill="#2563eb">M3-R1 Ø3.2</text>
+  <circle cx="53" cy="66" r="1.6" fill="#eff6ff" stroke="#2563eb" stroke-width="0.9" />
+  <line x1="49.8" y1="66" x2="56.2" y2="66" stroke="#2563eb" stroke-width="0.35" />
+  <line x1="53" y1="62.8" x2="53" y2="69.2" stroke="#2563eb" stroke-width="0.35" />
+  <text x="56.4" y="67.5" font-family="monospace" font-size="4.2" fill="#2563eb">M3-L2 Ø3.2</text>
+  <circle cx="223" cy="66" r="1.6" fill="#eff6ff" stroke="#2563eb" stroke-width="0.9" />
+  <line x1="219.8" y1="66" x2="226.2" y2="66" stroke="#2563eb" stroke-width="0.35" />
+  <line x1="223" y1="62.8" x2="223" y2="69.2" stroke="#2563eb" stroke-width="0.35" />
+  <text x="226.4" y="67.5" font-family="monospace" font-size="4.2" fill="#2563eb">M3-R2 Ø3.2</text>
+  <text x="28" y="129" font-family="sans-serif" font-size="5.2" fill="#334155">Ghi chú lắp: Dầm đặt Z=72–82 hở 4 mm trên đỉnh con lăn Ø44.</text>
+</svg>

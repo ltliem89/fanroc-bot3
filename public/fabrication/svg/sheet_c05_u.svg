@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 252 258" width="252mm" height="258mm">
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <text x="28" y="14" font-family="monospace" font-size="7.5" font-weight="bold" fill="#0f172a">FANROC 2026 BOT 3 MẪU C — C05-2..4/6 [CHỜ QUYẾT] | Vách rãnh Làn 1/2, Nắp Mica trong & Sàn cua U [CHỜ DUYỆT R]</text>
+  <text x="28" y="23" font-family="sans-serif" font-size="5.5" fill="#475569">Vật liệu: Mica 5 mm (5 mm) | Khổ: 196×170 mm | SL: ×1 | Dung sai: ±0,5 mm | CẢNH BÁO: Sàn/vách cua U dùng đề xuất R=25, Y=210 — CHỜ ÔNG CHỦ DUYỆT</text>
+  <rect x="28" y="52" width="196" height="170" fill="#f8fafc" stroke="#d97706" stroke-width="1.4" />
+  <rect x="42" y="154" width="28" height="28" fill="#fee2e2" stroke="#dc2626" stroke-width="0.9" stroke-dasharray="2,1" />
+  <text x="44" y="170" font-family="monospace" font-size="4.8" fill="#991b1b">TCS-Win (28×28)</text>
+  <circle cx="38" cy="210" r="1.6" fill="#eff6ff" stroke="#2563eb" stroke-width="0.9" />
+  <line x1="34.8" y1="210" x2="41.2" y2="210" stroke="#2563eb" stroke-width="0.35" />
+  <line x1="38" y1="206.8" x2="38" y2="213.2" stroke="#2563eb" stroke-width="0.35" />
+  <text x="41.4" y="211.5" font-family="monospace" font-size="4.2" fill="#2563eb">M3-N1 Ø3.2</text>
+  <circle cx="214" cy="210" r="1.6" fill="#eff6ff" stroke="#2563eb" stroke-width="0.9" />
+  <line x1="210.8" y1="210" x2="217.2" y2="210" stroke="#2563eb" stroke-width="0.35" />
+  <line x1="214" y1="206.8" x2="214" y2="213.2" stroke="#2563eb" stroke-width="0.35" />
+  <text x="217.4" y="211.5" font-family="monospace" font-size="4.2" fill="#2563eb">M3-N2 Ø3.2</text>
+  <circle cx="38" cy="67" r="1.6" fill="#eff6ff" stroke="#2563eb" stroke-width="0.9" />
+  <line x1="34.8" y1="67" x2="41.2" y2="67" stroke="#2563eb" stroke-width="0.35" />
+  <line x1="38" y1="63.8" x2="38" y2="70.2" stroke="#2563eb" stroke-width="0.35" />
+  <text x="41.4" y="68.5" font-family="monospace" font-size="4.2" fill="#2563eb">M3-N3 Ø3.2</text>
+  <circle cx="214" cy="67" r="1.6" fill="#eff6ff" stroke="#2563eb" stroke-width="0.9" />
+  <line x1="210.8" y1="67" x2="217.2" y2="67" stroke="#2563eb" stroke-width="0.35" />
+  <line x1="214" y1="63.8" x2="214" y2="70.2" stroke="#2563eb" stroke-width="0.35" />
+  <text x="217.4" y="68.5" font-family="monospace" font-size="4.2" fill="#2563eb">M3-N4 Ø3.2</text>
+  <text x="28" y="233" font-family="sans-serif" font-size="5.2" fill="#334155">Ghi chú lắp: Cửa sổ TCS-Win tại Y=146, Z=80 để TCS3200 đọc ngang 15±2 mm. Nắp cách C14 6 mm.</text>
+</svg>

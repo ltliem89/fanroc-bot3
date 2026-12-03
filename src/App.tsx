@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Ruler, Sparkles, Wrench } from "lucide-react";
+import { Lock, Ruler, Sparkles, Wrench } from "lucide-react";
 import { AiEngineerDrawer } from "./components/AiEngineerDrawer";
 import { AssemblyGuideDrawer } from "./components/AssemblyGuideDrawer";
 import { BottomControlDock } from "./components/BottomControlDock";
@@ -30,8 +30,6 @@ export default function App() {
 
   const [simPlaying, setSimPlaying] = useState(false);
   const [simStatus, setSimStatus] = useState<SimulationStatus | null>(null);
-  // LỆNH 03 (F): lệnh PS2 cho mô phỏng theo sự kiện — bộ đếm tăng mỗi lần bấm nút ở BottomControlDock.
-  const [simCommand, setSimCommand] = useState({ resyncQueue: 0, releaseFlag: 0 });
 
   const [showArena, setShowArena] = useState(true);
   const [showR01Box, setShowR01Box] = useState(false);
@@ -45,7 +43,8 @@ export default function App() {
   );
   const [activeDrawer, setActiveDrawer] = useState<ActiveDrawer>("none");
 
-  const [flagHoleDistanceMm, setFlagHoleDistanceMm] = useState(204.5); // Danh nghĩa CAD TiFa (CHỜ ĐO V-29)
+  // Tham số V-29 [CHƯA ĐO]: CAD TiFa 195–214 mm (trung bình 204,5 mm)
+  const [flagHoleDistanceMm, setFlagHoleDistanceMm] = useState(204.5);
 
   const [kinematics, setKinematics] = useState<KinematicsState>({
     armLengthMm: 185,
@@ -62,14 +61,18 @@ export default function App() {
     [selectedModuleId]
   );
 
+  const liveL = simPlaying && simStatus ? simStatus.liveL : kinematics.armLengthMm;
+  const liveTilt = simPlaying && simStatus ? simStatus.liveTilt : kinematics.armTiltDeg;
+
   const r01Report = useMemo(
     () =>
       computeLiveR01(
-        simPlaying && simStatus ? simStatus.liveL : kinematics.armLengthMm,
-        simPlaying && simStatus ? simStatus.liveTilt : kinematics.armTiltDeg,
-        flagHoleDistanceMm
+        liveL,
+        liveTilt,
+        flagHoleDistanceMm,
+        kinematics.hasFlagInGripper
       ),
-    [kinematics.armLengthMm, kinematics.armTiltDeg, flagHoleDistanceMm, simPlaying, simStatus]
+    [liveL, liveTilt, flagHoleDistanceMm, kinematics.hasFlagInGripper]
   );
 
   const handleSelectCameraPreset = useCallback((preset: CameraPresetId) => {
@@ -82,8 +85,12 @@ export default function App() {
     if (!preset) return;
     setSimPlaying(false);
     setExplodeFactor(0);
+    const clamped = clampSafeArmLength(
+      preset.armLengthMm,
+      preset.armTiltDeg
+    );
     setKinematics({
-      armLengthMm: preset.armLengthMm,
+      armLengthMm: clamped.clampedL,
       armTiltDeg: preset.armTiltDeg,
       gripperOpen: preset.gripperOpen,
       gateOpen: preset.gateOpen,
@@ -138,7 +145,7 @@ export default function App() {
 
   return (
     <main className="relative w-screen h-screen overflow-hidden bg-[#e6ecf3] select-none">
-      {/* Full-bleed isolated 3D CAD WebGL Viewport */}
+      {/* Full-bleed isolated 3D CAD WebGL Viewport (1 unit = 1 mm) */}
       <div className="absolute inset-0">
         <CadViewport
           explodeFactor={explodeFactor}
@@ -146,7 +153,6 @@ export default function App() {
           cameraTrigger={cameraTrigger}
           kinematics={kinematics}
           simPlaying={simPlaying}
-          simCommand={simCommand}
           showArena={showArena}
           showR01Box={showR01Box}
           showDimensions={showDimensions}
@@ -163,25 +169,28 @@ export default function App() {
         />
       </div>
 
-      {/* Minimal Top Bar — Clean unboxed metadata + 3 utility drawer buttons */}
+      {/* Minimal Top Bar — Clean metadata + 3 utility drawer buttons */}
       <header className="fixed top-0 inset-x-0 z-20 pointer-events-none flex items-center justify-between gap-4 px-5 py-3">
-        <div className="pointer-events-auto flex flex-col min-w-0 bg-white/92 px-3.5 py-2 rounded-xl border border-slate-300/80 shadow-xs">
-          <h1 className="text-sm font-bold tracking-tight text-slate-950 whitespace-nowrap truncate">
-            ThingBot CAD 3D — Mẫu C (Hút gầm · Racetrack · Tay thò thụt 3 đoạn)
-          </h1>
+        <div className="pointer-events-auto flex flex-col min-w-0 bg-white/95 px-3.5 py-2 rounded-xl border border-slate-300/80 shadow-xs">
+          <div className="flex items-center gap-2">
+            <h1 className="text-sm font-bold tracking-tight text-slate-950 whitespace-nowrap truncate">
+              ThingBot CAD 3D — Mẫu C (14 cụm · 56 mảnh · 1 unit = 1 mm)
+            </h1>
+            <span className="hidden md:inline-flex items-center px-1.5 py-0.5 rounded bg-amber-100 border border-amber-300 text-[10px] font-bold text-amber-900">
+              Cua U: ĐỀ XUẤT CHỜ DUYỆT (R=25, Y=210)
+            </span>
+          </div>
           <div className="flex items-center gap-2 text-[11px] text-slate-600 mt-0.5 whitespace-nowrap overflow-hidden">
             <span className="font-mono-tabular">
-              {r01Report.widthNominalMm}×{r01Report.lengthNominalMm}×
+              R01 thực: {r01Report.widthNominalMm}×{r01Report.lengthNominalMm}×
               {r01Report.heightNominalMm} mm
             </span>
             <span aria-hidden="true" className="text-slate-300">
               ·
             </span>
             <span className="font-mono-tabular">
-              L={simPlaying && simStatus ? simStatus.liveL : kinematics.armLengthMm} mm · S2=
-              {(simPlaying && simStatus ? simStatus.liveTilt : kinematics.armTiltDeg) > 0
-                ? `+${simPlaying && simStatus ? simStatus.liveTilt : kinematics.armTiltDeg}°`
-                : `${simPlaying && simStatus ? simStatus.liveTilt : kinematics.armTiltDeg}°`}
+              L={liveL} mm (≤{r01Report.maxAllowedLMm}) · S2=
+              {liveTilt > 0 ? `+${liveTilt}°` : `${liveTilt}°`}
             </span>
             <span aria-hidden="true" className="text-slate-300 hidden sm:inline">
               ·
@@ -193,8 +202,8 @@ export default function App() {
             >
               {r01Report.r01Pass
                 ? r01Report.isStowedPose
-                  ? "Đạt R01 ≤300×300×850"
-                  : "Đạt R01 mở rộng ≤500 mm"
+                  ? "Đạt R01 Cất ≤300×300×850"
+                  : "Đạt R01 Mở rộng ≤500 mm"
                 : "Vượt giới hạn R01"}
             </span>
           </div>
@@ -202,7 +211,7 @@ export default function App() {
 
         {/* Utility Drawer Triggers */}
         <nav
-          aria-label="Công cụ kỹ thuật Mẫu C"
+          aria-label="Công cụ kỹ thuật & hồ sơ chế tạo Mẫu C"
           className="pointer-events-auto flex items-center gap-2 shrink-0"
         >
           <button
@@ -217,7 +226,7 @@ export default function App() {
             }`}
           >
             <Ruler className="w-3.5 h-3.5" />
-            <span>Thông số & R01</span>
+            <span>56 Mảnh · R01 · DXF/STL</span>
           </button>
 
           <button
@@ -232,7 +241,7 @@ export default function App() {
             }`}
           >
             <Wrench className="w-3.5 h-3.5" />
-            <span>Lắp ráp 7 bước</span>
+            <span>Lắp ráp 10 bước</span>
           </button>
 
           <button
@@ -254,9 +263,9 @@ export default function App() {
         </nav>
       </header>
 
-      {/* Compact Top-Left Simulation Phase Strip (only visible while event-driven sim is running) */}
+      {/* Compact Top-Left Simulation Phase Strip (visible while running 24s cycle) */}
       {simPlaying && simStatus && (
-        <div className="fixed top-[72px] left-5 z-20 max-w-md bg-white/95 border border-slate-300 rounded-xl px-3.5 py-2.5 shadow-sm text-xs space-y-1.5">
+        <div className="fixed top-[74px] left-5 z-20 max-w-md bg-white/95 border border-slate-300 rounded-xl px-3.5 py-2.5 shadow-sm text-xs space-y-1.5">
           <div className="flex items-center justify-between gap-3">
             <span className="font-bold text-slate-900">{simStatus.phaseLabel}</span>
             <span className="font-mono-tabular text-[11px] font-semibold text-blue-700">
@@ -268,42 +277,25 @@ export default function App() {
           </p>
           <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200 text-[11px]">
             <span className="text-slate-500">
-              Đồng hồ trận (§C.5):{" "}
-              <span className="font-mono-tabular font-semibold text-slate-900">
-                {String(Math.floor(simStatus.matchClockS / 60)).padStart(2, "0")}:
-                {String(simStatus.matchClockS % 60).padStart(2, "0")} / 03:00
-              </span>
+              Hàng đợi FIFO (TCS3200 đọc ngang 15±2 mm):
             </span>
-            <span className="text-slate-400">mô phỏng theo sự kiện · băng 35 mm/s</span>
-          </div>
-          <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200 text-[11px]">
-            <span className="text-slate-500">Hàng đợi FIFO (TCS3200):</span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
+              {simStatus.s4InterlockLocked && (
+                <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold text-[10px]">
+                  <Lock className="w-2.5 h-2.5" /> S4 Khóa
+                </span>
+              )}
               {simStatus.fifoQueue.map((c, idx) => (
                 <span
                   key={idx}
                   className="inline-block w-3 h-3 rounded-full border border-slate-300"
                   style={{
-                    // LỆNH 04 (N-P2-05): "unknown" hiện xám "không rõ", không gộp vào cam.
-                    backgroundColor: c === "orange" ? "#f97316" : c === "green" ? "#10b981" : "#94a3b8",
+                    backgroundColor: c === "orange" ? "#f97316" : "#10b981",
                   }}
-                  title={c === "orange" ? "Bóng cam (Chữa cháy)" : c === "green" ? "Bóng xanh (Rãnh núi)" : "Bóng chưa rõ — lái xác minh bằng mắt (tính điểm theo màu thật + vị trí thật)"}
+                  title={c === "orange" ? "Bóng cam (Chữa cháy)" : "Bóng xanh (Rãnh núi)"}
                 />
               ))}
             </div>
-          </div>
-          <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200 text-[11px]">
-            <span className="text-slate-500">
-              Đã đặt thật:{" "}
-              <span className="font-semibold text-slate-900">{simStatus.placedGreen ?? 0} xanh</span>
-              {" · "}
-              <span className="font-semibold text-slate-900">{simStatus.placedOrange ?? 0} cam</span>
-              {simStatus.flagPlanted ? " · Cờ đã cắm" : " · Cờ chưa cắm"}
-              {simStatus.jammed ? " · ⚠ KẸT ở cửa S4" : ""}
-            </span>
-            <span className="font-mono-tabular font-semibold text-slate-900">
-              {simStatus.scorePts ?? 0}đ / 95đ
-            </span>
           </div>
         </div>
       )}
@@ -323,8 +315,6 @@ export default function App() {
         onSelectPose={handleSelectPose}
         simPlaying={simPlaying}
         onToggleSim={handleToggleSim}
-        onResyncQueue={() => setSimCommand((c) => ({ ...c, resyncQueue: c.resyncQueue + 1 }))}
-        onReleaseFlag={() => setSimCommand((c) => ({ ...c, releaseFlag: c.releaseFlag + 1 }))}
         showArena={showArena}
         onToggleArena={() => setShowArena((v) => !v)}
         showR01Box={showR01Box}
@@ -357,10 +347,7 @@ export default function App() {
         kinematics={kinematics}
         onChangeKinematics={(next) => {
           setSimPlaying(false);
-          // Liên động cứng L-theo-góc (§4.2, P0-09): thanh trượt tay không được ra lệnh
-          // L vượt bảng L_max theo góc (ví dụ L≤440 khi S2≥+11°, L≤366 khi S2≤-35°).
-          const clamped = clampSafeArmLength(next.armLengthMm, next.armTiltDeg);
-          setKinematics({ ...next, armLengthMm: clamped.clampedL });
+          setKinematics(next);
         }}
         onSelectPose={handleSelectPose}
         flagHoleDistanceMm={flagHoleDistanceMm}

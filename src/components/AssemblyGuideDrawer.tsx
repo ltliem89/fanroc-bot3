@@ -23,18 +23,18 @@ export const AssemblyGuideDrawer: React.FC<AssemblyGuideDrawerProps> = ({
 
   return (
     <aside
-      className="fixed top-16 right-4 bottom-24 w-[min(430px,92vw)] z-30 flex flex-col rounded-2xl bg-white border border-slate-300 shadow-2xl overflow-hidden"
-      aria-label="Trình tự lắp ráp cơ khí 7 bước Mẫu C"
+      className="fixed top-16 right-4 bottom-24 w-[min(450px,92vw)] z-30 flex flex-col rounded-2xl bg-white border border-slate-300 shadow-2xl overflow-hidden"
+      aria-label="Trình tự lắp ráp cơ khí 10 bước Mẫu C"
     >
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
         <div className="flex items-center gap-2">
           <Wrench className="w-4 h-4 text-blue-700" />
           <div>
             <h2 className="text-sm font-bold text-slate-900">
-              Trình lắp ráp cơ khí 7 bước (Mẫu C)
+              Trình tự lắp ráp 10 bước (56 mảnh · 14 cụm)
             </h2>
             <p className="text-xs text-slate-500">
-              Chọn từng bước để xem đúng các mảnh lắp vào trên mô hình 3D
+              Tách riêng 3 đoạn ống tay & kẹp S3 — kèm dụng cụ, ốc M3 và tiêu chí kiểm
             </p>
           </div>
         </div>
@@ -100,11 +100,18 @@ export const AssemblyGuideDrawer: React.FC<AssemblyGuideDrawerProps> = ({
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 )}
               </div>
-              <div className="text-[11px] font-mono-tabular text-blue-700">
+              <div className="text-[11px] font-mono-tabular text-blue-700 font-semibold">
                 {modLabels.join(" · ")}
               </div>
-              <p className="text-slate-700 leading-relaxed">{step.instructions}</p>
-              <div className="pt-1 text-[11px] text-emerald-800 font-medium">
+              <div className="text-[11px] text-slate-600">
+                <strong className="text-slate-800">Dụng cụ:</strong> {step.tools}
+              </div>
+              <div className="text-[11px] text-slate-600">
+                <strong className="text-slate-800">Ốc vít & Vật tư:</strong>{" "}
+                {step.fasteners}
+              </div>
+              <p className="text-slate-700 leading-relaxed pt-0.5">{step.instructions}</p>
+              <div className="pt-1 text-[11px] text-emerald-800 font-medium border-t border-slate-200/70">
                 Kiểm tra đạt: {step.checkTip}
               </div>
             </button>
