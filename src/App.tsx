@@ -315,6 +315,24 @@ export default function App() {
         onSelectPose={handleSelectPose}
         simPlaying={simPlaying}
         onToggleSim={handleToggleSim}
+        onResyncQueue={() => {
+          setSimStatus((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  fifoQueue: ["green", "orange", "green", "orange", "green", "orange"],
+                }
+              : prev
+          );
+        }}
+        onReleaseFlag={() => {
+          handleSelectPose("flag");
+          setKinematics((prev) => ({
+            ...prev,
+            gripperOpen: 0.9,
+            hasFlagInGripper: false,
+          }));
+        }}
         showArena={showArena}
         onToggleArena={() => setShowArena((v) => !v)}
         showR01Box={showR01Box}

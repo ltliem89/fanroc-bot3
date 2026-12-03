@@ -315,24 +315,73 @@ function createSectorGearZ48Geometry(
   return geo;
 }
 
-/** Tạo hộp động cơ TT 1:48 chuẩn (70×22×18 mm tham khảo, chờ đo V-3) */
+/** Tạo hộp động cơ TT 1:48 vàng chuẩn HSHOP (vỏ vàng + đai kẹp trắng đuôi motor + trục trắng đôi, chờ đo V-3) */
 function createTTMotorMesh(mats: RobotMaterialLibrary): THREE.Group {
   const g = new THREE.Group();
+  // Thân hộp số nhựa vàng chính
   const body = new THREE.Mesh(new THREE.BoxGeometry(22, 18, 42), mats.ttYellow);
   tagMeshMaterialMeta(body, 1.0, 1.0, 22);
   g.add(body);
 
+  // Đầu hộp số bậc nhỏ phía trước
+  const frontNose = new THREE.Mesh(
+    new THREE.BoxGeometry(16, 14, 5),
+    mats.ttYellow
+  );
+  frontNose.position.z = -23;
+  tagMeshMaterialMeta(frontNose, 1.0, 1.0, 0);
+  g.add(frontNose);
+
+  // Chốt định vị tròn hai bên hông hộp số vàng
+  const sideBoss = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.0, 2.0, 23.6, 12),
+    mats.ttYellow
+  );
+  sideBoss.rotation.z = Math.PI / 2;
+  sideBoss.position.set(0, 0, -3);
+  tagMeshMaterialMeta(sideBoss, 1.0, 1.0, 0);
+  g.add(sideBoss);
+
+  // Thân motor sắt 130 phía sau
   const can = new THREE.Mesh(
-    new THREE.CylinderGeometry(8.5, 8.5, 24, 18),
+    new THREE.CylinderGeometry(8.5, 8.5, 21, 20),
     mats.metalSteel
   );
   can.rotation.x = Math.PI / 2;
-  can.position.z = 32;
+  can.position.z = 30.5;
   tagMeshMaterialMeta(can, 1.0, 1.0, 10);
   g.add(can);
 
+  // Đai nhựa trắng ôm giữ đuôi motor 130 (đặc trưng motor TT vàng HSHOP)
+  const whiteClipRear = new THREE.Mesh(
+    new THREE.BoxGeometry(18.6, 17.6, 5.5),
+    mats.formexWhite
+  );
+  whiteClipRear.position.z = 39.5;
+  tagMeshMaterialMeta(whiteClipRear, 1.0, 1.0, 0);
+  g.add(whiteClipRear);
+
+  const whiteClipArms = new THREE.Mesh(
+    new THREE.BoxGeometry(19.6, 5.5, 16),
+    mats.formexWhite
+  );
+  whiteClipArms.position.z = 30;
+  tagMeshMaterialMeta(whiteClipArms, 1.0, 1.0, 0);
+  g.add(whiteClipArms);
+
+  // Nắp chổi than đen ở đuôi motor + 2 cực đồng
+  const blackEndCap = new THREE.Mesh(
+    new THREE.CylinderGeometry(7.2, 7.2, 3.5, 16),
+    mats.servoBlack
+  );
+  blackEndCap.rotation.x = Math.PI / 2;
+  blackEndCap.position.z = 42.2;
+  tagMeshMaterialMeta(blackEndCap, 1.0, 1.0, 0);
+  g.add(blackEndCap);
+
+  // Trục ra nhựa trắng chữ D xuyên 2 bên (trục đôi)
   const shaft = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.7, 2.7, 30, 12),
+    new THREE.CylinderGeometry(2.7, 2.7, 33, 14),
     mats.formexWhite
   );
   shaft.rotation.z = Math.PI / 2;
@@ -340,6 +389,143 @@ function createTTMotorMesh(mats: RobotMaterialLibrary): THREE.Group {
   tagMeshMaterialMeta(shaft, 1.0, 1.0, 0);
   g.add(shaft);
   return g;
+}
+
+/**
+ * Tạo bánh xe vàng Ø65×25 mm chuẩn HSHOP:
+ * - Mâm nhựa vàng 5 chấu rỗng xuyên thấu + vành deep-dish 2 bên + moay-ơ trục D
+ * - Lốp cao su đen rỗng lòng kèm 36 gai địa hình 3D so le (đường kính đỉnh gai đúng Ø65,0 mm)
+ */
+function createHshopYellowWheelGroup(mats: RobotMaterialLibrary): THREE.Group {
+  const wheelGroup = new THREE.Group();
+
+  // 1. Lốp cao su đen rỗng lòng (R_in = 21.0, R_out = 31.3, dày 24.6 mm)
+  const tireShape = new THREE.Shape();
+  tireShape.absarc(0, 0, 31.3, 0, Math.PI * 2, false);
+  const tireHole = new THREE.Path();
+  tireHole.absarc(0, 0, 21.0, 0, Math.PI * 2, true);
+  tireShape.holes.push(tireHole);
+
+  const tireCarcassGeo = new THREE.ExtrudeGeometry(tireShape, {
+    depth: 24.6,
+    bevelEnabled: true,
+    bevelThickness: 0.7,
+    bevelSize: 0.5,
+    bevelSegments: 2,
+    curveSegments: 36,
+  });
+  tireCarcassGeo.translate(0, 0, -12.3);
+  tireCarcassGeo.rotateY(Math.PI / 2);
+  const tireCarcass = new THREE.Mesh(tireCarcassGeo, mats.rubberBlack);
+  tagMeshMaterialMeta(tireCarcass, 1.15, 0.7, 36);
+  wheelGroup.add(tireCarcass);
+
+  // 2. 36 gai lốp địa hình 3D xếp so le 2 hàng trái/phải (đỉnh gai đúng R = 32.5 mm -> Ø65.0 mm!)
+  const lugCountPerRow = 18;
+  const lugGeo = new THREE.BoxGeometry(10.2, 1.5, 6.2);
+  for (let row = 0; row < 2; row++) {
+    const xOff = row === 0 ? -6.2 : 6.2;
+    const phase = row === 0 ? 0 : Math.PI / lugCountPerRow;
+    const chevronTilt = row === 0 ? 0.22 : -0.22;
+    for (let i = 0; i < lugCountPerRow; i++) {
+      const theta = (i / lugCountPerRow) * Math.PI * 2 + phase;
+      const lug = new THREE.Mesh(lugGeo, mats.rubberBlack);
+      const rMid = 31.55; // 31.55 + 1.5/2 = 32.3 <= 32.5 mm!
+      lug.position.set(
+        xOff,
+        Math.cos(theta) * rMid,
+        Math.sin(theta) * rMid
+      );
+      lug.rotation.x = theta;
+      lug.rotation.y = chevronTilt;
+      tagMeshMaterialMeta(lug, 1.15, 1.0, 0);
+      wheelGroup.add(lug);
+    }
+  }
+
+  // 3. Mâm nhựa vàng 5 chấu rỗng xuyên thấu (R_out = 21.2 mm, 5 cửa sổ quạt rỗng giữa 5 nan hoa)
+  const rimCoreShape = new THREE.Shape();
+  rimCoreShape.absarc(0, 0, 21.2, 0, Math.PI * 2, false);
+
+  const spokeCount = 5;
+  const rWinIn = 7.4;
+  const rWinOut = 17.6;
+  for (let i = 0; i < spokeCount; i++) {
+    const aCenter = (i / spokeCount) * Math.PI * 2;
+    const halfSpanIn = 0.36;
+    const halfSpanOut = 0.42;
+    const win = new THREE.Path();
+    win.moveTo(
+      Math.cos(aCenter - halfSpanIn) * rWinIn,
+      Math.sin(aCenter - halfSpanIn) * rWinIn
+    );
+    win.lineTo(
+      Math.cos(aCenter - halfSpanOut) * rWinOut,
+      Math.sin(aCenter - halfSpanOut) * rWinOut
+    );
+    win.absarc(0, 0, rWinOut, aCenter - halfSpanOut, aCenter + halfSpanOut, false);
+    win.lineTo(
+      Math.cos(aCenter + halfSpanIn) * rWinIn,
+      Math.sin(aCenter + halfSpanIn) * rWinIn
+    );
+    win.absarc(0, 0, rWinIn, aCenter + halfSpanIn, aCenter - halfSpanIn, true);
+    win.closePath();
+    rimCoreShape.holes.push(win);
+  }
+
+  const centerBore = new THREE.Path();
+  centerBore.absarc(0, 0, 2.5, 0, Math.PI * 2, true);
+  rimCoreShape.holes.push(centerBore);
+
+  const rimCoreGeo = new THREE.ExtrudeGeometry(rimCoreShape, {
+    depth: 10.0,
+    bevelEnabled: false,
+    curveSegments: 32,
+  });
+  rimCoreGeo.translate(0, 0, -5.0);
+  rimCoreGeo.rotateY(Math.PI / 2);
+  const rimCoreMesh = new THREE.Mesh(rimCoreGeo, mats.ttYellow);
+  tagMeshMaterialMeta(rimCoreMesh, 1.0, 1.0, 0);
+  wheelGroup.add(rimCoreMesh);
+
+  // 4. Vành lip vàng deep-dish 2 mặt bên (R_in = 18.2, R_out = 21.3, sâu 7.3 mm mỗi bên)
+  const lipShape = new THREE.Shape();
+  lipShape.absarc(0, 0, 21.3, 0, Math.PI * 2, false);
+  const lipHole = new THREE.Path();
+  lipHole.absarc(0, 0, 18.2, 0, Math.PI * 2, true);
+  lipShape.holes.push(lipHole);
+
+  for (const zStart of [-12.3, 5.0] as const) {
+    const lipGeo = new THREE.ExtrudeGeometry(lipShape, {
+      depth: 7.3,
+      bevelEnabled: false,
+      curveSegments: 32,
+    });
+    lipGeo.translate(0, 0, zStart);
+    lipGeo.rotateY(Math.PI / 2);
+    const lipMesh = new THREE.Mesh(lipGeo, mats.ttYellow);
+    tagMeshMaterialMeta(lipMesh, 1.0, 1.0, 0);
+    wheelGroup.add(lipMesh);
+  }
+
+  // 5. Moay-ơ trụ vàng ở tâm + đầu trục nhựa trắng chữ D
+  const hubBoss = new THREE.Mesh(
+    new THREE.CylinderGeometry(6.8, 6.8, 22.0, 20),
+    mats.ttYellow
+  );
+  hubBoss.rotation.z = Math.PI / 2;
+  tagMeshMaterialMeta(hubBoss, 1.0, 1.0, 0);
+  wheelGroup.add(hubBoss);
+
+  const dShaftTip = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.6, 2.6, 23.4, 14),
+    mats.formexWhite
+  );
+  dShaftTip.rotation.z = Math.PI / 2;
+  tagMeshMaterialMeta(dShaftTip, 1.0, 1.0, 0);
+  wheelGroup.add(dShaftTip);
+
+  return wheelGroup;
 }
 
 /** Tạo servo MG996R (40×20×40 mm tham khảo, chờ đo V-9) */
@@ -575,36 +761,12 @@ export function buildModelCRobot(mats: RobotMaterialLibrary): BuiltModelC {
   for (const side of [-1, 1] as const) {
     const wheelCenterX = side < 0 ? SPEC_C.wheelCenterXLeft : SPEC_C.wheelCenterXRight;
     // Bề rộng lốp 25 mm, dịch mép ngoài ra đúng -26 / +266 -> mép trong tại -1 / +241 (hở 1 mm ngoài khung!)
-    const wheelGroup = new THREE.Group();
+    const wheelGroup = createHshopYellowWheelGroup(mats);
     wheelGroup.position.set(
       toWorldX(wheelCenterX + (side < 0 ? -0.5 : 0.5)),
       toWorldY(32.5),
       toWorldZ(wheelY)
     );
-
-    const tire = new THREE.Mesh(
-      new THREE.CylinderGeometry(32.5, 32.5, 25, 32),
-      mats.rubberBlack
-    );
-    tire.rotation.z = Math.PI / 2;
-    tagMeshMaterialMeta(tire, 1.15, 0.7, 36);
-    wheelGroup.add(tire);
-
-    const rim = new THREE.Mesh(
-      new THREE.CylinderGeometry(20, 20, 24.8, 24),
-      mats.ttYellow
-    );
-    rim.rotation.z = Math.PI / 2;
-    tagMeshMaterialMeta(rim, 1.0, 1.0, 0);
-    wheelGroup.add(rim);
-
-    const hubCap = new THREE.Mesh(
-      new THREE.CylinderGeometry(6, 6, 24.9, 14),
-      mats.metalSteel
-    );
-    hubCap.rotation.z = Math.PI / 2;
-    tagMeshMaterialMeta(hubCap, 7.85, 1.0, 0);
-    wheelGroup.add(hubCap);
 
     c02.add(wheelGroup);
     wheels.push(wheelGroup);

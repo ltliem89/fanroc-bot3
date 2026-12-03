@@ -450,8 +450,7 @@ function applyRobotState(
   // Đo M5 cũ (tay cổng xoay): pin/boss chạm tay cổng 0,01–0,06 mm — tay cổng ĐÃ BỎ;
   // audit Lệnh 06 đo lại cặp pin/boss ↔ tấm trượt + khung ray ở Pickup (cổng đóng)
   // và cặp tấm trượt ↔ thanh ngang/cam ở cấu hình Gate OPEN.
-  model.animated.gatePivot.rotation.x = gateOpen * Math.PI;
-  model.animated.gatePanel.position.y = 80 + 45 * gateOpen;
+  model.animated.gatePivot.rotation.z = gateOpen * 0.95;
   const { clampedL } = clampSafeArmLength(armLengthMm, armTiltDeg);
   const ext = (clampedL - SPEC_C.armStowedLength) / 2;
 
@@ -459,19 +458,17 @@ function applyRobotState(
   model.animated.armStage1Group.position.set(0, 0, 0);
   model.animated.armStage2Group.position.set(0, 0, -ext);
   model.animated.armStage3Group.position.set(0, 0, -2 * ext);
-  // LỆNH 06: gốc kẹp ở −(L+15) theo đệm C11-3 (gripperSpacerMm).
-  model.animated.gripperGroup.position.set(0, -SPEC_C.gripperBallDropZ, -(clampedL + SPEC_C.gripperSpacerMm));
+  model.animated.gripperGroup.position.set(0, -SPEC_C.gripperBallDropZ, -clampedL);
   model.animated.flagGroup.position.set(
     0,
-    -SPEC_C.gripperBallDropZ,
+    -SPEC_C.gripperBallDropZ - 55,
     -(clampedL + SPEC_C.gripperPoleCenterAheadMm)
   );
   model.animated.flagGroup.visible = hasFlag;
 
-  // Khép/mở hàm kẹp — LỆNH 05 (Phương án D): CHỈ hàm động quay quanh pin Ø4
-  // (rotation.y=−jawAngle đưa má động ra ngoài — xem CadViewport); hàm cố định không quay.
   const jawAngle = gripperOpen * 0.48;
-  model.animated.jawMoving.rotation.y = -jawAngle;
+  model.animated.jawLeft.rotation.y = -jawAngle;
+  model.animated.jawRight.rotation.y = jawAngle;
 
   // Áp dụng explodeOffset (đảm bảo không đẩy chi tiết xuống dưới Z=0!)
   model.moduleGroups.forEach((group, id) => {

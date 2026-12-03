@@ -106,16 +106,39 @@ export function createProceduralTextures(maxAnisotropy: number): ProceduralTextu
   }
   const conveyorBelt = configureTexture(bCanvas, maxAnisotropy, true, 1, 5);
 
-  // 5. Rubber tire tread for Ø65 wheels
-  const [tCanvas, tCtx] = makeCanvas(128, 256);
-  tCtx.fillStyle = "#18181b";
-  tCtx.fillRect(0, 0, 128, 256);
-  tCtx.fillStyle = "#27272a";
-  for (let y = 0; y < 256; y += 16) {
-    tCtx.fillRect(8, y + 2, 48, 10);
-    tCtx.fillRect(72, y + 8, 48, 10);
+  // 5. Rubber tire tread for Ø65 HSHOP yellow off-road wheels
+  const [tCanvas, tCtx] = makeCanvas(256, 512);
+  tCtx.fillStyle = "#141518";
+  tCtx.fillRect(0, 0, 256, 512);
+  for (let y = 0; y < 512; y += 32) {
+    // Left staggered off-road lug block
+    tCtx.fillStyle = "#26282e";
+    tCtx.beginPath();
+    tCtx.moveTo(14, y + 3);
+    tCtx.lineTo(118, y + 7);
+    tCtx.lineTo(114, y + 25);
+    tCtx.lineTo(14, y + 22);
+    tCtx.closePath();
+    tCtx.fill();
+
+    // Right staggered off-road lug block (offset by half pitch)
+    tCtx.beginPath();
+    tCtx.moveTo(138, (y + 19) % 512);
+    tCtx.lineTo(242, (y + 15) % 512);
+    tCtx.lineTo(242, (y + 34) % 512);
+    tCtx.lineTo(142, (y + 38) % 512);
+    tCtx.closePath();
+    tCtx.fill();
+
+    // Center sipes / groove highlights
+    tCtx.strokeStyle = "#090a0c";
+    tCtx.lineWidth = 3;
+    tCtx.beginPath();
+    tCtx.moveTo(128, y);
+    tCtx.lineTo(128, y + 32);
+    tCtx.stroke();
   }
-  const tireTread = configureTexture(tCanvas, maxAnisotropy, true, 1, 3);
+  const tireTread = configureTexture(tCanvas, maxAnisotropy, true, 1, 4);
 
   // 6. Intake roller silicone chevron grip
   const [rCanvas, rCtx] = makeCanvas(256, 128);
